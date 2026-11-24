@@ -1,0 +1,165 @@
+
+.hero-banner {
+    width: 100%;
+    height: 520px;
+    margin-top: 80px;
+    position: relative;
+    overflow: hidden;
+    background: #131314;
+}
+
+/* Swiper */
+.hero-banner .swiper {
+    width: 100%;
+    height: 100%;
+}
+
+/* Each slide */
+.hero-banner-slide {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    overflow: hidden;
+}
+
+.hero-banner-slide img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+    object-position: center;
+}
+
+/* Dark overlay for better image appearance */
+.hero-banner-slide::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        90deg,
+        rgba(0, 0, 0, 0.25),
+        rgba(0, 0, 0, 0.05),
+        rgba(0, 0, 0, 0.20)
+    );
+    pointer-events: none;
+}
+/* Navigation Arrows - Subtle Luxury */
+/* Plain Navigation Arrows */
+
+.hero-banner .swiper-button-next,
+.hero-banner .swiper-button-prev {
+    width: 35px;
+    height: 35px;
+
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+
+    color: rgba(255, 255, 255, 0.75);
+
+    transition: color 0.3s ease;
+}
+
+.hero-banner .swiper-button-next::after,
+.hero-banner .swiper-button-prev::after {
+    font-size: 22px;
+    font-weight: 300;
+}
+
+.hero-banner .swiper-button-next:hover,
+.hero-banner .swiper-button-prev:hover {
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    color: #f2ca50;
+}
+/* Pagination */
+.hero-banner .swiper-pagination {
+    bottom: 20px !important;
+}
+
+.hero-banner .swiper-pagination-bullet {
+    width: 9px;
+    height: 9px;
+    background: #ffffff;
+    opacity: 0.6;
+    transition: all 0.3s ease;
+}
+
+.hero-banner .swiper-pagination-bullet-active {
+    width: 25px;
+    border-radius: 10px;
+    background: #D4AF37;
+    opacity: 1;
+}
+
+/* Tablet */
+@media (max-width: 768px) {
+    .hero-banner {
+        height: 380px;
+    }
+
+    .hero-banner .swiper-button-next,
+    .hero-banner .swiper-button-prev {
+        width: 36px;
+        height: 36px;
+    }
+
+    .hero-banner .swiper-button-next::after,
+    .hero-banner .swiper-button-prev::after {
+        font-size: 13px;
+    }
+}
+
+/* Mobile */
+@media (max-width: 480px) {
+    .hero-banner {
+        height: 250px;
+    }
+
+    .hero-banner .swiper-button-next,
+    .hero-banner .swiper-button-prev {
+        width: 30px;
+        height: 30px;
+    }
+
+    .hero-banner .swiper-button-next::after,
+    .hero-banner .swiper-button-prev::after {
+        font-size: 11px;
+    }
+
+    .hero-banner .swiper-pagination {
+        bottom: 10px !important;
+    }
+
+    .hero-banner .swiper-pagination-bullet {
+        width: 7px;
+        height: 7px;
+    }
+
+    .hero-banner .swiper-pagination-bullet-active {
+        width: 18px;
+    }
+}
+
+
+.hero-banner-slide {
+    position: relative;
+    overflow: hidden;
+}
+
+.hero-banner-particles {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+}
+
+.hero-banner-slide img {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    display: block;
+    object-fit: cover;
+}

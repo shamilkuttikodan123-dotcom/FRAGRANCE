@@ -1,13 +1,14 @@
 
-import { Outlet,Navigate } from "react-router-dom";
+import { Outlet,Navigate,useLocation } from "react-router-dom";
 import LandingNavbar from "./LandigNavbar";
 import HomeNavbar from "./HomeNavbar";
 import { useSelector } from "react-redux";
 import Footer from "./Footer";
 import React from "react";
-
+import './CustomerLayout.css'
 
 function CustomerLayout() {
+       const location = useLocation();
 
     const { isAuthenticated: isUserAuthenticated } = useSelector((state) => state.auth);
 
@@ -17,6 +18,22 @@ function CustomerLayout() {
     if (isAdminAuthenticated && admin?.role === "admin") {
         return <Navigate to="/admin/dashboard" replace />;
     }
+
+        // Pages where Footer should be hidden
+    const hideFooterRoutes = [
+        "/profile/change-email",
+        "/profile/change-email/verify-current",
+        "/profile/change-email/new",
+        "/profile/change-email/verify-new",
+        "/profile/change-email/success",
+
+        "/profile/change-password",
+        "/profile/forgot-password",
+        "/profile/forgot-password/verify",
+        "/profile/forgot-password/reset"
+    ];
+
+    const hideFooter = hideFooterRoutes.includes(location.pathname);
 
     return (
         <>
@@ -28,8 +45,8 @@ function CustomerLayout() {
 
             <Outlet />
 
-            <Footer />
-        </>
+    {!hideFooter && <Footer />}  
+          </>
     );
 }
 

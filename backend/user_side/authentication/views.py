@@ -31,11 +31,13 @@ from .serializers import (
     ProfileForgotPasswordResendOTPSerializer,
     ProfileResetPasswordSerializer
 )
-
+from rest_framework.throttling import ScopedRateThrottle
 
 class SignupView(APIView):
 
     permission_classes = [AllowAny]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = 'register'
 
     def post(self, request):
 
@@ -148,6 +150,8 @@ class ResendOTPView(APIView):
 class LoginView(APIView):
 
     permission_classes = [AllowAny]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = 'login'
 
     def post(self, request):
 
@@ -176,6 +180,8 @@ class LoginView(APIView):
 class ForgotPasswordView(APIView):
 
     permission_classes = [AllowAny]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = 'forgot_password'
 
     def post(self, request):
 
@@ -258,6 +264,8 @@ class ForgotPasswordResendOTPView(APIView):
 class ResetPasswordView(APIView):
 
     permission_classes = [AllowAny]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = 'reset_password'
 
     def post(self, request):
 
@@ -300,14 +308,14 @@ class ProfileView(APIView):
         )
 
 
-# 2. Update Profile
 class UpdateProfileView(APIView):
 
     permission_classes = [IsAuthenticated]
 
     parser_classes = [
         MultiPartParser,
-        FormParser
+        FormParser,
+        JSONParser
     ]
 
     def patch(self, request):
@@ -318,23 +326,17 @@ class UpdateProfileView(APIView):
             partial=True
         )
 
-        if serializer.is_valid():
-        
-            serializer.save()
+        serializer.is_valid(raise_exception=True)
 
-            return Response(
-                {
-                    "message": "Profile updated successfully.",
-                    "data": serializer.data
-                },
-                status=status.HTTP_200_OK
-            )
+        serializer.save()
+
         return Response(
-        serializer.errors,
-        status=status.HTTP_400_BAD_REQUEST
-    )
-
-
+            {
+                "message": "Profile updated successfully.",
+                "data": ProfileSerializer(request.user).data
+            },
+            status=status.HTTP_200_OK
+        )
 
 # update password views -------------------------------------------------
     

@@ -1,0 +1,151 @@
+
+/* =========================================================
+   FRAGRANCE - ADD CATEGORY PAGE
+   PREMIUM LUXURY DESIGN
+========================================================= */
+
+.add-category-page {
+    width: 100%;
+    min-height: 100vh;
+
+    padding: 35px;
+
+    background:
+        radial-gradient(
+            ellipse at top right,
+            rgba(212, 175, 55, 0.045),
+            transparent 42%
+        ),
+        #131314;
+
+    color: #e5e2e3;
+
+    font-family: "Plus Jakarta Sans", sans-serif;
+
+    box-sizing: border-box;
+}
+
+.add-category-page * {
+    box-sizing: border-box;
+}
+
+/* =========================================================
+   PAGE HEADER
+========================================================= */
+
+.add-category-page .category-page-header {
+    width: 100%;
+
+    margin-bottom: 32px;
+    padding-bottom: 25px;
+
+    border-bottom: 1px solid rgba(212, 175, 55, 0.18);
+}
+
+.add-category-page .category-page-header h2 {
+    margin: 0;
+
+    color: #f5f0e6;
+
+    font-family: "Playfair Display", serif;
+    font-size: 32px;
+    font-weight: 600;
+
+    letter-spacing: 0.6px;
+}
+
+.add-category-page .category-page-header p {
+    margin: 9px 0 0;
+
+    color: #999596;
+
+    font-size: 13px;
+    font-weight: 400;
+
+    letter-spacing: 0.35px;
+    line-height: 1.7;
+}
+
+/* =========================================================
+   ERROR MESSAGE
+========================================================= */
+
+.add-category-page .category-error {
+    width: 100%;
+    max-width: 850px;
+
+    padding: 14px 18px;
+    margin: 0 auto 24px;
+
+    background: rgba(220, 65, 65, 0.08);
+
+    border: 1px solid rgba(220, 65, 65, 0.32);
+    border-radius: 7px;
+
+    color: #ff8585;
+
+    font-size: 12px;
+    line-height: 1.7;
+
+    overflow-wrap: anywhere;
+}
+
+/* =========================================================
+   FORM POSITIONING
+   Form will appear BELOW the heading
+========================================================= */
+
+.add-category-page .category-form {
+    display: flex;
+    flex-direction: column;
+
+    width: 100%;
+    max-width: 850px;
+
+    margin: 0 auto;
+}
+
+/* =========================================================
+   TABLET RESPONSIVE
+========================================================= */
+
+@media (max-width: 768px) {
+
+    .add-category-page {
+        padding: 25px;
+    }
+
+    .add-category-page .category-page-header h2 {
+        font-size: 28px;
+    }
+
+    .add-category-page .category-page-header p {
+        font-size: 12px;
+    }
+
+}
+
+/* =========================================================
+   MOBILE RESPONSIVE
+========================================================= */
+
+@media (max-width: 520px) {
+
+    .add-category-page {
+        padding: 18px;
+    }
+
+    .add-category-page .category-page-header {
+        margin-bottom: 24px;
+        padding-bottom: 20px;
+    }
+
+    .add-category-page .category-page-header h2 {
+        font-size: 26px;
+    }
+
+    .add-category-page .category-page-header p {
+        font-size: 11px;
+    }
+
+}

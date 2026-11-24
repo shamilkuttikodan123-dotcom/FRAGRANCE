@@ -1,12 +1,20 @@
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
+import { useNavigate } from "react-router-dom";
 import "./ChangePassword.css";
-import { changePassword,clearPasswordError } from "../../../features/profileSlice";
-import { Eye, EyeOff } from "lucide-react";
-function ChangePassword({ onClose, onForgotPassword }) {
+
+import {
+    changePassword,
+    clearPasswordError
+} from "../../../features/user/profileSlice";
+
+import { Eye, EyeOff, ArrowLeft } from "lucide-react";
+
+function ChangePassword() {
 
     const dispatch = useDispatch();
+    const navigate = useNavigate();
 
     const { passwordLoading, passwordError } = useSelector(
         (state) => state.profile
@@ -21,17 +29,22 @@ function ChangePassword({ onClose, onForgotPassword }) {
     const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
     const [success, setSuccess] = useState("");
-    
-    const handleClose = () => {
-        dispatch(clearPasswordError())
-        onClose();
+
+    // Clear previous errors when page opens
+    useEffect(() => {
+        dispatch(clearPasswordError());
+    }, [dispatch]);
+
+    // Navigate back
+    const handleBack = () => {
+        dispatch(clearPasswordError());
+        navigate("/profile");
     };
 
+    // Handle password submission
     const handleSubmit = async (e) => {
 
         e.preventDefault();
-
-
 
         const passwordData = {
             current_password: currentPassword,
@@ -53,42 +66,44 @@ function ChangePassword({ onClose, onForgotPassword }) {
             setNewPassword("");
             setConfirmPassword("");
 
-            // Close popup after success
+            // Navigate after success
             setTimeout(() => {
-                handleClose()
+                navigate("/profile");
             }, 1000);
 
         } catch (error) {
-           console.log(error)
+
+            console.log(error);
         }
     };
 
-
-
     return (
 
-        <div
-            className="password-popup-overlay"
-        >
+        <div className="change-password-page">
 
-            <div
-                className="password-popup-card"
-            >
+            <div className="change-password-card">
 
+                {/* Back Button */}
                 <button
                     type="button"
-                    className="password-popup-close"
-                    onClick={handleClose}
+                    className="change-password-back"
+                    onClick={handleBack}
                 >
-                    &times;
+                    <ArrowLeft size={18} />
+                    Back to Profile
                 </button>
 
                 <div className="change-password-container">
 
                     <h2>Change Password</h2>
 
+                    <p className="change-password-description">
+                        Update your password to keep your account secure.
+                    </p>
+
                     <form onSubmit={handleSubmit}>
 
+                        {/* Current Password */}
                         <div>
                             <label>Current Password</label>
 
@@ -97,7 +112,10 @@ function ChangePassword({ onClose, onForgotPassword }) {
                                 <input
                                     type={showCurrentPassword ? "text" : "password"}
                                     value={currentPassword}
-                                    onChange={(e) => {setCurrentPassword(e.target.value) ;dispatch(clearPasswordError())}}
+                                    onChange={(e) => {
+                                        setCurrentPassword(e.target.value);
+                                        dispatch(clearPasswordError());
+                                    }}
                                     required
                                 />
 
@@ -106,28 +124,34 @@ function ChangePassword({ onClose, onForgotPassword }) {
                                     className="password-eye-button"
                                     onClick={() => setShowCurrentPassword(!showCurrentPassword)}
                                 >
-                                    {showCurrentPassword ? <Eye size={20} /> : <EyeOff size={20} />}
+                                    {showCurrentPassword
+                                        ? <Eye size={20} />
+                                        : <EyeOff size={20} />
+                                    }
                                 </button>
 
                             </div>
                         </div>
+
                         {passwordError?.current_password && (
                             <p className="error-message">
                                 {passwordError.current_password[0]}
                             </p>
                         )}
 
+                        {/* Forgot Password */}
                         <div className="forgot-password-link">
 
                             <button
                                 type="button"
-                                onClick={onForgotPassword}
+                                onClick={() => navigate("/profile/forgot-password")}
                             >
                                 Forgot Password?
                             </button>
 
                         </div>
 
+                        {/* New Password */}
                         <div>
                             <label>New Password</label>
 
@@ -136,7 +160,10 @@ function ChangePassword({ onClose, onForgotPassword }) {
                                 <input
                                     type={showNewPassword ? "text" : "password"}
                                     value={newPassword}
-                                    onChange={(e) => {setNewPassword(e.target.value); dispatch(clearPasswordError())}}
+                                    onChange={(e) => {
+                                        setNewPassword(e.target.value);
+                                        dispatch(clearPasswordError());
+                                    }}
                                     required
                                 />
 
@@ -145,17 +172,22 @@ function ChangePassword({ onClose, onForgotPassword }) {
                                     className="password-eye-button"
                                     onClick={() => setShowNewPassword(!showNewPassword)}
                                 >
-                                    {showNewPassword ? <Eye size={20} /> : <EyeOff size={20} />}
+                                    {showNewPassword
+                                        ? <Eye size={20} />
+                                        : <EyeOff size={20} />
+                                    }
                                 </button>
 
                             </div>
                         </div>
+
                         {passwordError?.new_password && (
                             <p className="error-message">
                                 {passwordError.new_password[0]}
                             </p>
                         )}
 
+                        {/* Confirm Password */}
                         <div>
                             <label>Confirm New Password</label>
 
@@ -164,7 +196,10 @@ function ChangePassword({ onClose, onForgotPassword }) {
                                 <input
                                     type={showConfirmPassword ? "text" : "password"}
                                     value={confirmPassword}
-                                    onChange={(e) => {setConfirmPassword(e.target.value); dispatch(clearPasswordError())}}
+                                    onChange={(e) => {
+                                        setConfirmPassword(e.target.value);
+                                        dispatch(clearPasswordError());
+                                    }}
                                     required
                                 />
 
@@ -173,24 +208,29 @@ function ChangePassword({ onClose, onForgotPassword }) {
                                     className="password-eye-button"
                                     onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                                 >
-                                    {showConfirmPassword ? <Eye size={20} /> : <EyeOff size={20} />}
+                                    {showConfirmPassword
+                                        ? <Eye size={20} />
+                                        : <EyeOff size={20} />
+                                    }
                                 </button>
 
                             </div>
                         </div>
+
                         {passwordError?.confirm_password && (
-                                <p className="error-message">
-                                    {passwordError.confirm_password[0]}
-                                </p>
-                            )}
+                            <p className="error-message">
+                                {passwordError.confirm_password[0]}
+                            </p>
+                        )}
 
-
+                        {/* Success */}
                         {success && (
                             <p className="success-message">
                                 {success}
                             </p>
                         )}
 
+                        {/* Submit */}
                         <button
                             type="submit"
                             disabled={passwordLoading}

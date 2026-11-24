@@ -1,132 +1,93 @@
 
-/* ==========================================
+/* =====================================================
    FRAGRANCE - MY PROFILE
-   Premium Luxury Dark Theme
-========================================== */
+   Premium Dark Luxury + Gold Theme
+===================================================== */
 
-:root {
-    --profile-bg: #131314;
-    --profile-card: #1c1b1c;
-    --profile-card-light: #242223;
-    --profile-border: #353234;
-
-    --profile-gold: #D4AF37;
-    --profile-gold-light: #f2ca50;
-    --profile-gold-soft: rgba(212, 175, 55, 0.10);
-
-    --profile-text: #e5e2e3;
-    --profile-muted: #aaa5a0;
-    --profile-subtle: #777273;
-
-    --profile-danger: #e57373;
-
-    --profile-radius: 14px;
-    --profile-transition: 0.3s ease;
-
-    --profile-navbar-height: 88px;
-}
-
-
-/* ==========================================
-   MAIN PROFILE PAGE
-========================================== */
+/* ================= PAGE ================= */
 
 .myprofile-page {
     width: 100%;
-    max-width: 1100px;
-    min-height: 100vh;
+    min-height: calc(100vh - 80px);
+    padding: 45px 6%;
+    background:
+        radial-gradient(
+            circle at 10% 10%,
+            rgba(212, 175, 55, 0.045),
+            transparent 30%
+        ),
+        #131314;
 
-    margin: 0 auto;
+    color: #e5e2e3;
+    font-family: 'Plus Jakarta Sans', sans-serif;
 
-    padding:
-        calc(var(--profile-navbar-height) + 30px)
-        35px
-        70px;
-
-    background: var(--profile-bg);
-    color: var(--profile-text);
-
-    font-family: "Plus Jakarta Sans", sans-serif;
+    display: flex;
+    flex-direction: column;
+    gap: 25px;
 
     box-sizing: border-box;
 }
 
-.myprofile-page *,
-.myprofile-page *::before,
-.myprofile-page *::after {
-    box-sizing: border-box;
-}
-
-
-/* ==========================================
-   PAGE HEADER
-========================================== */
+/* ================= PAGE HEADER ================= */
 
 .myprofile-header {
-    margin-bottom: 32px;
+    width: 100%;
+    margin-bottom: 5px;
 }
 
 .myprofile-header h1 {
     margin: 0 0 9px;
 
-    color: var(--profile-gold-light);
+    color: #f2ca50;
 
-    font-family: "Playfair Display", serif;
-    font-size: 34px;
-    font-weight: 600;
+    font-family: 'Playfair Display', serif;
+    font-size: 31px;
+    font-weight: 700;
 
-    letter-spacing: 0.4px;
+    letter-spacing: 0.3px;
 }
 
 .myprofile-header p {
     margin: 0;
 
-    color: var(--profile-muted);
-
+    color: #aaa5a0;
     font-size: 13px;
-    line-height: 1.8;
+    line-height: 1.7;
 }
 
-
-/* ==========================================
-   PROFILE PICTURE SECTION
-========================================== */
+/* ================= PROFILE PICTURE SECTION ================= */
 
 .myprofile-picture-section {
-    position: relative;
+    width: 100%;
 
     display: flex;
     align-items: center;
-    gap: 25px;
+    gap: 22px;
 
-    padding: 28px 30px;
-    margin-bottom: 27px;
+    padding: 24px 27px;
 
-    background:
-        radial-gradient(
-            circle at 90% 10%,
-            rgba(212, 175, 55, 0.10),
-            transparent 38%
-        ),
-        linear-gradient(
-            120deg,
-            #24211d,
-            #1c1b1c 65%,
-            #211f1b
-        );
+    background: linear-gradient(
+        120deg,
+        #211f1d,
+        #1c1b1c
+    );
 
-    border: 1px solid rgba(212, 175, 55, 0.25);
-    border-radius: var(--profile-radius);
+    border: 1px solid #38342c;
+    border-radius: 12px;
 
-    overflow: hidden;
+    box-shadow:
+        0 8px 25px rgba(0, 0, 0, 0.18);
 
-    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.16);
+    box-sizing: border-box;
 }
 
+/* Profile Picture */
+
 .myprofile-picture {
-    width: 100px;
-    height: 100px;
-    min-width: 100px;
+    width: 92px;
+    height: 92px;
+
+    flex-shrink: 0;
 
     display: flex;
     align-items: center;
@@ -134,304 +95,339 @@
 
     overflow: hidden;
 
-    background: #292727;
+    color: #d4af37;
 
-    border: 2px solid var(--profile-gold);
+    background: #252321;
+
+    border: 2px solid #d4af37;
     border-radius: 50%;
-
-    color: var(--profile-gold);
 
     box-shadow:
         0 0 0 5px rgba(212, 175, 55, 0.08),
-        0 5px 20px rgba(0, 0, 0, 0.3);
+        0 5px 18px rgba(0, 0, 0, 0.35);
 }
 
 .myprofile-picture img {
     width: 100%;
     height: 100%;
 
+    display: block;
+
     object-fit: cover;
     border-radius: 50%;
 }
 
+/* Profile Picture Info */
+
+.myprofile-picture-info {
+    min-width: 0;
+
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
 .myprofile-picture-info h3 {
-    margin: 0 0 8px;
+    margin: 0;
 
-    color: var(--profile-text);
+    color: #f2ca50;
 
-    font-family: "Playfair Display", serif;
-    font-size: 23px;
-    font-weight: 600;
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    font-weight: 700;
+
+    overflow-wrap: anywhere;
 }
 
 .myprofile-picture-info p {
-    margin: 0 0 6px;
+    margin: 0;
 
-    color: var(--profile-gold);
-
-    font-size: 12px;
+    color: #e5e2e3;
+    font-size: 13px;
     font-weight: 600;
-    letter-spacing: 0.5px;
 }
 
 .myprofile-picture-info span {
-    color: var(--profile-muted);
+    color: #99938d;
     font-size: 11px;
 }
 
-
-/* ==========================================
-   PROFILE CARDS
-========================================== */
+/* ================= COMMON PROFILE CARD ================= */
 
 .myprofile-card {
-    padding: 28px;
-    margin-bottom: 25px;
+    width: 100%;
+
+    padding: 27px 30px;
 
     background: linear-gradient(
         145deg,
-        #201f20,
-        #1c1b1c
+        #201f1e,
+        #1b1a1a
     );
 
-    border: 1px solid var(--profile-border);
-    border-radius: var(--profile-radius);
+    border: 1px solid #383531;
+    border-radius: 12px;
 
-    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.13);
+    box-shadow:
+        0 8px 28px rgba(0, 0, 0, 0.20);
+
+    box-sizing: border-box;
 
     transition:
-        border-color var(--profile-transition),
-        box-shadow var(--profile-transition);
+        border-color 0.25s ease,
+        box-shadow 0.25s ease;
 }
 
 .myprofile-card:hover {
     border-color: rgba(212, 175, 55, 0.32);
 
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.20);
+    box-shadow:
+        0 10px 32px rgba(0, 0, 0, 0.25);
 }
 
-
-/* ==========================================
-   CARD HEADER
-========================================== */
+/* ================= CARD HEADER ================= */
 
 .myprofile-card-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 18px;
+    width: 100%;
 
-    padding-bottom: 21px;
-    margin-bottom: 25px;
-
-    border-bottom: 1px solid var(--profile-border);
-}
-
-.myprofile-heading {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-}
-
-.myprofile-heading > svg {
-    width: 25px;
-    height: 25px;
-
-    color: var(--profile-gold);
-
-    stroke-width: 1.7;
-    flex-shrink: 0;
-}
-
-.myprofile-heading h2 {
-    margin: 0 0 6px;
-
-    color: var(--profile-text);
-
-    font-family: "Playfair Display", serif;
-    font-size: 20px;
-    font-weight: 600;
-}
-
-.myprofile-heading p {
-    margin: 0;
-
-    color: var(--profile-muted);
-    font-size: 11px;
-}
-
-
-/* ==========================================
-   EDIT DETAILS BUTTON
-========================================== */
-
-.myprofile-card-header > button {
-    min-height: 40px;
-
-    padding: 0 19px;
-
-    background: transparent;
-
-    border: 1px solid var(--profile-gold);
-    border-radius: 7px;
-
-    color: var(--profile-gold-light);
-
-    font-family: inherit;
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: 0.3px;
-
-    cursor: pointer;
-
-    transition: all var(--profile-transition);
-}
-
-.myprofile-card-header > button:hover {
-    background: var(--profile-gold);
-    border-color: var(--profile-gold);
-
-    color: #171512;
-
-    box-shadow: 0 5px 18px rgba(212, 175, 55, 0.18);
-
-    transform: translateY(-2px);
-}
-
-
-/* ==========================================
-   ACCOUNT INFORMATION GRID
-========================================== */
-
-.myprofile-details-grid {
-    display: grid;
-
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-
-    gap: 25px 28px;
-}
-
-.myprofile-detail {
-    min-width: 0;
-
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-}
-
-.myprofile-detail label {
-    color: var(--profile-muted);
-
-    font-size: 10px;
-    font-weight: 700;
-
-    letter-spacing: 0.8px;
-    text-transform: uppercase;
-}
-
-.myprofile-value {
-    min-height: 48px;
-
-    display: flex;
-    align-items: center;
-    gap: 12px;
-
-    padding: 12px 15px;
-
-    background: #252324;
-
-    border: 1px solid #353132;
-    border-radius: 8px;
-
-    transition: all var(--profile-transition);
-}
-
-.myprofile-value:hover {
-    background: #292627;
-
-    border-color: rgba(212, 175, 55, 0.45);
-}
-
-.myprofile-value svg {
-    width: 17px;
-    height: 17px;
-    min-width: 17px;
-
-    color: var(--profile-gold);
-
-    stroke-width: 1.8;
-}
-
-.myprofile-value span {
-    min-width: 0;
-
-    overflow-wrap: anywhere;
-
-    color: var(--profile-text);
-
-    font-size: 12px;
-    font-weight: 500;
-    line-height: 1.6;
-}
-
-
-/* ==========================================
-   SECURITY DETAILS
-========================================== */
-
-.myprofile-security-detail {
     display: flex;
     align-items: center;
     justify-content: space-between;
 
     gap: 20px;
 
-    padding: 14px 3px;
+    padding-bottom: 22px;
+    margin-bottom: 23px;
+
+    border-bottom: 1px solid #353333;
 }
 
-.myprofile-security-info {
+/* Heading and Icon */
+
+.myprofile-heading {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+
+    min-width: 0;
+}
+
+.myprofile-heading > svg {
+    width: 25px;
+    height: 25px;
+
+    flex-shrink: 0;
+
+    color: #d4af37;
+    stroke-width: 1.8;
+}
+
+.myprofile-heading h2 {
+    margin: 0 0 5px;
+
+    color: #f2ca50;
+
+    font-family: 'Playfair Display', serif;
+    font-size: 19px;
+    font-weight: 700;
+}
+
+.myprofile-heading p {
+    margin: 0;
+
+    color: #99938d;
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+/* ================= EDIT DETAILS BUTTON ================= */
+
+.myprofile-card-header > button {
+    min-height: 39px;
+
+    padding: 9px 19px;
+
+    flex-shrink: 0;
+
+    color: #171511;
+
+    background: linear-gradient(
+        110deg,
+        #c69d2e,
+        #f2ca50
+    );
+
+    border: 1px solid #d4af37;
+    border-radius: 6px;
+
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 700;
+
+    cursor: pointer;
+
+    transition:
+        transform 0.25s ease,
+        box-shadow 0.25s ease,
+        filter 0.25s ease;
+}
+
+.myprofile-card-header > button:hover {
+    transform: translateY(-2px);
+
+    filter: brightness(1.08);
+
+    box-shadow:
+        0 5px 16px rgba(212, 175, 55, 0.20);
+}
+
+.myprofile-card-header > button:active {
+    transform: translateY(0);
+}
+
+/* ================= ACCOUNT DETAILS GRID ================= */
+
+.myprofile-details-grid {
+    width: 100%;
+
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    gap: 24px 35px;
+}
+
+/* Individual Detail */
+
+.myprofile-detail {
     min-width: 0;
 
     display: flex;
-    align-items: center;
-    gap: 16px;
+    flex-direction: column;
+    gap: 11px;
 }
 
+.myprofile-detail > label {
+    color: #aaa5a0;
+
+    font-size: 11px;
+    font-weight: 600;
+
+    letter-spacing: 0.35px;
+    text-transform: uppercase;
+}
+
+/* Detail Value */
+
+.myprofile-value {
+    width: 100%;
+    min-height: 47px;
+
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    padding: 11px 14px;
+
+    background: #171716;
+
+    border: 1px solid #36332e;
+    border-radius: 7px;
+
+    box-sizing: border-box;
+
+    transition:
+        border-color 0.25s ease,
+        background 0.25s ease;
+}
+
+.myprofile-value:hover {
+    background: #1b1a18;
+    border-color: #806b35;
+}
+
+.myprofile-value svg {
+    width: 17px;
+    height: 17px;
+
+    flex-shrink: 0;
+
+    color: #d4af37;
+    stroke-width: 1.8;
+}
+
+.myprofile-value span {
+    min-width: 0;
+
+    color: #e5e2e3;
+
+    font-size: 12px;
+    font-weight: 500;
+
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+/* ================= SECURITY CREDENTIALS ================= */
+
+.myprofile-security-detail {
+    width: 100%;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 20px;
+
+    padding: 12px 0;
+}
+
+/* Security Information */
+
+.myprofile-security-info {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+
+    min-width: 0;
+}
+
+/* Security Icon Container */
+
 .myprofile-security-icon {
-    width: 48px;
-    height: 48px;
-    min-width: 48px;
+    width: 45px;
+    height: 45px;
+
+    flex-shrink: 0;
 
     display: flex;
     align-items: center;
     justify-content: center;
 
-    background: var(--profile-gold-soft);
+    color: #d4af37;
+
+    background: rgba(212, 175, 55, 0.09);
 
     border: 1px solid rgba(212, 175, 55, 0.22);
-    border-radius: 11px;
-
-    transition: all var(--profile-transition);
+    border-radius: 9px;
 }
 
 .myprofile-security-icon svg {
-    width: 21px;
-    height: 21px;
+    width: 20px;
+    height: 20px;
 
-    color: var(--profile-gold);
-
-    stroke-width: 1.7;
+    stroke-width: 1.8;
 }
 
-.myprofile-security-detail:hover .myprofile-security-icon {
-    background: rgba(212, 175, 55, 0.16);
-    border-color: rgba(212, 175, 55, 0.45);
+/* Security Text */
+
+.myprofile-security-info > div:last-child {
+    min-width: 0;
 }
 
 .myprofile-security-info h3 {
-    margin: 0 0 7px;
+    margin: 0 0 6px;
 
-    color: var(--profile-text);
+    color: #e5e2e3;
 
     font-size: 13px;
     font-weight: 600;
@@ -440,238 +436,151 @@
 .myprofile-security-info p {
     margin: 0;
 
-    color: var(--profile-muted);
+    color: #aaa5a0;
 
-    font-size: 11px;
-    line-height: 1.6;
+    font-size: 12px;
+    font-weight: 400;
 
     overflow-wrap: anywhere;
 }
 
-
-/* ==========================================
-   SECURITY BUTTONS
-========================================== */
+/* ================= SECURITY ACTION BUTTON ================= */
 
 .myprofile-security-btn {
-    min-width: 130px;
-    min-height: 40px;
+    min-width: 125px;
+    min-height: 38px;
 
-    padding: 0 17px;
+    padding: 9px 16px;
 
-    background: rgba(212, 175, 55, 0.07);
+    flex-shrink: 0;
 
-    border: 1px solid rgba(212, 175, 55, 0.65);
-    border-radius: 7px;
+    color: #d4af37;
+    background: transparent;
 
-    color: var(--profile-gold-light);
+    border: 1px solid #8b7130;
+    border-radius: 6px;
 
     font-family: inherit;
     font-size: 11px;
-    font-weight: 600;
+    font-weight: 700;
 
     cursor: pointer;
 
-    transition: all var(--profile-transition);
+    transition:
+        background 0.25s ease,
+        color 0.25s ease,
+        border-color 0.25s ease,
+        transform 0.25s ease;
 }
 
 .myprofile-security-btn:hover {
-    background: var(--profile-gold);
-    border-color: var(--profile-gold);
+    color: #171511;
+    background: #d4af37;
 
-    color: #171512;
-
-    box-shadow: 0 5px 18px rgba(212, 175, 55, 0.17);
+    border-color: #d4af37;
 
     transform: translateY(-2px);
 }
 
-.myprofile-security-btn:active,
-.myprofile-card-header > button:active {
-    transform: scale(0.97);
+.myprofile-security-btn:active {
+    transform: translateY(0);
 }
 
-
-/* ==========================================
-   SECURITY DIVIDER
-========================================== */
+/* ================= SECURITY DIVIDER ================= */
 
 .myprofile-security-divider {
     width: 100%;
     height: 1px;
 
-    margin: 18px 0;
+    margin: 13px 0;
 
     background: linear-gradient(
-        90deg,
-        transparent,
-        var(--profile-border) 10%,
-        var(--profile-border) 90%,
-        transparent
+        to right,
+        #353333,
+        rgba(212, 175, 55, 0.15),
+        #353333
     );
 }
 
-
-/* ==========================================
-   LOADING / ERROR / EMPTY STATES
-========================================== */
-
-.myprofile-loading,
-.myprofile-error,
-.myprofile-empty {
-    width: 100%;
-    min-height: 300px;
-
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    padding: 30px;
-
-    background: var(--profile-bg);
-
-    font-family: "Plus Jakarta Sans", sans-serif;
-    font-size: 13px;
-    text-align: center;
-}
-
-.myprofile-loading {
-    color: var(--profile-gold);
-}
+/* ================= ERROR STATE ================= */
 
 .myprofile-error {
-    color: var(--profile-danger);
+    width: 100%;
+
+    margin: 30px auto;
+    padding: 16px 20px;
+
+    color: #ff9999;
+
+    background: rgba(220, 65, 65, 0.10);
+
+    border: 1px solid rgba(220, 65, 65, 0.28);
+    border-left: 3px solid #d95b5b;
+
+    border-radius: 7px;
+
+    font-size: 13px;
+    line-height: 1.7;
+
+    box-sizing: border-box;
 }
+
+/* ================= EMPTY STATE ================= */
 
 .myprofile-empty {
-    color: var(--profile-muted);
+    width: 100%;
+
+    margin: 30px auto;
+    padding: 25px;
+
+    color: #aaa5a0;
+
+    background: #1c1b1c;
+
+    border: 1px solid #353333;
+    border-radius: 9px;
+
+    font-size: 13px;
+    text-align: center;
+
+    box-sizing: border-box;
 }
 
-
-/* ==========================================
-   BUTTON FOCUS
-========================================== */
+/* ================= FOCUS ACCESSIBILITY ================= */
 
 .myprofile-page button:focus-visible {
-    outline: 2px solid var(--profile-gold-light);
-    outline-offset: 4px;
+    outline: 2px solid #f2ca50;
+    outline-offset: 3px;
 }
 
+/* ================= TABLET RESPONSIVE ================= */
 
-/* ==========================================
-   TABLET RESPONSIVE
-========================================== */
-
-@media screen and (max-width: 1024px) {
+@media screen and (max-width: 900px) {
 
     .myprofile-page {
-        max-width: 950px;
-
-        padding-left: 27px;
-        padding-right: 27px;
-    }
-
-    .myprofile-header h1 {
-        font-size: 31px;
+        padding: 35px 4%;
     }
 
     .myprofile-card {
-        padding: 25px;
-    }
-}
-
-
-/* ==========================================
-   MOBILE RESPONSIVE
-========================================== */
-
-@media screen and (max-width: 768px) {
-
-    .myprofile-page {
-        max-width: 100%;
-
-        padding:
-            calc(var(--profile-navbar-height) + 20px)
-            20px
-            50px;
-    }
-
-    .myprofile-header {
-        margin-bottom: 25px;
-    }
-
-    .myprofile-header h1 {
-        font-size: 28px;
-    }
-
-    .myprofile-header p {
-        font-size: 12px;
-    }
-
-    .myprofile-picture-section {
-        padding: 22px;
-        gap: 17px;
-    }
-
-    .myprofile-picture {
-        width: 85px;
-        height: 85px;
-        min-width: 85px;
-    }
-
-    .myprofile-picture-info h3 {
-        font-size: 20px;
-    }
-
-    .myprofile-card {
-        padding: 22px;
-        margin-bottom: 20px;
-    }
-
-    .myprofile-card-header {
-        padding-bottom: 18px;
-        margin-bottom: 21px;
-    }
-
-    .myprofile-heading {
-        gap: 11px;
-    }
-
-    .myprofile-heading h2 {
-        font-size: 18px;
-    }
-
-    .myprofile-heading p {
-        font-size: 10px;
+        padding: 24px;
     }
 
     .myprofile-details-grid {
-        grid-template-columns: 1fr;
-        gap: 20px;
+        gap: 22px;
     }
 
-    .myprofile-security-detail {
-        gap: 15px;
-    }
-
-    .myprofile-security-btn {
-        min-width: 115px;
-        padding: 0 12px;
-    }
 }
 
+/* ================= MOBILE RESPONSIVE ================= */
 
-/* ==========================================
-   SMALL MOBILE
-========================================== */
-
-@media screen and (max-width: 480px) {
+@media screen and (max-width: 600px) {
 
     .myprofile-page {
-        padding:
-            calc(var(--profile-navbar-height) + 15px)
-            14px
-            40px;
+        min-height: calc(100vh - 65px);
+
+        padding: 25px 16px;
+
+        gap: 19px;
     }
 
     .myprofile-header h1 {
@@ -679,50 +588,50 @@
     }
 
     .myprofile-header p {
-        font-size: 11px;
+        font-size: 12px;
     }
 
+    /* Profile Picture */
+
     .myprofile-picture-section {
-        padding: 18px;
-        gap: 14px;
+        gap: 16px;
+        padding: 19px;
     }
 
     .myprofile-picture {
-        width: 72px;
-        height: 72px;
-        min-width: 72px;
+        width: 75px;
+        height: 75px;
+    }
+
+    .myprofile-picture > svg {
+        width: 43px;
+        height: 43px;
     }
 
     .myprofile-picture-info h3 {
         font-size: 17px;
     }
 
-    .myprofile-picture-info p,
-    .myprofile-picture-info span {
-        font-size: 10px;
-    }
+    /* Cards */
 
     .myprofile-card {
-        padding: 18px;
+        padding: 21px 18px;
+        border-radius: 10px;
     }
 
     .myprofile-card-header {
-        align-items: flex-start;
+        gap: 12px;
+        padding-bottom: 17px;
+        margin-bottom: 19px;
+    }
+
+    .myprofile-heading {
         gap: 10px;
     }
 
-    .myprofile-card-header > button {
-        min-height: 35px;
-
-        padding: 0 11px;
-
-        font-size: 10px;
-        white-space: nowrap;
-    }
-
     .myprofile-heading > svg {
-        width: 21px;
-        height: 21px;
+        width: 22px;
+        height: 22px;
     }
 
     .myprofile-heading h2 {
@@ -730,31 +639,39 @@
     }
 
     .myprofile-heading p {
-        font-size: 9px;
+        font-size: 10px;
+    }
+
+    .myprofile-card-header > button {
+        padding: 8px 12px;
+        min-height: 35px;
+        font-size: 10px;
+    }
+
+    /* Details */
+
+    .myprofile-details-grid {
+        grid-template-columns: 1fr;
+        gap: 18px;
     }
 
     .myprofile-value {
-        padding: 11px;
+        min-height: 44px;
     }
 
-    .myprofile-value span {
-        font-size: 11px;
-    }
+    /* Security */
 
     .myprofile-security-detail {
-        align-items: flex-start;
-        flex-direction: column;
-        gap: 14px;
-    }
-
-    .myprofile-security-info {
         gap: 12px;
     }
 
     .myprofile-security-icon {
-        width: 42px;
-        height: 42px;
-        min-width: 42px;
+        width: 40px;
+        height: 40px;
+    }
+
+    .myprofile-security-info {
+        gap: 11px;
     }
 
     .myprofile-security-info h3 {
@@ -762,27 +679,85 @@
     }
 
     .myprofile-security-info p {
-        font-size: 10px;
+        font-size: 11px;
     }
 
     .myprofile-security-btn {
-        width: 100%;
-        min-height: 39px;
+        min-width: 105px;
+        padding: 8px 10px;
+        font-size: 10px;
     }
+
 }
 
+/* ================= SMALL MOBILE ================= */
 
-/* ==========================================
-   REDUCED MOTION
-========================================== */
+@media screen and (max-width: 380px) {
+
+    .myprofile-page {
+        padding: 20px 12px;
+        gap: 16px;
+    }
+
+    .myprofile-header h1 {
+        font-size: 23px;
+    }
+
+    .myprofile-picture-section {
+        gap: 12px;
+        padding: 15px;
+    }
+
+    .myprofile-picture {
+        width: 65px;
+        height: 65px;
+    }
+
+    .myprofile-picture-info h3 {
+        font-size: 15px;
+    }
+
+    .myprofile-card {
+        padding: 18px 14px;
+    }
+
+    .myprofile-card-header {
+        align-items: flex-start;
+    }
+
+    .myprofile-heading {
+        gap: 8px;
+    }
+
+    .myprofile-heading h2 {
+        font-size: 14px;
+    }
+
+    .myprofile-card-header > button {
+        padding: 7px 9px;
+        font-size: 9px;
+    }
+
+    .myprofile-security-detail {
+        align-items: flex-start;
+        flex-wrap: wrap;
+    }
+
+    .myprofile-security-btn {
+        margin-left: 51px;
+    }
+
+}
+
+/* ================= REDUCED MOTION ================= */
 
 @media (prefers-reduced-motion: reduce) {
 
     .myprofile-page *,
     .myprofile-page *::before,
     .myprofile-page *::after {
-        scroll-behavior: auto !important;
-        animation-duration: 0.01ms !important;
-        transition-duration: 0.01ms !important;
+        animation: none !important;
+        transition: none !important;
     }
+
 }

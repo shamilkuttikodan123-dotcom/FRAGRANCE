@@ -1,0 +1,64 @@
+
+:root {
+    --navbar-height: 80px;
+
+    --bg-primary: #131314;
+    --bg-secondary: #1c1b1c;
+    --bg-card: #252321;
+
+    --gold-primary: #d4af37;
+    --gold-light: #f2ca50;
+
+    --text-primary: #e5e2e3;
+    --text-secondary: #aaa5a0;
+
+    --border-color: #353333;
+}
+
+/* Global Reset */
+* {
+    box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+    width: 100%;
+    min-height: 100%;
+    margin: 0;
+    padding: 0;
+}
+
+/* Customer Layout */
+.customer-layout {
+    width: 100%;
+    min-height: 100vh;
+    background: var(--bg-primary);
+}
+
+/* Navbar */
+.customer-navbar {
+    position: relative;
+    width: 100%;
+    z-index: 1000;
+}
+
+/* Every page starts below Navbar */
+.customer-content {
+    position: relative;
+    width: 100%;
+    min-height: calc(100vh - var(--navbar-height));
+    padding-top: 20px;
+    margin: 0;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    :root {
+        --navbar-height: 65px;
+    }
+
+    .customer-content {
+        padding-top: 15px;
+    }
+}

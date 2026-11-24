@@ -49,7 +49,7 @@ function AdminSidebar() {
 
         {
             name: "Category",
-            path: "/admin/category",
+            path: "/admin/categories",
             icon: Tags
         },
 

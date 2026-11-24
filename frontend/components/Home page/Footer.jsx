@@ -1,6 +1,6 @@
 
 import React from 'react';
-import '../../Style/Footer.css';
+import './Footer.css';
 
 import {
     MessageCircle,

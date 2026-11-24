@@ -9,8 +9,8 @@ import {
     deleteAddress,
     setDefaultAddress,
     clearAddressError
-} from '../../../features/addressSlice';
-
+} from '../../../features/user/addressSlice';
+import Loading from '../../../components/Home page/Loading';
 import AddressCard from './AddressCard';
 import AddressForm from './AddressForm';
 import DeleteAddressModal from './DeleteAddressModal';
@@ -197,9 +197,7 @@ function AddressBook() {
             {/* Loading and Address List */}
             {loading ? (
 
-                <div className="address-loading">
-                    Loading addresses...
-                </div>
+               <Loading/>
 
             ) : addresses.length === 0 ? (
 

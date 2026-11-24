@@ -660,6 +660,12 @@ body:has(.profile-popup-overlay) {
         width: 32px;
         height: 32px;
     }
+    .remove-picture-btn {
+    width: 100%;
+    max-width: 320px;
+    padding: 9px 12px;
+    font-size: 10px;
+}
 
     .profile-page {
         padding: 25px 17px 22px;
@@ -782,4 +788,44 @@ body:has(.profile-popup-overlay) {
     .profile-popup-content *::after {
         transition-duration: 0.01ms !important;
     }
+}
+
+
+/* =========================================
+   REMOVE PROFILE PICTURE BUTTON
+========================================= */
+
+.remove-picture-btn {
+    padding: 8px 16px;
+    margin-top: 2px;
+
+    background: rgba(229, 115, 115, 0.08);
+
+    border: 1px solid var(--update-danger);
+    border-radius: 6px;
+
+    color: var(--update-danger);
+
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 600;
+
+    cursor: pointer;
+    transition: var(--update-transition);
+}
+
+.remove-picture-btn:hover {
+    background: var(--update-danger);
+    color: #ffffff;
+
+    box-shadow: 0 3px 12px rgba(229, 115, 115, 0.2);
+}
+
+.remove-picture-btn:active {
+    transform: scale(0.97);
+}
+
+.remove-picture-btn:focus-visible {
+    outline: 2px solid var(--update-danger);
+    outline-offset: 3px;
 }

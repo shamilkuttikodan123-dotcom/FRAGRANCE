@@ -15,15 +15,14 @@ import {
     
 } from "lucide-react";
 import Loading from "../../../components/Home page/Loading";
-import { fetchProfile,clearProfile } from "../../../features/profileSlice";
+import { fetchProfile,clearProfile } from "../../../features/user/profileSlice";
 import "./Profile.css";
 
 function MyProfile() {
 
     const [showEditPopup, setShowEditPopup] = useState(false);
-    const [showEmailPopup, setShowEmailPopup] = useState(false);
-    const [showPasswordPopup, setShowPasswordPopup] = useState(false);
     const [showForgotPasswordPopup, setShowForgotPasswordPopup] = useState(false);
+    const navigate=useNavigate()
 
 
         const { profile, profileLoading, profileError } = useSelector(
@@ -180,12 +179,10 @@ function MyProfile() {
                     </div>
 
                   
-                        <button
+                    <button
                         type="button"
                         className="myprofile-security-btn"
-                        onClick={() => {
-                            setShowEmailPopup(true);
-                        }}
+                        onClick={() => navigate("/profile/change-email")}
                     >
                         Change Email
                     </button>
@@ -216,7 +213,7 @@ function MyProfile() {
                         type="button"
                         className="myprofile-security-btn"
                         onClick={() => {
-                            setShowPasswordPopup(true);
+                            navigate('/profile/change-password')
                         }}
                     >
                         Change Password
@@ -235,26 +232,9 @@ function MyProfile() {
                     />
                 )}
 
-            {showEmailPopup && (
-                <ChangeEmail
-                    onClose={() => {
-                        setShowEmailPopup(false);
-                    }}
-                />
-            )}
 
-            {showPasswordPopup && (
-                <ChangePassword
-                    onClose={() => {
-                        setShowPasswordPopup(false);
-                    }}
-                    onForgotPassword={() => {
-                        setShowPasswordPopup(false);
 
-                        setShowForgotPasswordPopup(true);
-                    }}
-                />
-            )}
+           
 
             {showForgotPasswordPopup && (
                 <ForgotPasswordProfile

@@ -21,10 +21,19 @@ from rest_framework_simplejwt.views import TokenRefreshView
 urlpatterns = [
     path('admin/',include('admin_side.admin_auth.urls')),
     path('admin/',include('admin_side.customers.urls')),
+    path('admin/', include('admin_side.category.urls')),
+    path('admin/', include('admin_side.products.urls')),
     path('token/refresh/', TokenRefreshView.as_view(), name='token_refresh'),
     # path('admin/', admin.site.urls),
     path('', include('user_side.home.urls')),
     path('user/',include('user_side.authentication.urls')),
     path('user/',include('user_side.Address_book.urls')),
+    path('user/',include('user_side.userCategory.urls')),
+    path('user/',include('user_side.user_product.urls')),
+    path('user/',include('user_side.cart.urls')),
+    path('user/',include('user_side.wishlist.urls')),
+
+
+
 
     ]

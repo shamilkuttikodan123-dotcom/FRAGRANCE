@@ -22,6 +22,10 @@ function ForgotPassword() {
         try {
 
             await dispatch(adminForgotPassword(email)).unwrap();
+            localStorage.removeItem(
+                    `admin_reset_otp_resend_expiry_${email}`
+                 );
+
 
             navigate("/admin/verify-reset-password", {
                 state: { email }

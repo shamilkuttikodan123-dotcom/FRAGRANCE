@@ -4,7 +4,8 @@ import secrets
 import string
 
 from datetime import timedelta
-
+import math
+from rest_framework.exceptions import ValidationError
 from django.conf import settings
 from django.core.cache import cache
 from django.core.mail import send_mail
@@ -134,11 +135,6 @@ def create_email_otp(email,purpose,subject,message_purpose,):
 
     email =email.strip().lower()
 
-    # Check resend cooldown
-
-    if not check_resend_otp(email=email,purpose=purpose,):
-
-        return None
 
     # Generate OTP
 
@@ -180,21 +176,59 @@ def create_email_otp(email,purpose,subject,message_purpose,):
     return otp_record
 
 
-#resend otp
+# #resend otp
+# def resend_email_otp(
+#     purpose,
+#     subject,
+#     message_purpose,
+#     email=None
+# ):
+
+#     return create_email_otp(
+#         purpose=purpose,
+#         subject=subject,
+#         message_purpose=message_purpose,
+#         email=email
+#     )
+
+
+
+
+# Resend OTP
 def resend_email_otp(
+    email,
     purpose,
     subject,
-    message_purpose,
-    email=None
+    message_purpose
 ):
 
+    email = email.strip().lower()
+
+    # Get latest OTP
+    last_otp = EmailOTP.objects.filter(
+        email__iexact=email,
+        purpose=purpose
+    ).order_by('-created_at').first()
+
+    # Check 25 seconds cooldown
+    if last_otp:
+
+        resend_after = last_otp.created_at + timedelta(seconds=25)
+
+        remaining = math.ceil(
+            (resend_after - timezone.now()).total_seconds()
+        )
+
+        if remaining > 0:
+
+            raise ValidationError({
+                'message': f'Please wait {remaining} seconds before requesting another OTP.'
+            })
+
+    # Cooldown completed: send new OTP
     return create_email_otp(
+        email=email,
         purpose=purpose,
         subject=subject,
-        message_purpose=message_purpose,
-        email=email
+        message_purpose=message_purpose
     )
-
-
-
-

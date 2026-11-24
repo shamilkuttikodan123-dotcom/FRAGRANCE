@@ -1,0 +1,1458 @@
+
+/* =========================================================
+   FRAGRANCE — ADMIN PRODUCT LIST
+   Premium Luxury Dark & Gold Theme
+========================================================= */
+
+
+/* =========================================================
+   1. THEME VARIABLES
+========================================================= */
+
+:root {
+    --product-bg: #131314;
+    --product-card: #1c1b1c;
+    --product-card-hover: #242323;
+    --product-surface: #201f20;
+
+    --product-gold: #D4AF37;
+    --product-gold-light: #f2ca50;
+    --product-gold-soft: rgba(212, 175, 55, 0.12);
+    --product-gold-border: rgba(212, 175, 55, 0.25);
+
+    --product-text: #e5e2e3;
+    --product-muted: #aaa5a0;
+    --product-subtle: #77716d;
+
+    --product-border: #353333;
+    --product-border-light: #45413b;
+
+    --product-green: #65c995;
+    --product-green-bg: rgba(46, 160, 105, 0.13);
+
+    --product-red: #ed7777;
+    --product-red-bg: rgba(220, 75, 75, 0.13);
+
+    --product-shadow:
+        0 8px 30px rgba(0, 0, 0, 0.22);
+
+    --product-transition: all 0.25s ease;
+}
+
+
+/* =========================================================
+   2. MAIN PAGE
+========================================================= */
+
+.product-list-page {
+    width: 100%;
+    min-height: 100vh;
+    padding: 30px 32px 45px;
+
+    background: var(--product-bg);
+    color: var(--product-text);
+
+    font-family: "Plus Jakarta Sans", sans-serif;
+
+    box-sizing: border-box;
+
+    display: flex;
+    flex-direction: column;
+}
+
+
+/* =========================================================
+   3. PAGE HEADER
+========================================================= */
+
+.product-list-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+.product-list-header h1 {
+    margin: 0 0 7px;
+
+    color: var(--product-text);
+
+    font-family: "Playfair Display", serif;
+    font-size: 30px;
+    font-weight: 600;
+
+    letter-spacing: 0.3px;
+}
+
+.product-list-header p {
+    margin: 0;
+
+    color: var(--product-muted);
+    font-size: 13px;
+    font-weight: 400;
+}
+
+
+/* =========================================================
+   4. ADD PRODUCT BUTTON
+========================================================= */
+
+.add-product-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+
+    min-height: 44px;
+    padding: 0 21px;
+
+    background: linear-gradient(
+        135deg,
+        var(--product-gold-light),
+        var(--product-gold)
+    );
+
+    border: 1px solid var(--product-gold);
+    border-radius: 7px;
+
+    color: #171511;
+
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+
+    letter-spacing: 0.4px;
+
+    cursor: pointer;
+
+    transition: var(--product-transition);
+}
+
+.add-product-btn span {
+    font-size: 21px;
+    font-weight: 400;
+    line-height: 1;
+}
+
+.add-product-btn:hover {
+    background: linear-gradient(
+        135deg,
+        #ffe27a,
+        var(--product-gold-light)
+    );
+
+    transform: translateY(-2px);
+
+    box-shadow:
+        0 5px 18px rgba(212, 175, 55, 0.2);
+}
+
+.add-product-btn:active {
+    transform: translateY(0);
+}
+
+
+/* =========================================================
+   5. PRODUCT STATISTICS SPACING
+========================================================= */
+
+.product-stats-container {
+    margin-bottom: 28px;
+}
+
+
+/* =========================================================
+   6. PRODUCT STATISTICS
+========================================================= */
+
+.product-stats-container {
+    display: grid;
+
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+
+    gap: 18px;
+    width: 100%;
+
+    box-sizing: border-box;
+}
+
+.product-stat-card {
+    position: relative;
+
+    min-height: 112px;
+    padding: 22px 23px;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+
+    background: linear-gradient(
+        145deg,
+        #242221,
+        #1c1b1c
+    );
+
+    border: 1px solid var(--product-border);
+    border-radius: 11px;
+
+    overflow: hidden;
+
+    box-shadow: var(--product-shadow);
+
+    transition: var(--product-transition);
+
+    box-sizing: border-box;
+}
+
+.product-stat-card::before {
+    content: "";
+
+    position: absolute;
+    top: 0;
+    left: 0;
+
+    width: 100%;
+    height: 2px;
+
+    background: linear-gradient(
+        90deg,
+        transparent,
+        var(--product-gold),
+        transparent
+    );
+
+    opacity: 0.7;
+}
+
+.product-stat-card::after {
+    content: "";
+
+    position: absolute;
+    right: -35px;
+    bottom: -45px;
+
+    width: 110px;
+    height: 110px;
+
+    background: radial-gradient(
+        circle,
+        rgba(212, 175, 55, 0.09),
+        transparent 70%
+    );
+
+    pointer-events: none;
+}
+
+.product-stat-card:hover {
+    background: linear-gradient(
+        145deg,
+        #292725,
+        #201f20
+    );
+
+    border-color: var(--product-gold-border);
+
+    transform: translateY(-3px);
+
+    box-shadow:
+        0 10px 28px rgba(0, 0, 0, 0.3),
+        0 0 15px rgba(212, 175, 55, 0.04);
+}
+
+.product-stat-card p {
+    position: relative;
+    z-index: 1;
+
+    margin: 0;
+
+    color: var(--product-muted);
+
+    font-size: 12px;
+    font-weight: 500;
+
+    letter-spacing: 0.3px;
+}
+
+.product-stat-card h2 {
+    position: relative;
+    z-index: 1;
+
+    margin: 12px 0 0;
+
+    color: var(--product-gold-light);
+
+    font-family: "Playfair Display", serif;
+    font-size: 29px;
+    font-weight: 600;
+
+    line-height: 1.1;
+}
+
+
+/* =========================================================
+   7. PRODUCT TABLE CARD
+========================================================= */
+
+.product-table-card {
+    width: 100%;
+
+    background: var(--product-card);
+
+    border: 1px solid var(--product-border);
+    border-radius: 12px;
+
+    overflow: hidden;
+
+    box-shadow: var(--product-shadow);
+
+    box-sizing: border-box;
+}
+
+
+/* =========================================================
+   8. PRODUCT TOOLBAR
+========================================================= */
+
+.product-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 20px;
+
+    padding: 20px 22px;
+
+    border-bottom: 1px solid var(--product-border);
+}
+
+
+/* =========================================================
+   9. SEARCH BOX
+========================================================= */
+
+.product-search {
+    position: relative;
+
+    display: flex;
+    align-items: center;
+
+    width: 340px;
+    max-width: 100%;
+    height: 42px;
+
+    background: #171617;
+
+    border: 1px solid var(--product-border);
+    border-radius: 7px;
+
+    transition: var(--product-transition);
+}
+
+.product-search:focus-within {
+    border-color: var(--product-gold);
+
+    box-shadow:
+        0 0 0 3px rgba(212, 175, 55, 0.08);
+}
+
+.product-search-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 42px;
+    height: 100%;
+
+    color: var(--product-gold);
+
+    font-size: 23px;
+    font-weight: 400;
+}
+
+.product-search input {
+    flex: 1;
+
+    width: 100%;
+    height: 100%;
+
+    padding: 0 8px 0 0;
+
+    background: transparent;
+    border: none;
+    outline: none;
+
+    color: var(--product-text);
+
+    font-family: inherit;
+    font-size: 12px;
+}
+
+.product-search input::placeholder {
+    color: #77716d;
+}
+
+.product-search input:focus {
+    outline: none;
+}
+
+
+/* =========================================================
+   10. CLEAR SEARCH BUTTON
+========================================================= */
+
+.clear-search-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 32px;
+    height: 32px;
+
+    margin-right: 5px;
+
+    background: transparent;
+    border: none;
+
+    color: var(--product-muted);
+
+    font-size: 21px;
+
+    cursor: pointer;
+
+    transition: var(--product-transition);
+}
+
+.clear-search-btn:hover {
+    color: var(--product-gold-light);
+}
+
+
+/* =========================================================
+   11. TOOLBAR ACTIONS
+========================================================= */
+
+.product-toolbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+}
+
+
+/* =========================================================
+   12. FILTER DROPDOWN
+========================================================= */
+
+.product-filter {
+    min-width: 155px;
+    height: 42px;
+
+    padding: 0 13px;
+
+    background: #171617;
+
+    border: 1px solid var(--product-border);
+    border-radius: 7px;
+
+    color: var(--product-text);
+
+    font-family: inherit;
+    font-size: 12px;
+
+    outline: none;
+
+    cursor: pointer;
+
+    transition: var(--product-transition);
+}
+
+.product-filter:hover {
+    border-color: var(--product-gold-border);
+}
+
+.product-filter:focus {
+    border-color: var(--product-gold);
+
+    box-shadow:
+        0 0 0 3px rgba(212, 175, 55, 0.08);
+}
+
+.product-filter option {
+    background: #201f20;
+    color: var(--product-text);
+}
+
+
+/* =========================================================
+   13. REFRESH BUTTON
+========================================================= */
+
+.product-refresh-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 42px;
+    height: 42px;
+
+    background: #171617;
+
+    border: 1px solid var(--product-border);
+    border-radius: 7px;
+
+    color: var(--product-gold);
+
+    font-size: 23px;
+
+    cursor: pointer;
+
+    transition: var(--product-transition);
+}
+
+.product-refresh-btn:hover:not(:disabled) {
+    background: var(--product-gold-soft);
+
+    border-color: var(--product-gold);
+
+    transform: rotate(25deg);
+}
+
+.product-refresh-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+
+/* =========================================================
+   14. ERROR MESSAGE
+========================================================= */
+
+.product-error {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+
+    margin: 18px 22px;
+    padding: 14px 16px;
+
+    background: rgba(220, 75, 75, 0.08);
+
+    border: 1px solid rgba(220, 75, 75, 0.3);
+    border-radius: 8px;
+}
+
+.product-error-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+
+    width: 27px;
+    height: 27px;
+
+    background: rgba(220, 75, 75, 0.15);
+
+    border-radius: 50%;
+
+    color: var(--product-red);
+
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.product-error strong {
+    display: block;
+
+    margin-bottom: 4px;
+
+    color: var(--product-red);
+
+    font-size: 12px;
+}
+
+.product-error p {
+    margin: 0;
+
+    color: #c5aaa8;
+
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+.product-error button {
+    margin-left: auto;
+
+    background: transparent;
+    border: none;
+
+    color: var(--product-muted);
+
+    font-size: 21px;
+
+    cursor: pointer;
+}
+
+.product-error button:hover {
+    color: var(--product-red);
+}
+
+
+/* =========================================================
+   15. TABLE WRAPPER
+========================================================= */
+
+.product-table-wrapper {
+    width: 100%;
+
+    overflow-x: auto;
+    scrollbar-width: thin;
+    scrollbar-color: #514936 #1c1b1c;
+}
+
+.product-table-wrapper::-webkit-scrollbar {
+    height: 6px;
+}
+
+.product-table-wrapper::-webkit-scrollbar-track {
+    background: #1c1b1c;
+}
+
+.product-table-wrapper::-webkit-scrollbar-thumb {
+    background: #514936;
+    border-radius: 10px;
+}
+
+
+/* =========================================================
+   16. PRODUCT TABLE
+========================================================= */
+
+.product-table {
+    width: 100%;
+    min-width: 850px;
+
+    border-collapse: collapse;
+
+    text-align: left;
+}
+
+
+/* =========================================================
+   17. TABLE HEADER
+========================================================= */
+
+.product-table thead {
+    background: #242221;
+}
+
+.product-table thead th {
+    padding: 16px 19px;
+
+    border-bottom: 1px solid var(--product-border);
+
+    color: var(--product-muted);
+
+    font-size: 10px;
+    font-weight: 700;
+
+    letter-spacing: 1px;
+    white-space: nowrap;
+}
+
+
+/* =========================================================
+   18. TABLE BODY
+========================================================= */
+
+.product-table tbody tr {
+    border-bottom: 1px solid rgba(69, 65, 59, 0.55);
+
+    transition: background 0.2s ease;
+}
+
+.product-table tbody tr:last-child {
+    border-bottom: none;
+}
+
+.product-table tbody tr:hover {
+    background: rgba(212, 175, 55, 0.025);
+}
+
+.product-table tbody td {
+    padding: 15px 19px;
+
+    color: var(--product-text);
+
+    font-size: 12px;
+    vertical-align: middle;
+}
+
+
+/* =========================================================
+   19. PRODUCT INFORMATION
+========================================================= */
+
+.product-info {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+
+    min-width: 190px;
+}
+
+
+/* =========================================================
+   20. PRODUCT IMAGE
+========================================================= */
+
+.product-image {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+
+    width: 49px;
+    height: 49px;
+
+    background: linear-gradient(
+        145deg,
+        #302d28,
+        #201f20
+    );
+
+    border: 1px solid #45413b;
+    border-radius: 7px;
+
+    overflow: hidden;
+}
+
+.product-image img {
+    width: 100%;
+    height: 100%;
+
+    object-fit: cover;
+}
+
+.product-image span {
+    color: var(--product-gold);
+
+    font-size: 23px;
+}
+
+
+/* =========================================================
+   21. PRODUCT NAME
+========================================================= */
+
+.product-name {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+
+    min-width: 0;
+}
+
+.product-name strong {
+    max-width: 190px;
+
+    color: var(--product-text);
+
+    font-size: 12px;
+    font-weight: 600;
+
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.product-name small {
+    color: var(--product-subtle);
+
+    font-size: 10px;
+    font-weight: 400;
+}
+
+
+/* =========================================================
+   22. CATEGORY
+========================================================= */
+
+.product-category {
+    display: inline-block;
+
+    padding: 6px 10px;
+
+    background: rgba(212, 175, 55, 0.07);
+
+    border: 1px solid rgba(212, 175, 55, 0.13);
+    border-radius: 5px;
+
+    color: #d7c18a;
+
+    font-size: 10px;
+    font-weight: 500;
+
+    white-space: nowrap;
+}
+
+
+/* =========================================================
+   23. PRODUCT PRICE
+========================================================= */
+
+.product-price {
+    color: var(--product-gold-light);
+
+    font-size: 12px;
+    font-weight: 700;
+
+    white-space: nowrap;
+}
+
+
+/* =========================================================
+   24. PRODUCT OFFER
+========================================================= */
+
+.product-offer {
+    color: #D4AF37;
+    font-weight: 600;
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+
+/* =========================================================
+   25. PRODUCT QUANTITY
+========================================================= */
+
+.product-quantity {
+    color: var(--product-text);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+
+/* =========================================================
+   26. STOCK STATUS BADGES
+========================================================= */
+
+.stock-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    min-width: 88px;
+
+    padding: 6px 10px;
+
+    border-radius: 5px;
+
+    font-size: 10px;
+    font-weight: 600;
+
+    white-space: nowrap;
+}
+
+.stock-badge.in-stock {
+    background: var(--product-green-bg);
+
+    border: 1px solid rgba(101, 201, 149, 0.2);
+
+    color: var(--product-green);
+}
+
+.stock-badge.out-stock {
+    background: var(--product-red-bg);
+
+    border: 1px solid rgba(237, 119, 119, 0.2);
+
+    color: var(--product-red);
+}
+
+
+/* =========================================================
+   27. ACTIVE STATUS BADGES
+========================================================= */
+
+.active-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    min-width: 72px;
+
+    padding: 6px 10px;
+
+    border-radius: 5px;
+
+    font-size: 10px;
+    font-weight: 600;
+}
+
+.active-badge.active {
+    background: var(--product-green-bg);
+
+    border: 1px solid rgba(101, 201, 149, 0.2);
+
+    color: var(--product-green);
+}
+
+.active-badge.inactive {
+    background: var(--product-red-bg);
+
+    border: 1px solid rgba(237, 119, 119, 0.2);
+
+    color: var(--product-red);
+}
+
+
+/* =========================================================
+   28. ACTION BUTTONS
+========================================================= */
+
+.product-action-buttons {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+
+/* =========================================================
+   29. VIEW BUTTON
+========================================================= */
+
+.view-product-btn {
+    min-width: 56px;
+    height: 30px;
+
+    padding: 0 12px;
+
+    background: rgba(212, 175, 55, 0.09);
+
+    border: 1px solid rgba(212, 175, 55, 0.28);
+    border-radius: 5px;
+
+    color: var(--product-gold-light);
+
+    font-family: inherit;
+    font-size: 10px;
+    font-weight: 600;
+
+    cursor: pointer;
+
+    transition: var(--product-transition);
+}
+
+.view-product-btn:hover {
+    background: var(--product-gold);
+
+    border-color: var(--product-gold);
+
+    color: #171511;
+}
+
+
+/* =========================================================
+   30. EDIT BUTTON
+========================================================= */
+
+.edit-product-btn {
+    min-width: 56px;
+    height: 30px;
+
+    padding: 0 12px;
+
+    background: #292727;
+
+    border: 1px solid #48433c;
+    border-radius: 5px;
+
+    color: var(--product-text);
+
+    font-family: inherit;
+    font-size: 10px;
+    font-weight: 600;
+
+    cursor: pointer;
+
+    transition: var(--product-transition);
+}
+
+.edit-product-btn:hover {
+    background: #38332a;
+
+    border-color: var(--product-gold-border);
+
+    color: var(--product-gold-light);
+}
+
+
+/* =========================================================
+   31. LOADING STATE
+========================================================= */
+
+.product-loading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    min-height: 230px;
+
+    gap: 15px;
+}
+
+.product-loading p {
+    margin: 0;
+
+    color: var(--product-muted);
+
+    font-size: 12px;
+}
+
+
+/* =========================================================
+   32. LOADING SPINNER
+========================================================= */
+
+.product-spinner {
+    width: 34px;
+    height: 34px;
+
+    border: 3px solid #45413b;
+    border-top-color: var(--product-gold);
+
+    border-radius: 50%;
+
+    animation: productSpin 0.8s linear infinite;
+}
+
+@keyframes productSpin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+
+/* =========================================================
+   33. EMPTY STATE
+========================================================= */
+
+.product-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    min-height: 280px;
+
+    padding: 30px 15px;
+
+    text-align: center;
+}
+
+.product-empty > span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 60px;
+    height: 60px;
+
+    margin-bottom: 17px;
+
+    background: var(--product-gold-soft);
+
+    border: 1px solid var(--product-gold-border);
+    border-radius: 50%;
+
+    color: var(--product-gold);
+
+    font-size: 27px;
+}
+
+.product-empty h3 {
+    margin: 0 0 9px;
+
+    color: var(--product-text);
+
+    font-family: "Playfair Display", serif;
+    font-size: 20px;
+    font-weight: 600;
+}
+
+.product-empty p {
+    max-width: 300px;
+
+    margin: 0 0 19px;
+
+    color: var(--product-muted);
+
+    font-size: 11px;
+    line-height: 1.7;
+}
+
+.product-empty button {
+    min-height: 36px;
+
+    padding: 0 17px;
+
+    background: var(--product-gold);
+
+    border: 1px solid var(--product-gold);
+    border-radius: 5px;
+
+    color: #171511;
+
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 700;
+
+    cursor: pointer;
+
+    transition: var(--product-transition);
+}
+
+.product-empty button:hover {
+    background: var(--product-gold-light);
+
+    transform: translateY(-2px);
+}
+
+
+/* =========================================================
+   34. PAGINATION
+========================================================= */
+
+.product-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 18px;
+
+    padding: 17px 22px;
+
+    background: #201f20;
+
+    border-top: 1px solid var(--product-border);
+}
+
+.product-pagination p {
+    margin: 0;
+
+    color: var(--product-muted);
+
+    font-size: 11px;
+}
+
+.product-pagination p strong {
+    color: var(--product-text);
+
+    font-weight: 600;
+}
+
+
+/* =========================================================
+   35. PAGINATION CONTROLS
+========================================================= */
+
+.pagination-controls {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+}
+
+.pagination-controls span {
+    color: var(--product-muted);
+
+    font-size: 11px;
+    white-space: nowrap;
+}
+
+.pagination-controls button {
+    min-width: 75px;
+    height: 32px;
+
+    padding: 0 12px;
+
+    background: #292727;
+
+    border: 1px solid #48433c;
+    border-radius: 5px;
+
+    color: var(--product-text);
+
+    font-family: inherit;
+    font-size: 10px;
+    font-weight: 600;
+
+    cursor: pointer;
+
+    transition: var(--product-transition);
+}
+
+.pagination-controls button:hover:not(:disabled) {
+    background: var(--product-gold-soft);
+
+    border-color: var(--product-gold);
+
+    color: var(--product-gold-light);
+}
+
+.pagination-controls button:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+}
+
+
+/* =========================================================
+   36. FOCUS ACCESSIBILITY
+========================================================= */
+
+.product-list-page button:focus-visible,
+.product-list-page select:focus-visible,
+.product-list-page input:focus-visible {
+    outline: 2px solid var(--product-gold);
+    outline-offset: 3px;
+}
+
+
+/* =========================================================
+   37. RESPONSIVE — LARGE TABLETS
+========================================================= */
+
+@media (max-width: 1100px) {
+
+    .product-list-page {
+        padding: 26px 24px 40px;
+    }
+
+    .product-stats-container {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 15px;
+    }
+
+    .product-stat-card {
+        min-height: 105px;
+    }
+
+}
+
+
+/* =========================================================
+   38. RESPONSIVE — TABLETS
+========================================================= */
+
+@media (max-width: 768px) {
+
+    .product-list-page {
+        padding: 23px 18px 35px;
+    }
+
+    .product-list-header {
+        align-items: flex-start;
+
+        margin-bottom: 24px;
+    }
+
+    .product-list-header h1 {
+        font-size: 26px;
+    }
+
+    .product-list-header p {
+        font-size: 12px;
+    }
+
+    .add-product-btn {
+        min-height: 40px;
+
+        padding: 0 14px;
+
+        font-size: 11px;
+
+        white-space: nowrap;
+    }
+
+    .product-stats-container {
+        margin-bottom: 22px;
+    }
+
+    .product-stat-card {
+        padding: 19px;
+    }
+
+    .product-stat-card h2 {
+        font-size: 26px;
+    }
+
+    .product-toolbar {
+        flex-wrap: wrap;
+
+        padding: 17px;
+    }
+
+    .product-search {
+        width: 100%;
+    }
+
+    .product-toolbar-actions {
+        width: 100%;
+        justify-content: flex-end;
+    }
+
+    .product-filter {
+        flex: 1;
+    }
+
+    .product-pagination {
+        flex-wrap: wrap;
+
+        padding: 16px 18px;
+    }
+
+}
+
+
+/* =========================================================
+   39. RESPONSIVE — MOBILE
+========================================================= */
+
+@media (max-width: 480px) {
+
+    .product-list-page {
+        padding: 19px 13px 30px;
+    }
+
+    .product-list-header {
+        flex-direction: column;
+        align-items: stretch;
+
+        gap: 15px;
+
+        margin-bottom: 22px;
+    }
+
+    .product-list-header h1 {
+        font-size: 25px;
+    }
+
+    .add-product-btn {
+        align-self: flex-start;
+
+        min-height: 39px;
+    }
+
+    .product-stats-container {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+
+        gap: 11px;
+
+        margin-bottom: 19px;
+    }
+
+    .product-stat-card {
+        min-height: 96px;
+
+        padding: 15px 13px;
+
+        border-radius: 8px;
+    }
+
+    .product-stat-card p {
+        font-size: 10px;
+    }
+
+    .product-stat-card h2 {
+        margin-top: 9px;
+
+        font-size: 24px;
+    }
+
+    .product-table-card {
+        border-radius: 9px;
+    }
+
+    .product-toolbar {
+        gap: 13px;
+
+        padding: 13px;
+    }
+
+    .product-search {
+        height: 40px;
+    }
+
+    .product-search input {
+        font-size: 11px;
+    }
+
+    .product-filter {
+        height: 39px;
+
+        min-width: 0;
+
+        font-size: 11px;
+    }
+
+    .product-refresh-btn {
+        width: 39px;
+        height: 39px;
+    }
+
+    .product-error {
+        margin: 13px;
+        padding: 12px;
+    }
+
+    .product-pagination {
+        flex-direction: column;
+        align-items: flex-start;
+
+        gap: 14px;
+
+        padding: 15px 13px;
+    }
+
+    .pagination-controls {
+        width: 100%;
+        justify-content: space-between;
+
+        gap: 7px;
+    }
+
+    .pagination-controls button {
+        min-width: 67px;
+        padding: 0 9px;
+    }
+
+    .pagination-controls span {
+        font-size: 10px;
+    }
+
+}
+
+
+/* =========================================================
+   40. EXTRA SMALL MOBILE
+========================================================= */
+
+@media (max-width: 350px) {
+
+    .product-stats-container {
+        grid-template-columns: 1fr;
+    }
+
+    .product-stat-card {
+        min-height: 85px;
+    }
+
+    .product-toolbar-actions {
+        gap: 7px;
+    }
+
+}

@@ -2,7 +2,7 @@
 import React, { useState } from 'react';
 import './Login.css';
 import { Eye, EyeOff } from 'lucide-react';
-import { loginUser, googleSignupUser } from '../../../features/authSlice';
+import { loginUser, googleSignupUser } from '../../../features/user/authSlice';
 import { useNavigate, Link } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 

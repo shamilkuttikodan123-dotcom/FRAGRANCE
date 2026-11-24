@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useLocation, useNavigate, Link } from "react-router-dom";
-import { resetPassword } from "../../../features/authSlice";
+import { resetPassword,clearAuthErrors } from "../../../features/user/authSlice";
 import { Eye, EyeOff } from "lucide-react";
 import './ResetPassword.css'
 function ResetPassword() {
@@ -84,7 +84,7 @@ function ResetPassword() {
                     type={showNewPassword ? "text" : "password"}
                     placeholder="Enter new password"
                     value={newPassword}
-                    onChange={(e) => setNewPassword(e.target.value)}
+                    onChange={(e) => {setNewPassword(e.target.value);dispatch(clearAuthErrors())}}
                     required
                 />
 

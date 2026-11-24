@@ -167,8 +167,7 @@ class VerifyForgotPasswordOTPSerializer(serializers.Serializer):
                 'email': 'Invalid email or OTP.'
             })
 
-        # 2. Get latest OTP and lock record
-        otp_record = EmailOTP.objects.select_for_update().filter(
+        otp_record = EmailOTP.objects.filter(
             email__iexact=email,
             purpose='forgot_password'
         ).order_by('-created_at').first()
@@ -366,7 +365,7 @@ class ResetPasswordSerializer(serializers.Serializer):
     @transaction.atomic
     def create(self, validated_data):
 
-        admin = User.objects.select_for_update().get(
+        admin = User.objects.get(
             id=validated_data['admin'].id
         )
 

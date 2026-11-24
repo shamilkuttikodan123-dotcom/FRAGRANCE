@@ -1,7 +1,7 @@
 import React, { useState,useEffect,useRef } from 'react';
 import './Otp.css';
 import { useLocation } from 'react-router-dom';
-import { verifyOTP,resendOTP,clearAuthErrors } from '../../../features/authSlice';
+import { verifyOTP,resendOTP,clearAuthErrors } from '../../../features/user/authSlice';
 import { useDispatch,useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 function Otp() {
@@ -118,13 +118,6 @@ function Otp() {
     return (
         <div className="otp-container">
 
-            <button
-                className="otp-close-button"
-                onClick={() => navigate('/signup')}
-                type="button"
-            >
-                ×
-            </button>
 
 
 
@@ -217,9 +210,11 @@ function Otp() {
             {/* Verification Error */}
             {verifyError && (
                 <p className="error-message">
-                    {verifyError.message ||
-                    verifyError.errors?.non_field_errors?.[0] ||
-                    'OTP verification failed.'}
+                    {verifyError.errors?.otp ||
+                    verifyError.errors?.email||
+                    verifyError.errors?.non_field_errors ||
+                    verifyError.message ||
+                    'invalid otp'}
                 </p>
             )}
 
@@ -254,7 +249,6 @@ function Otp() {
             )}
 
 
-            {/* Resend Error */}
 
             {/* Resend Error */}
             {resendError && (

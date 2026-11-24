@@ -16,7 +16,6 @@ class BannerSerializer(serializers.ModelSerializer):
             "image",
             "image_url",
             "link_url",
-            "is_hero_banner",
             "is_active",
             "sort_order",
             "created_at"

@@ -7,9 +7,17 @@ import AdminLogin from '../pages/admin/adminAuthetication/AdminLogin'
 import ForgotPassword from '../pages/admin/adminAuthetication/ForgotPassword'
 import ResetPassword from '../pages/admin/adminAuthetication/ResetPassword'
 import VerifyResetPassword from '../pages/admin/adminAuthetication/VerifyResetPassword'
-
-import Products from '../pages/admin/Products/Products'
+// products
+import ProductList from '../pages/admin/Products/ProductList'
+import ProductDetail from '../pages/admin/Products/ProductDetail'
+import EditProduct from '../pages/admin/Products/EditProduct'
+import AddProduct from '../pages/admin/Products/AddProduct'
+//category
 import Category from '../pages/admin/Category/Category'
+import CategoryInfo from '../pages/admin/Category/CategoryInfo'
+import AddCategory from '../pages/admin/Category/AddCategory'
+import EditCategory from '../pages/admin/Category/EditCategory'
+
 import Referrals from '../pages/admin/Referrals/Referrals'
 import Orders from '../pages/admin/Orders/Orders'
 import Customers from '../pages/admin/Customers/Customers'
@@ -42,8 +50,20 @@ function App() {
             <Route element={<AdminProtectedRoute/>}>
             <Route element={<AdminLayout/>}>
             <Route path="/admin/dashboard" element={<Dashboard />} />
-            <Route path="/admin/products" element={<Products />} />
-            <Route path="/admin/category" element={<Category />} />
+            {/* product */}
+            <Route path="/admin/products" element={<ProductList />} />
+            <Route path="/admin/products/:productId/" element={<ProductDetail />} />
+            <Route path="/admin/products/add" element={<AddProduct />} />
+            <Route path="/admin/products/:productId/edit/" element={<EditProduct />} />
+
+
+            {/* category */}
+            <Route path="/admin/categories/" element={<Category />} />
+            <Route path="/admin/categories/add/" element={<AddCategory />} />
+            <Route path="/admin/categories/:id" element={<CategoryInfo />} />
+            <Route path="/admin/categories/:id/edit/" element={<EditCategory />} />
+
+
             <Route path="/admin/referrals" element={<Referrals />} />
             <Route path="/admin/orders" element={<Orders />} />
             <Route path="/admin/customers" element={<Customers />} />

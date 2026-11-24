@@ -15,6 +15,9 @@ function Customers() {
     const dispatch = useDispatch();
     const [searchQuery, setSearchQuery] = useState("");
     const [currentPage, setCurrentPage] = useState(1);
+
+    const [activeFilter, setActiveFilter] = useState("");
+    const [blockedFilter, setBlockedFilter] = useState("");
     const pageSize = 5;
 
     const {
@@ -38,11 +41,12 @@ console.log("pageSize:", pageSize);
             fetchCustomers({
                 search: searchQuery,
                 page: currentPage,
-                pageSize: pageSize
+                pageSize: pageSize,
+                active: activeFilter,
+                blocked: blockedFilter
             })
         );
-    }, [searchQuery, currentPage, dispatch]);
-
+    }, [searchQuery,currentPage,activeFilter, blockedFilter, dispatch]);
 
     const handleBlock = (customer) => {
         setSelectedCustomer(customer);
@@ -162,6 +166,42 @@ console.log("pageSize:", pageSize);
                         )}
 
                     </div>
+
+                </div>
+
+
+                {/* CUSTOMER FILTERS */}
+
+                <div className="customer-filters">
+
+                    {/* ACTIVE / INACTIVE FILTER */}
+
+                    <select
+                        value={activeFilter}
+                        onChange={(e) => {
+                            setActiveFilter(e.target.value);
+                            setCurrentPage(1);
+                        }}
+                    >
+                        <option value="">All Account Status</option>
+                        <option value="true">Active</option>
+                        <option value="false">Inactive</option>
+                    </select>
+
+
+                    {/* BLOCKED / UNBLOCKED FILTER */}
+
+                    <select
+                        value={blockedFilter}
+                        onChange={(e) => {
+                            setBlockedFilter(e.target.value);
+                            setCurrentPage(1);
+                        }}
+                    >
+                        <option value="">All Block Status</option>
+                        <option value="true">Blocked</option>
+                        <option value="false">Not Blocked</option>
+                    </select>
 
                 </div>
 

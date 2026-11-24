@@ -360,11 +360,11 @@ class ResendOTPSerializer(serializers.Serializer):
             message_purpose='verification'
         )
 
-        if otp_record is None:
+        # if otp_record is None:
 
-            raise serializers.ValidationError(
-                "Please wait 25 seconds before requesting a new OTP."
-            )
+        #     raise serializers.ValidationError(
+        #         "Please wait 25 seconds before requesting a new OTP."
+        #)
 
         return {
             'message': 'OTP resent successfully.'
@@ -717,17 +717,26 @@ class ProfileSerializer(serializers.ModelSerializer):
 
 
 
-# 2. Update Profile
 class UpdateProfileSerializer(serializers.ModelSerializer):
 
-    profile_picture = serializers.ImageField(required=False)
+    profile_picture = serializers.ImageField(
+        required=False
+    )
+
+    remove_profile_picture = serializers.BooleanField(
+        required=False,
+        default=False,
+        write_only=True
+    )
 
     class Meta:
         model = User
+
         fields = [
             'full_name',
             'phone_number',
-            'profile_picture'
+            'profile_picture',
+            'remove_profile_picture'
         ]
 
     def validate_full_name(self, value):
@@ -736,11 +745,11 @@ class UpdateProfileSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError(
                 "Full name cannot be empty."
             )
+
         if len(value) < 3:
             raise serializers.ValidationError(
                 "Full name must contain at least 3 characters."
             )
-
 
         return value.strip()
 
@@ -755,13 +764,40 @@ class UpdateProfileSerializer(serializers.ModelSerializer):
 
         return value
 
+    def validate(self, data):
+
+        image = data.get('profile_picture')
+        remove_picture = data.get('remove_profile_picture', False)
+
+        if image and remove_picture:
+            raise serializers.ValidationError({
+                'profile_picture': (
+                    'You cannot upload and remove a profile picture at the same time.'
+                )
+            })
+
+        return data
+
     def update(self, instance, validated_data):
 
+        # Get image and remove option
         image = validated_data.pop('profile_picture', None)
+
+        remove_picture = validated_data.pop(
+            'remove_profile_picture',
+            False
+        )
 
         old_public_id = instance.profile_picture_public_id
 
-        if image:
+        # 1. REMOVE PROFILE PICTURE
+        if remove_picture:
+
+            instance.profile_picture = None
+            instance.profile_picture_public_id = None
+
+        # 2. UPLOAD NEW PROFILE PICTURE
+        elif image:
 
             result = uploader.upload(
                 image,
@@ -770,14 +806,22 @@ class UpdateProfileSerializer(serializers.ModelSerializer):
             )
 
             instance.profile_picture = result['secure_url']
+
             instance.profile_picture_public_id = result['public_id']
 
+        # 3. UPDATE OTHER PROFILE FIELDS
         for field, value in validated_data.items():
+
             setattr(instance, field, value)
 
         instance.save()
 
-        if image and old_public_id:
+        # 4. DELETE OLD CLOUDINARY IMAGE
+        if (
+            old_public_id
+            and (remove_picture or image)
+        ):
+
             uploader.destroy(old_public_id)
 
         return instance
@@ -875,14 +919,14 @@ class ProfileForgotPasswordSerializer(serializers.Serializer):
             purpose='forgot_password'
         ).order_by('-created_at').first()
 
-        if otp_record:
+        # if otp_record:
 
-            resend_after = otp_record.created_at + timedelta(seconds=25)
+        #     resend_after = otp_record.created_at + timedelta(seconds=25)
 
-            if timezone.now() < resend_after:
-                raise serializers.ValidationError({
-                    'message': 'Please wait 25 seconds before requesting another OTP.'
-                })
+        #     if timezone.now() < resend_after:
+        #         raise serializers.ValidationError({
+        #             'message': 'Please wait 25 seconds before requesting another OTP.'
+        #         })
 
         return data
 
@@ -898,10 +942,10 @@ class ProfileForgotPasswordSerializer(serializers.Serializer):
             message_purpose='password reset'
         )
 
-        if not otp_record:
-            raise serializers.ValidationError({
-                'message': 'Please wait 25 seconds before requesting another OTP.'
-            })
+        # if not otp_record:
+        #     raise serializers.ValidationError({
+        #         'message': 'Please wait 25 seconds before requesting another OTP.'
+        #     })
 
         return {
             'message': 'Password reset OTP sent successfully.'
@@ -1012,10 +1056,10 @@ class ProfileForgotPasswordResendOTPSerializer(serializers.Serializer):
             message_purpose='password reset'
         )
 
-        if otp_record is None:
-            raise serializers.ValidationError({
-                'message': 'Please wait 25 seconds before requesting another OTP.'
-            })
+        # if otp_record is None:
+        #     raise serializers.ValidationError({
+        #         'message': 'Please wait 25 seconds before requesting another OTP.'
+        #     })
 
         return {
             'message': 'OTP resent successfully.'
@@ -1209,11 +1253,11 @@ class SendEmailChangeOTPSerializer(serializers.Serializer):
             message_purpose=message_purpose
         )
 
-        if not otp_record:
+        # if not otp_record:
 
-            raise serializers.ValidationError(
-                "Please wait 25 seconds before requesting another OTP."
-            )
+        #     raise serializers.ValidationError(
+        #         "Please wait 25 seconds before requesting another OTP."
+        #     )
 
         return {
             "message": "OTP sent successfully."
@@ -1475,11 +1519,11 @@ class ProfileEmailResendOTPSerializer(serializers.Serializer):
             message_purpose=message_purpose
         )
 
-        if otp_record is None:
+        # if otp_record is None:
 
-            raise serializers.ValidationError({
-                'message': 'Please wait 25 seconds before requesting a new OTP.'
-            })
+        #     raise serializers.ValidationError({
+        #         'message': 'Please wait 25 seconds before requesting a new OTP.'
+        #     })
 
         return {
             'message': 'OTP resent successfully.'

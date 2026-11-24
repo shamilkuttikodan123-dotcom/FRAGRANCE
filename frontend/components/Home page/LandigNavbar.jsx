@@ -1,30 +1,56 @@
-import React from 'react'
-import { Link } from 'react-router-dom'
-import './LandingNavbar.css'
+
+import React, { useEffect } from "react";
+import { Link } from "react-router-dom";
+import { useDispatch, useSelector } from "react-redux";
+import { fetchUserCategories } from "../../features/user/userCategorySlice";
+import "./LandingNavbar.css";
 
 function LandingNavbar() {
+  const dispatch = useDispatch();
+
+  const {
+    categories = [],
+    loading,
+    error
+  } = useSelector((state) => state.userCategory || {});
+
+
+  useEffect(() => {
+    dispatch(fetchUserCategories());
+  }, [dispatch]);
+
   return (
     <nav className="navbar">
-
       <h2 className="logo">FRAGRANCE</h2>
 
       <div className="collections">
         <Link to="/">All Shop</Link>
-        <Link to="/mens">Men's</Link>
-        <Link to="/womens">Women's</Link>
-        <Link to="/unisex">Unisex</Link>
-        <Link to="/attars">Attars</Link>
-        <Link to="/body-mists">Body Mists</Link>
-        <Link to="/gift-sets">Gift Sets</Link>
+
+        {loading && <span>Loading...</span>}
+
+        {!loading && !error && categories.map((category) => (
+          <Link
+            key={category.id}
+            to={`/category/${category.id}`}
+          >
+            {category.category_name}
+          </Link>
+        ))}
+
+        {error && <span>{error}</span>}
       </div>
 
       <div className="auth-buttons">
-        <Link to="/login" className="login-btn">Login</Link>
-        <Link to="/signup" className="signup-btn">Sign Up</Link>
-      </div>
+        <Link to="/login" className="login-btn">
+          Login
+        </Link>
 
+        <Link to="/signup" className="signup-btn">
+          Sign Up
+        </Link>
+      </div>
     </nav>
-  )
+  );
 }
 
-export default LandingNavbar
+export default LandingNavbar;

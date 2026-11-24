@@ -1,53 +1,62 @@
 
-@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 
 /* =========================================
-   FRAGRANCE - LUXURY LANDING NAVBAR
+   FRAGRANCE - EXCLUSIVE LUXURY LANDING NAVBAR
 ========================================= */
-/* GLOBAL BACKGROUND */
 
-html,
-body,
-#root {
-    min-height: 100%;
-    width: 100%;
-    margin: 0;
-    background-color: #131314;
+:root {
+    --landing-bg: #111110;
+    --landing-bg-light: #1B1916;
+
+    --landing-gold: #D4AF37;
+    --landing-gold-light: #F2CA50;
+    --landing-gold-dark: #A98628;
+
+    --landing-text: #EAE6DF;
+    --landing-muted: #AAA39A;
+
+    --landing-border: rgba(212, 175, 55, 0.18);
+
+    --landing-transition: all 0.35s ease;
 }
 
-body {
-    color: #e5e2e3;
-    font-family: "Plus Jakarta Sans", sans-serif;
-}
+/* =========================================
+   GLOBAL
+========================================= */
 
-#root {
-    min-height: 100vh;
-}
 * {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
 }
 
-:root {
-    --landing-bg: #111110;
-    --landing-gold: #D4AF37;
-    --landing-gold-light: #F2CA50;
-    --landing-text: #E5E2E3;
-    --landing-muted: #AAA5A0;
-    --landing-border: rgba(212, 175, 55, 0.18);
+html,
+body,
+#root {
+    min-height: 100%;
+    width: 100%;
+    background-color: #131314;
 }
 
-/* MAIN NAVBAR */
+body {
+    color: var(--landing-text);
+    font-family: "Plus Jakarta Sans", sans-serif;
+}
+
+/* =========================================
+   MAIN NAVBAR
+========================================= */
 
 .navbar {
     position: fixed;
     top: 0;
     left: 0;
-    width: 100%;
-    height: 88px;
 
-    padding: 0 5.2%;
+    width: 100%;
+    min-height: 88px;
+
+    padding: 0 5.5%;
 
     display: flex;
     align-items: center;
@@ -55,41 +64,81 @@ body {
 
     z-index: 1000;
 
-    background: rgba(17, 17, 16, 0.97);
+    background:
+        linear-gradient(
+            110deg,
+            rgba(17, 17, 16, 0.98),
+            rgba(27, 25, 22, 0.97),
+            rgba(17, 17, 16, 0.98)
+        );
 
     border-bottom: 1px solid var(--landing-border);
 
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
 
-    transition: all 0.35s ease;
+    box-shadow:
+        0 8px 35px rgba(0, 0, 0, 0.3),
+        0 1px 0 rgba(212, 175, 55, 0.04);
+
+    transition: var(--landing-transition);
+}
+
+/* Elegant gold bottom line */
+
+.navbar::after {
+    content: "";
+
+    position: absolute;
+    left: 5.5%;
+    bottom: -1px;
+
+    width: 89%;
+    height: 1px;
+
+    background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(212, 175, 55, 0.55),
+        transparent
+    );
+
+    pointer-events: none;
 }
 
 /* =========================================
-   LOGO
+   BRAND LOGO
 ========================================= */
 
 .logo {
+    position: relative;
+
     color: var(--landing-gold);
 
-    font-family: 'Playfair Display', serif;
-    font-size: 29px;
+    font-family: "Playfair Display", serif;
+    font-size: 31px;
     font-weight: 600;
 
-    letter-spacing: 3.5px;
+    letter-spacing: 4px;
 
     white-space: nowrap;
     cursor: pointer;
 
-    transition: color 0.35s ease;
+    text-shadow:
+        0 0 20px rgba(212, 175, 55, 0.12);
+
+    transition: var(--landing-transition);
 }
 
 .logo:hover {
     color: var(--landing-gold-light);
+
+    text-shadow:
+        0 0 25px rgba(242, 202, 80, 0.25);
 }
 
 /* =========================================
-   COLLECTION LINKS
+   COLLECTION NAVIGATION
 ========================================= */
 
 .collections {
@@ -97,38 +146,37 @@ body {
     align-items: center;
     justify-content: center;
 
-    gap: clamp(15px, 1.8vw, 27px);
+    gap: clamp(18px, 2.1vw, 32px);
 }
 
 .collections a {
     position: relative;
 
-    color: #D2CECA;
+    padding: 13px 0;
 
-    font-family: 'Plus Jakarta Sans', sans-serif;
+    color: #C9C3B9;
+
+    font-family: "Plus Jakarta Sans", sans-serif;
     font-size: 10px;
     font-weight: 600;
 
-    text-decoration: none;
     text-transform: uppercase;
+    text-decoration: none;
 
-    letter-spacing: 1.15px;
-
+    letter-spacing: 1.3px;
     white-space: nowrap;
 
-    padding: 10px 0;
-
-    transition: color 0.35s ease;
+    transition: var(--landing-transition);
 }
 
-/* GOLD UNDERLINE */
+/* Gold underline animation */
 
 .collections a::after {
-    content: '';
+    content: "";
 
     position: absolute;
-    left: 0;
-    bottom: 2px;
+    left: 50%;
+    bottom: 4px;
 
     width: 0;
     height: 1px;
@@ -138,6 +186,8 @@ body {
         var(--landing-gold),
         var(--landing-gold-light)
     );
+
+    transform: translateX(-50%);
 
     transition: width 0.35s ease;
 }
@@ -150,71 +200,169 @@ body {
     width: 100%;
 }
 
+/* Category loading */
+
+.collections span {
+    color: var(--landing-muted);
+
+    font-size: 10px;
+    letter-spacing: 0.5px;
+}
+
 /* =========================================
-   AUTH BUTTONS
-========================================= */
-/* =========================================
-   LUXURY CAPSULE AUTH BUTTONS
+   AUTH BUTTON CONTAINER
 ========================================= */
 
 .auth-buttons {
     display: flex;
     align-items: center;
-    gap: 12px;
+    justify-content: center;
+
+    gap: 14px;
 }
 
-/* COMMON STYLE */
+/* =========================================
+   LOGIN BUTTON
+========================================= */
 
-.login-btn,
-.signup-btn {
+.login-btn {
+    position: relative;
+
+    min-width: 100px;
+    height: 40px;
+
     display: inline-flex;
     align-items: center;
     justify-content: center;
 
-    min-width: 96px;
-    height: 36px;
-
-    padding: 0 20px;
-
-    border-radius: 50px;
+    padding: 0 23px;
 
     color: var(--landing-gold);
 
-    font-family: 'Plus Jakarta Sans', sans-serif;
+    background: rgba(212, 175, 55, 0.035);
+
+    border: 1px solid rgba(212, 175, 55, 0.42);
+    border-radius: 50px;
+
+    font-family: "Plus Jakarta Sans", sans-serif;
     font-size: 10px;
     font-weight: 700;
+
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    text-decoration: none;
+
+    overflow: hidden;
+
+    transition: var(--landing-transition);
+}
+
+.login-btn:hover {
+    color: var(--landing-gold-light);
+
+    background: rgba(212, 175, 55, 0.10);
+
+    border-color: var(--landing-gold-light);
+
+    box-shadow:
+        0 0 18px rgba(212, 175, 55, 0.12);
+
+    transform: translateY(-2px);
+}
+
+/* =========================================
+   SIGN UP BUTTON
+========================================= */
+
+.signup-btn {
+    position: relative;
+
+    min-width: 112px;
+    height: 40px;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 0 25px;
+
+    color: #17140D;
+
+    background: linear-gradient(
+        135deg,
+        #D4AF37 0%,
+        #F2CA50 50%,
+        #D4AF37 100%
+    );
+
+    border: 1px solid var(--landing-gold-light);
+    border-radius: 50px;
+
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-size: 10px;
+    font-weight: 800;
 
     letter-spacing: 1.3px;
     text-transform: uppercase;
     text-decoration: none;
 
-    background: rgba(212, 175, 55, 0.04);
+    box-shadow:
+        0 4px 16px rgba(212, 175, 55, 0.13);
 
-    border: 1px solid rgba(212, 175, 55, 0.35);
+    overflow: hidden;
 
-    transition: all 0.35s ease;
+    transition: var(--landing-transition);
 }
 
-/* HOVER */
+/* Subtle shine */
 
-.login-btn:hover,
+.signup-btn::before {
+    content: "";
+
+    position: absolute;
+    top: 0;
+    left: -120%;
+
+    width: 70%;
+    height: 100%;
+
+    background: linear-gradient(
+        110deg,
+        transparent,
+        rgba(255, 255, 255, 0.30),
+        transparent
+    );
+
+    transform: skewX(-20deg);
+
+    transition: left 0.65s ease;
+}
+
+.signup-btn:hover::before {
+    left: 150%;
+}
+
 .signup-btn:hover {
-    color: #15130D;
+    color: #11100C;
 
     background: linear-gradient(
         135deg,
-        #D4AF37,
-        #F2CA50
+        #F2CA50,
+        #FFE18A,
+        #D4AF37
     );
 
-    border-color: #F2CA50;
+    border-color: #FFE18A;
 
-    box-shadow: 0 0 18px rgba(212, 175, 55, 0.2);
+    box-shadow:
+        0 6px 24px rgba(212, 175, 55, 0.28);
 
     transform: translateY(-2px);
 }
 
-/* FOCUS */
+/* =========================================
+   BUTTON FOCUS
+========================================= */
 
 .login-btn:focus-visible,
 .signup-btn:focus-visible {
@@ -222,50 +370,45 @@ body {
     outline-offset: 4px;
 }
 
-/* TABLET */
+/* =========================================
+   LARGE LAPTOP
+========================================= */
 
 @media (max-width: 1350px) {
+
+    .navbar {
+        padding: 0 3.5%;
+    }
+
+    .logo {
+        font-size: 27px;
+        letter-spacing: 3px;
+    }
+
+    .collections {
+        gap: 17px;
+    }
+
+    .collections a {
+        font-size: 9px;
+        letter-spacing: 0.9px;
+    }
+
     .auth-buttons {
         gap: 10px;
     }
 
-    .login-btn,
-    .signup-btn {
+    .login-btn {
         min-width: 88px;
-        height: 34px;
-        padding: 0 16px;
-    }
-}
-
-/* MOBILE */
-
-@media (max-width: 600px) {
-    .auth-buttons {
-        gap: 8px;
+        padding: 0 17px;
     }
 
-    .login-btn,
     .signup-btn {
-        min-width: 76px;
-        height: 32px;
-        padding: 0 13px;
-
-        font-size: 9px;
-        letter-spacing: 0.8px;
+        min-width: 98px;
+        padding: 0 17px;
     }
 }
 
-/* SMALL MOBILE */
-
-@media (max-width: 380px) {
-    .login-btn,
-    .signup-btn {
-        min-width: 68px;
-        height: 30px;
-        padding: 0 10px;
-        font-size: 8px;
-    }
-}
 /* =========================================
    TABLET
 ========================================= */
@@ -273,10 +416,9 @@ body {
 @media (max-width: 1050px) {
 
     .navbar {
-        height: auto;
         min-height: 82px;
 
-        padding: 16px 4%;
+        padding: 15px 4%;
 
         flex-wrap: wrap;
         row-gap: 12px;
@@ -298,11 +440,11 @@ body {
         justify-content: center;
         flex-wrap: wrap;
 
-        gap: 8px 24px;
+        gap: 8px 25px;
 
         padding-top: 12px;
 
-        border-top: 1px solid rgba(212, 175, 55, 0.09);
+        border-top: 1px solid rgba(212, 175, 55, 0.10);
     }
 
     .collections a {
@@ -317,14 +459,16 @@ body {
 @media (max-width: 600px) {
 
     .navbar {
-        position: fixed;
-
-        height: auto;
         min-height: 72px;
 
-        padding: 14px 18px;
+        padding: 13px 18px;
 
         gap: 12px;
+    }
+
+    .navbar::after {
+        left: 4%;
+        width: 92%;
     }
 
     .logo {
@@ -333,21 +477,27 @@ body {
     }
 
     .auth-buttons {
-        gap: 13px;
+        gap: 9px;
     }
 
     .login-btn {
+        min-width: 72px;
+        height: 34px;
+
+        padding: 0 12px;
+
         font-size: 9px;
         letter-spacing: 0.8px;
     }
 
     .signup-btn {
-        min-width: 85px;
+        min-width: 82px;
         height: 35px;
 
         padding: 0 12px;
 
         font-size: 9px;
+        letter-spacing: 0.8px;
     }
 
     .collections {
@@ -360,7 +510,7 @@ body {
 
         gap: 25px;
 
-        padding: 12px 0 5px;
+        padding: 12px 0 7px;
 
         scrollbar-width: none;
         -webkit-overflow-scrolling: touch;
@@ -385,7 +535,7 @@ body {
 @media (max-width: 380px) {
 
     .navbar {
-        padding: 13px 12px;
+        padding: 12px;
     }
 
     .logo {
@@ -394,15 +544,20 @@ body {
     }
 
     .auth-buttons {
-        gap: 10px;
+        gap: 7px;
     }
 
     .login-btn {
+        min-width: 63px;
+        height: 31px;
+
+        padding: 0 9px;
+
         font-size: 8px;
     }
 
     .signup-btn {
-        min-width: 75px;
+        min-width: 73px;
         height: 32px;
 
         padding: 0 9px;

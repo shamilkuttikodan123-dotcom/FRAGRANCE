@@ -1,0 +1,240 @@
+
+/* =========================================================
+   FRAGRANCE - EDIT CATEGORY PAGE
+   PREMIUM LUXURY ADMIN DESIGN
+========================================================= */
+
+.edit-category-page {
+    width: 100%;
+    min-height: 100vh;
+
+    padding: 35px;
+
+    background:
+        radial-gradient(
+            ellipse at top right,
+            rgba(212, 175, 55, 0.045),
+            transparent 42%
+        ),
+        #131314;
+
+    color: #e5e2e3;
+
+    font-family: "Plus Jakarta Sans", sans-serif;
+
+    box-sizing: border-box;
+}
+
+.edit-category-page * {
+    box-sizing: border-box;
+}
+
+/* =========================================================
+   PAGE HEADER
+========================================================= */
+
+.edit-category-page .category-page-header {
+    width: 100%;
+
+    margin-bottom: 32px;
+    padding-bottom: 25px;
+
+    border-bottom: 1px solid rgba(212, 175, 55, 0.18);
+}
+
+.edit-category-page .category-page-header h2 {
+    margin: 0;
+
+    color: #f5f0e6;
+
+    font-family: "Playfair Display", serif;
+    font-size: 32px;
+    font-weight: 600;
+
+    letter-spacing: 0.6px;
+}
+
+.edit-category-page .category-page-header p {
+    margin: 9px 0 0;
+
+    color: #999596;
+
+    font-size: 13px;
+    font-weight: 400;
+
+    letter-spacing: 0.35px;
+    line-height: 1.7;
+}
+
+/* =========================================================
+   ERROR MESSAGE
+========================================================= */
+
+.edit-category-page .category-error {
+    width: 100%;
+    max-width: 850px;
+
+    padding: 14px 18px;
+    margin: 0 auto 24px;
+
+    background: rgba(220, 65, 65, 0.08);
+
+    border: 1px solid rgba(220, 65, 65, 0.32);
+    border-radius: 7px;
+
+    color: #ff8585;
+
+    font-size: 12px;
+    line-height: 1.7;
+
+    overflow-wrap: anywhere;
+}
+
+/* =========================================================
+   EDIT CATEGORY FORM POSITION
+   Form appears below the heading
+========================================================= */
+
+.edit-category-page .category-form {
+    display: flex;
+    flex-direction: column;
+
+    width: 100%;
+    max-width: 850px;
+
+    margin: 0 auto;
+}
+
+/* =========================================================
+   LOADING STATE
+========================================================= */
+
+.edit-category-page > p:not(.category-error) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 100%;
+    max-width: 850px;
+    min-height: 200px;
+
+    padding: 25px;
+    margin: 0 auto;
+
+    background: linear-gradient(
+        145deg,
+        #242223,
+        #191819
+    );
+
+    border: 1px solid rgba(212, 175, 55, 0.2);
+    border-radius: 10px;
+
+    color: #D4AF37;
+
+    font-family: "Playfair Display", serif;
+    font-size: 16px;
+    letter-spacing: 0.4px;
+}
+
+/* =========================================================
+   BACK TO CATEGORIES BUTTON
+========================================================= */
+
+.edit-category-page > button {
+    display: block;
+
+    min-height: 44px;
+
+    padding: 11px 21px;
+    margin: 20px auto 0;
+
+    background: transparent;
+
+    border: 1px solid #806a2d;
+    border-radius: 6px;
+
+    color: #D4AF37;
+
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+
+    cursor: pointer;
+
+    transition: all 0.25s ease;
+}
+
+.edit-category-page > button:hover {
+    background: #D4AF37;
+
+    border-color: #D4AF37;
+
+    color: #131314;
+
+    box-shadow: 0 5px 18px rgba(212, 175, 55, 0.15);
+
+    transform: translateY(-2px);
+}
+
+.edit-category-page > button:active {
+    transform: translateY(0);
+}
+
+/* =========================================================
+   ACCESSIBILITY
+========================================================= */
+
+.edit-category-page button:focus-visible {
+    outline: 2px solid #D4AF37;
+    outline-offset: 3px;
+}
+
+/* =========================================================
+   TABLET RESPONSIVE
+========================================================= */
+
+@media (max-width: 768px) {
+
+    .edit-category-page {
+        padding: 25px;
+    }
+
+    .edit-category-page .category-page-header h2 {
+        font-size: 28px;
+    }
+
+    .edit-category-page .category-page-header p {
+        font-size: 12px;
+    }
+
+}
+
+/* =========================================================
+   MOBILE RESPONSIVE
+========================================================= */
+
+@media (max-width: 520px) {
+
+    .edit-category-page {
+        padding: 18px;
+    }
+
+    .edit-category-page .category-page-header {
+        margin-bottom: 24px;
+        padding-bottom: 20px;
+    }
+
+    .edit-category-page .category-page-header h2 {
+        font-size: 26px;
+    }
+
+    .edit-category-page .category-page-header p {
+        font-size: 11px;
+    }
+
+    .edit-category-page > button {
+        width: 100%;
+    }
+
+}

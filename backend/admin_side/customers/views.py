@@ -40,7 +40,6 @@ class CustomerPagination(PageNumberPagination):
 
     max_page_size = 50
 
-
 class CustomerAPIView(APIView):
 
     permission_classes = [IsCustomAdmin]
@@ -54,10 +53,15 @@ class CustomerAPIView(APIView):
         blocked_customers = all_customers.filter(is_blocked=True).count()
         not_blocked_customers = all_customers.filter(is_blocked=False).count()
 
+        active_customers = all_customers.filter(is_active=True).count()
+        inactive_customers = all_customers.filter(is_active=False).count()
+
         stats = {
             'total_customers': total_customers,
             'blocked_customers': blocked_customers,
-            'not_blocked_customers': not_blocked_customers
+            'not_blocked_customers': not_blocked_customers,
+            'active_customers': active_customers,
+            'inactive_customers': inactive_customers
         }
 
         # 2. SEARCH FILTER
@@ -72,10 +76,28 @@ class CustomerAPIView(APIView):
                 Q(phone_number__istartswith=search_query)
             )
 
-        # 3. LATEST FIRST
+        # 3. ACTIVE / INACTIVE FILTER
+        active_filter = request.query_params.get('active')
+
+        if active_filter == 'true':
+            customers = customers.filter(is_active=True)
+
+        elif active_filter == 'false':
+            customers = customers.filter(is_active=False)
+
+        # 4. BLOCKED / UNBLOCKED FILTER
+        blocked_filter = request.query_params.get('blocked')
+
+        if blocked_filter == 'true':
+            customers = customers.filter(is_blocked=True)
+
+        elif blocked_filter == 'false':
+            customers = customers.filter(is_blocked=False)
+
+        # 5. LATEST FIRST
         customers = customers.order_by('-created_at')
 
-        # 4. PAGINATION
+        # 6. PAGINATION
         paginator = CustomerPagination()
 
         paginated_customers = paginator.paginate_queryset(
@@ -83,15 +105,17 @@ class CustomerAPIView(APIView):
             request
         )
 
-        serializer = CustomersSerializer(paginated_customers,many=True)
+        serializer = CustomersSerializer(
+            paginated_customers,
+            many=True
+        )
 
         response = paginator.get_paginated_response(serializer.data)
 
-        # 5. ADD GLOBAL STATISTICS
+        # 7. ADD GLOBAL STATISTICS
         response.data['stats'] = stats
 
         return response
-
 
 class CustomerBlockAPIView(APIView):
 
@@ -141,8 +165,3 @@ class CustomerBlockAPIView(APIView):
             serializer.errors,
             status=status.HTTP_400_BAD_REQUEST
         )
-
-
-
-
-

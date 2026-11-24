@@ -1,8 +1,8 @@
 
 import { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { useNavigate, Link } from "react-router-dom";
-import { forgotPassword } from "../../../features/authSlice";
+import { useNavigate, Link, replace } from "react-router-dom";
+import { forgotPassword } from "../../../features/user/authSlice";
 import './ForgotPassword.css'
 function ForgotPassword() {
 
@@ -21,7 +21,8 @@ function ForgotPassword() {
             await dispatch(forgotPassword(email)).unwrap();
             localStorage.removeItem(`forgot_otp_resend_expiry_${email}`);
             navigate("/login/verify-reset-password", {
-                state: { email }
+                state: { email },
+                replace:true
             });
 
         } catch (error) {

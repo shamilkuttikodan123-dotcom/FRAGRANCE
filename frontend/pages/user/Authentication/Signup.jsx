@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import './Signup.css'
 import { useDispatch, useSelector } from "react-redux";
-import { signupUser,googleSignupUser } from "../../../features/authSlice";
+import { signupUser,googleSignupUser } from "../../../features/user/authSlice";
 import { useNavigate,Link } from "react-router-dom";
 import { GoogleLogin } from "@react-oauth/google";
 function Signup() {
@@ -29,7 +29,9 @@ function Signup() {
         };
         try {
             await dispatch(signupUser(userData)).unwrap();
+
             localStorage.removeItem(`otp_resend_expiry_${data.email}`);
+            
             navigate('/verify-otp', {state: { email: data.email }});
 
         } catch (err) {

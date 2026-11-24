@@ -1,0 +1,599 @@
+
+/* =========================================
+   FRAGRANCE - ENTER NEW EMAIL
+   Luxury Dark & Gold Theme
+========================================= */
+
+/* Remove parent content gap only for this page */
+
+.customer-content:has(.change-email-overlay) {
+    padding-top: 0 !important;
+}
+
+/* =========================================
+   PAGE OVERLAY
+========================================= */
+
+.change-email-overlay {
+    position: relative;
+    isolation: isolate;
+
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+
+    width: 100%;
+    min-height: calc(100vh - var(--navbar-height, 80px));
+
+    margin: 0;
+    padding: 10px 20px 40px;
+
+    box-sizing: border-box;
+
+    background:
+        radial-gradient(
+            circle at 50% 15%,
+            rgba(212, 175, 55, 0.09),
+            transparent 40%
+        ),
+        radial-gradient(
+            circle at 10% 80%,
+            rgba(212, 175, 55, 0.035),
+            transparent 35%
+        ),
+        #131314;
+}
+
+/* =========================================
+   MAIN CARD
+========================================= */
+
+.change-email-overlay .change-email-card {
+    position: relative;
+    isolation: isolate;
+
+    width: 100%;
+    max-width: 460px;
+
+    margin: 130px auto 0;
+    padding: 38px 34px 32px;
+
+    overflow: hidden;
+
+    box-sizing: border-box;
+
+    background:
+        linear-gradient(
+            145deg,
+            rgba(42, 42, 43, 0.98),
+            rgba(28, 27, 28, 0.99)
+        );
+
+    border: 1px solid rgba(212, 175, 55, 0.25);
+    border-radius: 18px;
+
+    box-shadow:
+        0 18px 50px rgba(0, 0, 0, 0.45),
+        0 0 25px rgba(212, 175, 55, 0.045);
+
+    animation: enterNewEmailCardAppear 0.55s ease both;
+}
+
+/* Top gold decorative line */
+
+.change-email-overlay .change-email-card::before {
+    content: "";
+
+    position: absolute;
+    top: 0;
+    left: 12%;
+
+    width: 76%;
+    height: 2px;
+
+    background: linear-gradient(
+        90deg,
+        transparent,
+        #d4af37,
+        #f2ca50,
+        #d4af37,
+        transparent
+    );
+
+    opacity: 0.85;
+    pointer-events: none;
+}
+
+/* Subtle card glow */
+
+.change-email-overlay .change-email-card::after {
+    content: "";
+
+    position: absolute;
+    top: -100px;
+    right: -100px;
+
+    width: 200px;
+    height: 200px;
+
+    background: rgba(212, 175, 55, 0.055);
+
+    border-radius: 50%;
+    filter: blur(65px);
+
+    pointer-events: none;
+    z-index: -1;
+}
+
+/* =========================================
+   HEADING
+========================================= */
+
+.change-email-overlay .change-email-heading {
+    position: relative;
+    z-index: 1;
+
+    width: 100%;
+
+    margin: 0 0 17px;
+    padding-bottom: 17px;
+
+    color: #f2ca50;
+
+    font-family: "Playfair Display", serif;
+    font-size: 30px;
+    font-weight: 600;
+
+    line-height: 1.3;
+    letter-spacing: 0.3px;
+
+    text-align: center;
+}
+
+/* Gold underline */
+
+.change-email-overlay .change-email-heading::after {
+    content: "";
+
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+
+    width: 55px;
+    height: 2px;
+
+    transform: translateX(-50%);
+
+    background: linear-gradient(
+        90deg,
+        transparent,
+        #d4af37,
+        transparent
+    );
+
+    border-radius: 10px;
+}
+
+/* =========================================
+   DESCRIPTION
+========================================= */
+
+.change-email-overlay .change-email-description {
+    position: relative;
+    z-index: 1;
+
+    width: 100%;
+
+    margin: 0 0 27px;
+
+    color: #aaa5a0;
+
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-size: 13px;
+    font-weight: 400;
+
+    line-height: 1.8;
+    text-align: center;
+
+    overflow-wrap: anywhere;
+}
+
+/* =========================================
+   FORM
+========================================= */
+
+.change-email-overlay .change-email-card form {
+    position: relative;
+    z-index: 1;
+
+    width: 100%;
+
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+}
+
+/* =========================================
+   EMAIL LABEL
+========================================= */
+
+.change-email-overlay .change-email-label {
+    display: block;
+
+    margin-bottom: 12px;
+
+    color: #e5e2e3;
+
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+}
+
+/* =========================================
+   EMAIL INPUT
+========================================= */
+
+.change-email-overlay .change-email-input {
+    display: block;
+
+    width: 100%;
+    height: 49px;
+
+    padding: 0 15px;
+
+    color: #e5e2e3;
+    background: #171718;
+
+    border: 1px solid #48433a;
+    border-radius: 9px;
+    outline: none;
+
+    box-sizing: border-box;
+
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-size: 13px;
+    font-weight: 400;
+
+    caret-color: #f2ca50;
+
+    transition:
+        border-color 0.25s ease,
+        background 0.25s ease,
+        box-shadow 0.25s ease;
+}
+
+/* Placeholder */
+
+.change-email-overlay .change-email-input::placeholder {
+    color: #77716b;
+    opacity: 1;
+}
+
+/* Input hover */
+
+.change-email-overlay .change-email-input:hover {
+    border-color: rgba(212, 175, 55, 0.65);
+    background: #1d1c1b;
+}
+
+/* Input focus */
+
+.change-email-overlay .change-email-input:focus {
+    border-color: #d4af37;
+
+    background: #211f1a;
+
+    box-shadow:
+        0 0 0 3px rgba(212, 175, 55, 0.12),
+        0 0 15px rgba(212, 175, 55, 0.12);
+}
+
+/* =========================================
+   ERROR MESSAGES
+========================================= */
+
+.change-email-overlay .change-email-error {
+    position: relative;
+    z-index: 1;
+
+    width: 100%;
+
+    margin: 13px 0 0;
+    padding: 10px 12px;
+
+    color: #ff8585;
+
+    background: rgba(220, 65, 65, 0.08);
+
+    border: 1px solid rgba(220, 65, 65, 0.25);
+    border-radius: 7px;
+
+    box-sizing: border-box;
+
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-size: 11px;
+    font-weight: 500;
+
+    line-height: 1.6;
+    text-align: center;
+
+    overflow-wrap: anywhere;
+}
+
+/* =========================================
+   SEND OTP BUTTON
+========================================= */
+
+.change-email-overlay .change-email-button {
+    position: relative;
+    z-index: 1;
+
+    width: 100%;
+    min-height: 49px;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    margin-top: 25px;
+    padding: 13px 20px;
+
+    color: #171512;
+
+    background: linear-gradient(
+        110deg,
+        #c49a28,
+        #f2ca50,
+        #d4af37
+    );
+
+    border: 1px solid rgba(242, 202, 80, 0.7);
+    border-radius: 9px;
+
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+
+    cursor: pointer;
+
+    box-shadow: 0 5px 18px rgba(212, 175, 55, 0.15);
+
+    transition:
+        transform 0.25s ease,
+        box-shadow 0.25s ease,
+        filter 0.25s ease,
+        opacity 0.25s ease;
+}
+
+/* Button hover */
+
+.change-email-overlay .change-email-button:hover:not(:disabled) {
+    transform: translateY(-2px);
+
+    box-shadow:
+        0 8px 25px rgba(212, 175, 55, 0.25);
+
+    filter: brightness(1.08);
+}
+
+/* Button active */
+
+.change-email-overlay .change-email-button:active:not(:disabled) {
+    transform: translateY(0);
+}
+
+/* Button disabled */
+
+.change-email-overlay .change-email-button:disabled {
+    opacity: 0.55;
+
+    cursor: not-allowed;
+
+    box-shadow: none;
+    transform: none;
+    filter: none;
+}
+
+/* Keyboard focus */
+
+.change-email-overlay .change-email-button:focus-visible {
+    outline: 2px solid #f2ca50;
+    outline-offset: 3px;
+}
+
+/* =========================================
+   CARD ANIMATION
+========================================= */
+
+@keyframes enterNewEmailCardAppear {
+    from {
+        opacity: 0;
+        transform: translateY(15px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* =========================================
+   TABLET RESPONSIVE
+========================================= */
+
+@media (max-width: 768px) {
+
+    .change-email-overlay {
+        min-height: calc(100vh - var(--navbar-height, 65px));
+
+        padding: 10px 18px 30px;
+    }
+
+    .change-email-overlay .change-email-card {
+        max-width: 430px;
+
+        margin-top: 10px;
+        padding: 34px 28px 29px;
+
+        border-radius: 16px;
+    }
+
+    .change-email-overlay .change-email-heading {
+        font-size: 27px;
+    }
+
+    .change-email-overlay .change-email-input {
+        height: 47px;
+    }
+}
+
+/* =========================================
+   MOBILE RESPONSIVE
+========================================= */
+
+@media (max-width: 480px) {
+
+    .change-email-overlay {
+        min-height: calc(100vh - var(--navbar-height, 65px));
+
+        padding: 10px 15px 25px;
+    }
+
+    .change-email-overlay .change-email-card {
+        max-width: 100%;
+
+        margin-top: 8px;
+        padding: 29px 20px 25px;
+
+        border-radius: 14px;
+    }
+
+    .change-email-overlay .change-email-heading {
+        margin-bottom: 15px;
+        padding-bottom: 15px;
+
+        font-size: 25px;
+    }
+
+    .change-email-overlay .change-email-description {
+        margin-bottom: 24px;
+
+        font-size: 12px;
+        line-height: 1.75;
+    }
+
+    .change-email-overlay .change-email-label {
+        margin-bottom: 11px;
+
+        font-size: 11px;
+    }
+
+    .change-email-overlay .change-email-input {
+        height: 45px;
+
+        padding: 0 12px;
+
+        font-size: 12px;
+    }
+
+    .change-email-overlay .change-email-error {
+        margin-top: 11px;
+        padding: 9px 10px;
+
+        font-size: 11px;
+    }
+
+    .change-email-overlay .change-email-button {
+        min-height: 47px;
+
+        margin-top: 22px;
+
+        font-size: 12px;
+    }
+}
+
+/* =========================================
+   SMALL MOBILE
+========================================= */
+
+@media (max-width: 360px) {
+
+    .change-email-overlay {
+        padding: 8px 11px 20px;
+    }
+
+    .change-email-overlay .change-email-card {
+        margin-top: 7px;
+        padding: 25px 15px 22px;
+    }
+
+    .change-email-overlay .change-email-heading {
+        font-size: 23px;
+    }
+
+    .change-email-overlay .change-email-description {
+        font-size: 11px;
+    }
+
+    .change-email-overlay .change-email-label {
+        font-size: 10px;
+    }
+
+    .change-email-overlay .change-email-input {
+        height: 43px;
+
+        font-size: 11px;
+    }
+
+    .change-email-overlay .change-email-error {
+        font-size: 10px;
+    }
+
+    .change-email-overlay .change-email-button {
+        min-height: 44px;
+
+        font-size: 11px;
+    }
+}
+
+/* =========================================
+   EXTRA SMALL DEVICES
+========================================= */
+
+@media (max-width: 320px) {
+
+    .change-email-overlay .change-email-card {
+        padding-right: 12px;
+        padding-left: 12px;
+    }
+
+    .change-email-overlay .change-email-heading {
+        font-size: 21px;
+    }
+
+    .change-email-overlay .change-email-input {
+        padding: 0 10px;
+    }
+}
+
+/* =========================================
+   ACCESSIBILITY
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .change-email-overlay .change-email-card {
+        animation: none;
+    }
+
+    .change-email-overlay .change-email-input,
+    .change-email-overlay .change-email-button {
+        transition: none;
+    }
+}

@@ -1,465 +1,187 @@
 
-import React, { useState, useEffect,useRef } from "react";
+import React, { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
+import { useNavigate } from "react-router-dom";
 
 import {
     fetchProfile,
     sendProfileForgotPasswordOTP,
-    verifyProfileForgotPasswordOTP,
-    resendProfileForgotPasswordOTP,
-    resetProfilePassword,
     clearPasswordError
-} from "../../../features/profileSlice";
-import { Eye, EyeOff } from "lucide-react";
+} from "../../../features/user/profileSlice";
+
 import "./ForgotPasswordProfile.css";
 
-function ForgotPasswordProfile({ onClose }) {
+function ForgotPasswordProfile() {
 
-          const dispatch = useDispatch();
+    const dispatch = useDispatch();
+    const navigate = useNavigate();
 
-        const {
-            profile,
-            profileLoading,
-
-            profileForgotLoading,
-            profileForgotError,
-
-            profileVerifyResetLoading,
-            profileVerifyResetError,
-
-            profileResendOTPLoading,
-            profileResendOTPError,
-
-            profileResetLoading,
-            profileResetError
-        } = useSelector((state) => state.profile);
+    const {
+        profile,
+        profileLoading,
+        profileError,
+        profileForgotLoading,
+        profileForgotError
+    } = useSelector((state) => state.profile);
 
 
-          const [step, setStep] = useState(1);
+    // Fetch logged-in user's profile
+    useEffect(() => {
 
-          const [email, setEmail] = useState("");
-          const [otp, setOtp] = useState("");
-          const inputRefs = useRef([]);
+        dispatch(clearPasswordError());
+        dispatch(fetchProfile());
 
-
-          const [showNewPassword, setShowNewPassword] = useState(false);
-          const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+    }, [dispatch]);
 
 
-          const [newPassword, setNewPassword] = useState("");
-          const [confirmPassword, setConfirmPassword] = useState("");
-
-          const [success, setSuccess] = useState("");
-
-            // OTP Countdown
-            const [countdown, setCountdown] = useState(0);
-
-          // Fetch logged-in user's profile
-          useEffect(() => {
-              dispatch(fetchProfile());
-          }, [dispatch]);
+    // Get registered email
+    const email = profile?.email || "";
 
 
-          // Automatically set current email
-          useEffect(() => {
-              if (profile?.email) {
-                  setEmail(profile.email);
-              }
-          }, [profile]);
+    // Send OTP
+    const handleSendOTP = async (e) => {
+
+        e.preventDefault();
+
+        if (!email || profileForgotLoading) {
+            return;
+        }
+
+        try {
+
+            const result = await dispatch(
+                sendProfileForgotPasswordOTP()
+            ).unwrap();
+            const timerKey = `otp_resend_expiry_${email}_profile_forgot_password`;
+
+                const expiryTime = Date.now() + 25 * 1000;
+
+                localStorage.setItem(timerKey, expiryTime);
+
+            // Navigate after successful OTP sending
+            navigate("/profile/forgot-password/verify", {
+                state: {
+                    email: email
+                }
+            });
+
+        } catch (error) {
+
+            console.log(error);
+        }
+    };
 
 
-          useEffect(() => {
+    // Error message handling
+    const getErrorMessage = (error) => {
 
-            if (countdown <= 0) return;
+        if (typeof error === "string") {
+            return error;
+        }
 
-            const timer = setTimeout(() => {
-                setCountdown((prev) => prev - 1);
-            }, 1000);
-
-            return () => clearTimeout(timer);
-
-        }, [countdown]);
-
-    const formattedTimer = `00:${String(countdown).padStart(2, "0")}`;
-
-
-
-        //send otp to  email
-        const handleSendOTP = async (e) => {
-            e.preventDefault();
-
-            setSuccess("");
-
-            try {
-                const result = await dispatch(
-                    sendProfileForgotPasswordOTP()
-                ).unwrap();
-
-                setSuccess(result.message || "OTP sent successfully.");
-
-
-                setCountdown(25);
-                setOtp("");
-                setStep(2);
-
-            } catch (error) {
-                console.log(error)
-            }
-        };
-
-        // resend otp to  email
-      const handleResendOTP = async () => {
-          setSuccess("");
-          dispatch(clearPasswordError())
-
-
-          try {
-              const result = await dispatch(
-                  resendProfileForgotPasswordOTP()
-              ).unwrap();
-
-              setOtp("");
-              setCountdown(25);
-
-              setSuccess(
-                  result.message || "New OTP sent successfully."
-              );
-
-          } catch (error) {
-             console.log(error)
-          }
-      };
-
-      // verify email otp
-        const handleVerifyOTP = async (e) => {
-            e.preventDefault();
-
-            setSuccess("");
-
-            try {
-                const result = await dispatch(
-                    verifyProfileForgotPasswordOTP(otp)
-                ).unwrap();
-
-                setSuccess(
-                    result.message || "OTP verified successfully."
-                );
-
-                setStep(3);
-
-            } catch (error) {
-               console.log(error)
-            }
-        };
-
-        //reset password
-        const handleResetPassword = async (e) => {
-            e.preventDefault();
-
-            setSuccess("");
-
-
-            const passwordData = {
-                new_password: newPassword,
-                confirm_password: confirmPassword
-            };
-
-            try {
-                const result = await dispatch(
-                    resetProfilePassword(passwordData)
-                ).unwrap();
-
-                setSuccess(
-                    result.message || "Password reset successfully."
-                );
-
-                setNewPassword("");
-                setConfirmPassword("");
-
-                setTimeout(() => {
-                    onClose();
-                }, 1500);
-
-            } catch (error) {
-                console.log(error)
-            }
-        };
-
-    const currentError =
-    step === 1
-        ? profileForgotError
-        : step === 2
-            ? profileVerifyResetError || profileResendOTPError
-            : profileResetError;
+        return (
+            error?.detail ||
+            error?.message ||
+            error?.email?.[0] ||
+            error?.errors?.email?.[0] ||
+            error?.non_field_errors?.[0] ||
+            "Something went wrong. Please try again."
+        );
+    };
 
 
     return (
 
-        <div
-            className="password-popup-overlay"
-        >
+        <div className="password-popup-overlay">
 
-            <div
-                className="password-popup-card"
-            >
-
-                <button
-                    type="button"
-                    className="password-popup-close"
-                    onClick={onClose}
-                >
-                    &times;
-                </button>
-
+            <div className="password-popup-card">
 
                 <div className="forgot-profile-container">
 
                     <h2>Forgot Password</h2>
 
+                    <p>
+                        Enter your registered email address.
+                        We will send you a verification code.
+                    </p>
 
-                    {/* STEP 1: Email */}
 
-                    {step === 1 && (
+                    <form onSubmit={handleSendOTP}>
 
-                        <form onSubmit={handleSendOTP}>
+                        {/* Registered Email */}
 
-                            <label>Email Address</label>
+                        <label>Email Address</label>
 
-                            <input
-                                type="email"
-                                value={email}
-                                readOnly
-                                placeholder={
-                                    profileLoading
-                                        ? "Loading email..."
-                                        : "Email address not found"
+                        <input
+                            type="email"
+                            value={email}
+                            readOnly
+                            placeholder={
+                                profileLoading
+                                    ? "Loading email..."
+                                    : "Email address not found"
+                            }
+                        />
+
+
+                        {/* Profile Fetch Error */}
+
+                        {profileError && (
+                            <p className="error-message">
+                                {typeof profileError === "string"
+                                    ? profileError
+                                    : profileError?.detail ||
+                                      profileError?.message ||
+                                      "Failed to fetch profile."
                                 }
-                                required
-                            />
-
-                            <button
-                              type="submit"
-                              disabled={profileForgotLoading || profileLoading || !email}
-                          >
-                              {profileForgotLoading ? "Sending..." : "Send OTP"}
-                          </button>
-
-                        </form>
-                    )}
-
-
-                    {/* STEP 2: OTP Verification */}
-
-                    {step === 2 && (
-                        <div>
-
-                        <form onSubmit={handleVerifyOTP}>
-
-                            <label>Enter OTP</label>
-
-                            <div className="otp-input-container">
-
-                                  {Array.from({ length: 6 }).map((_, index) => (
-
-                                      <input
-                                          key={index}
-
-                                          ref={(element) => {
-                                              inputRefs.current[index] = element;
-                                          }}
-
-                                          type="text"
-                                          value={otp[index] || ""}
-                                          maxLength={1}
-                                          inputMode="numeric"
-                                          className="otp-box"
-
-                                          onChange={(e) => {
-
-                                              const digit = e.target.value.replace(/\D/g, "");
-
-                                              if (!digit) return;
-
-                                              const updatedOTP = otp.split("");
-
-                                              updatedOTP[index] = digit;
-
-                                              const newOTP = updatedOTP.join("").slice(0, 6);
-
-                                              setOtp(newOTP);
-
-
-                                              // Move to next input
-                                              if (index < 5) {
-                                                  inputRefs.current[index + 1]?.focus();
-                                              }
-                                          }}
-
-                                          onKeyDown={(e) => {
-
-                                              if (e.key === "Backspace") {
-
-                                                  e.preventDefault();
-
-                                                  const updatedOTP = otp.split("");
-
-                                                  if (otp[index]) {
-
-                                                      updatedOTP[index] = "";
-
-                                                      setOtp(updatedOTP.join(""));
-
-                                                  } else if (index > 0) {
-
-                                                      updatedOTP[index - 1] = "";
-
-                                                      setOtp(updatedOTP.join(""));
-
-                                                      inputRefs.current[index - 1]?.focus();
-                                                  }
-                                              }
-                                          }}
-                                      />
-
-                                  ))}
-
-                              </div>
-
-                            <button
-                                type="submit"
-                                disabled={profileVerifyResetLoading || !otp.trim()}
-                            >
-                                {profileVerifyResetLoading ? "Verifying..." : "Verify OTP"}
-                            </button>
-
-
-                           
-                        </form>
-
-                         {/* Resend OTP Countdown */}
-
-                            <div className="resend-otp-container">
-
-                                {countdown > 0 ? (
-
-                                    <p>
-                                        Resend OTP in{" "}
-                                            {formattedTimer}
-                                        
-                                    </p>
-
-                                ) : (
-
-                                    <button
-                                    type="button"
-                                    onClick={handleResendOTP}
-                                    disabled={profileResendOTPLoading}
-                                >
-                                    {profileResendOTPLoading ? "Sending..." : "Resend OTP"}
-                                </button>
-
-                                )}
-
-                            </div>
-                        </div>
-                    )}
-
-
-                    {/* STEP 3: Reset Password */}
-
-                    {step === 3 && (
-
-                        <form onSubmit={handleResetPassword}>
-
-                            <label>New Password</label>
-
-                            <div className="password-input-wrapper">
-
-                                <input
-                                    type={showNewPassword ? "text" : "password"}
-                                    value={newPassword}
-                                    onChange={(e) => setNewPassword(e.target.value)}
-                                    placeholder="Enter new password"
-                                    required
-                                />
-
-                                <button
-                                    type="button"
-                                    className="password-eye-button"
-                                    onClick={() => setShowNewPassword(!showNewPassword)}
-                                >
-                                    {showNewPassword ? <Eye size={20} /> : <EyeOff size={20} />}
-                                </button>
-
-                            </div>
-
-                            <label>Confirm New Password</label>
-
-                            <div className="password-input-wrapper">
-
-                                  <input
-                                      type={showConfirmPassword ? "text" : "password"}
-                                      value={confirmPassword}
-                                      onChange={(e) => setConfirmPassword(e.target.value)}
-                                      placeholder="Confirm new password"
-                                      required
-                                  />
-
-                                  <button
-                                      type="button"
-                                      className="password-eye-button"
-                                      onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                                  >
-                                      {showConfirmPassword ? <Eye size={20} /> : <EyeOff size={20} />}
-                                  </button>
-
-                              </div>
-
-                            <button
-                              type="submit"
-                              disabled={profileResetLoading}
-                          >
-                              {profileResetLoading ? "Updating..." : "Reset Password"}
-                          </button>
-
-                        </form>
-                    )}
-
-
-
-                    {/* Error Messages */}
-
-                    {currentError && (
-                        <p className="error-message">
-                            {typeof currentError === "string"
-                                ? currentError
-                                : currentError?.detail ||
-                                currentError?.message ||
-                                currentError?.current_password?.[0] ||
-                                currentError?.new_password?.[0] ||
-                                currentError?.confirm_password?.[0] ||
-                                currentError?.otp?.[0] ||
-                                currentError?.non_field_errors?.[0] ||
-                                JSON.stringify(currentError)}
-                        </p>
-                    )}
-
-                   
-
-
-                    {/* Success Message */}
-
-                    {success && (
-                        <p className="success-message">
-                            {success}
-                        </p>
-                    )}
+                            </p>
+                        )}
+
+
+                        {/* Send OTP Error */}
+
+                        {profileForgotError && (
+                            <p className="error-message">
+                                {getErrorMessage(profileForgotError)}
+                            </p>
+                        )}
+
+
+                        {/* Send OTP Button */}
+
+                        <button
+                            type="submit"
+                            disabled={
+                                profileLoading ||
+                                profileForgotLoading ||
+                                !email
+                            }
+                        >
+                            {profileForgotLoading
+                                ? "Sending..."
+                                : "Send OTP"
+                            }
+                        </button>
+
+                    </form>
+
+
+                    {/* Back to Change Password */}
+
+                    <button
+                        type="button"
+                        className="forgot-password-back"
+                        onClick={() => navigate("/profile/change-password")}
+                    >
+                        Back to Change Password
+                    </button>
 
                 </div>
 
             </div>
 
         </div>
+
     );
 }
 

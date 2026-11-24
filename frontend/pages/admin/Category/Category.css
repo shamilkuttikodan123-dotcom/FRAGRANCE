@@ -1,0 +1,855 @@
+
+/* =========================================
+   FRAGRANCE - CATEGORY MANAGEMENT
+   Premium Dark & Gold Theme
+========================================= */
+
+/* ---------- Main Page ---------- */
+
+.category-page {
+    width: 100%;
+    min-height: 100vh;
+    padding: 30px;
+    background: #131314;
+    color: #e5e2e3;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    box-sizing: border-box;
+}
+
+.category-page *,
+.category-page *::before,
+.category-page *::after {
+    box-sizing: border-box;
+}
+
+/* ---------- Header ---------- */
+
+.category-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+.category-header h2 {
+    margin: 0;
+    color: #f2ca50;
+    font-family: 'Playfair Display', serif;
+    font-size: 29px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+}
+
+.category-header p {
+    margin: 8px 0 0;
+    color: #aaa5a0;
+    font-size: 13px;
+    font-weight: 400;
+    letter-spacing: 0.2px;
+}
+
+/* ---------- Add Category Button ---------- */
+
+.add-category-btn {
+    min-height: 44px;
+    padding: 0 22px;
+    border: 1px solid #d4af37;
+    border-radius: 7px;
+    background: linear-gradient(
+        135deg,
+        #e6c45a,
+        #c49a27
+    );
+    color: #171512;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.7px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition:
+        background 0.3s ease,
+        box-shadow 0.3s ease,
+        transform 0.3s ease;
+}
+
+.add-category-btn:hover {
+    background: linear-gradient(
+        135deg,
+        #f2d477,
+        #d4af37
+    );
+    box-shadow: 0 5px 18px rgba(212, 175, 55, 0.2);
+    transform: translateY(-2px);
+}
+
+.add-category-btn:active {
+    transform: translateY(0);
+}
+
+/* ---------- Category Statistics ---------- */
+
+.category-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+.category-stat-card {
+    position: relative;
+    min-height: 120px;
+    padding: 23px 25px;
+    overflow: hidden;
+    border: 1px solid #353333;
+    border-radius: 10px;
+    background: linear-gradient(
+        145deg,
+        #222121,
+        #1a1919
+    );
+    transition:
+        border-color 0.3s ease,
+        transform 0.3s ease,
+        box-shadow 0.3s ease;
+}
+
+.category-stat-card::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 75px;
+    height: 75px;
+    border-radius: 0 0 0 100%;
+    background: rgba(212, 175, 55, 0.045);
+    pointer-events: none;
+}
+
+.category-stat-card:hover {
+    border-color: rgba(212, 175, 55, 0.55);
+    transform: translateY(-3px);
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.2);
+}
+
+.category-stat-card h3 {
+    margin: 0 0 15px;
+    color: #aaa5a0;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+}
+
+.category-stat-card p {
+    margin: 0;
+    color: #f2ca50;
+    font-family: 'Playfair Display', serif;
+    font-size: 30px;
+    font-weight: 600;
+    line-height: 1.2;
+}
+
+/* ---------- Search & Filter Section ---------- */
+
+.category-search {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    margin-bottom: 22px;
+}
+
+.category-search input {
+    flex: 1;
+    min-width: 0;
+    height: 45px;
+    padding: 0 16px;
+    border: 1px solid #393737;
+    border-radius: 7px;
+    outline: none;
+    background: #1e1d1d;
+    color: #e5e2e3;
+    font-family: inherit;
+    font-size: 12px;
+    transition:
+        border-color 0.3s ease,
+        box-shadow 0.3s ease,
+        background 0.3s ease;
+}
+
+.category-search input::placeholder {
+    color: #77716c;
+}
+
+.category-search input:hover {
+    border-color: #62552e;
+}
+
+.category-search input:focus {
+    border-color: #d4af37;
+    background: #222120;
+    box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.09);
+}
+
+/* ---------- Clear Search Button ---------- */
+
+.category-search button {
+    height: 45px;
+    padding: 0 18px;
+    border: 1px solid #51452a;
+    border-radius: 7px;
+    background: #28251d;
+    color: #d4af37;
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.4px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.category-search button:hover {
+    border-color: #d4af37;
+    background: #353020;
+    color: #f2ca50;
+}
+
+/* ---------- Status Filter Dropdown ---------- */
+
+.category-search select {
+    width: 170px;
+    min-width: 150px;
+    height: 45px;
+    padding: 0 35px 0 14px;
+    border: 1px solid #393737;
+    border-radius: 7px;
+    outline: none;
+    appearance: none;
+    background-color: #1e1d1d;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23D4AF37' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 13px center;
+    color: #e5e2e3;
+    font-family: inherit;
+    font-size: 12px;
+    cursor: pointer;
+    transition:
+        border-color 0.3s ease,
+        box-shadow 0.3s ease;
+}
+
+.category-search select:hover {
+    border-color: #62552e;
+}
+
+.category-search select:focus {
+    border-color: #d4af37;
+    box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.09);
+}
+
+.category-search select option {
+    background: #201f20;
+    color: #e5e2e3;
+}
+
+/* ---------- Error Message ---------- */
+
+.category-error {
+    margin: 0 0 18px;
+    padding: 13px 16px;
+    border: 1px solid rgba(220, 75, 75, 0.35);
+    border-radius: 7px;
+    background: rgba(150, 35, 35, 0.12);
+    color: #ff8585;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+/* ---------- Category List Container ---------- */
+
+.category-list {
+    width: 100%;
+    min-height: 150px;
+    overflow: hidden;
+    border: 1px solid #353333;
+    border-radius: 10px;
+    background: #1b1a1a;
+}
+
+/* ---------- Category Grid ---------- */
+
+.category-grid {
+    width: 100%;
+}
+
+/* ---------- Table Header ---------- */
+
+.category-table-header {
+    display: grid;
+    grid-template-columns:
+        1.05fr
+        0.9fr
+        1.8fr
+        1fr
+        1.2fr;
+    align-items: center;
+    min-height: 54px;
+    padding: 0 20px;
+    border-bottom: 1px solid #45403a;
+    background: #252321;
+}
+
+.category-table-header div {
+    color: #d4af37;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+/* ---------- Individual Category Card ---------- */
+
+.category-card {
+    display: grid;
+    grid-template-columns:
+        1.05fr
+        0.9fr
+        1.8fr
+        1fr
+        1.2fr;
+    align-items: center;
+    min-height: 100px;
+    padding: 13px 20px;
+    border-bottom: 1px solid #302e2d;
+    background: #1b1a1a;
+    cursor: pointer;
+    transition:
+        background 0.25s ease,
+        border-color 0.25s ease;
+}
+
+.category-card:last-child {
+    border-bottom: none;
+}
+
+.category-card:hover {
+    background: #252321;
+}
+
+.category-card:hover .category-field p {
+    color: #f2ca50;
+}
+
+/* ---------- Category Image ---------- */
+
+.category-image {
+    display: flex;
+    align-items: center;
+    width: 65px;
+    height: 65px;
+    overflow: hidden;
+    border: 1px solid #45403a;
+    border-radius: 7px;
+    background: #252321;
+}
+
+.category-image img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.4s ease;
+}
+
+.category-card:hover .category-image img {
+    transform: scale(1.06);
+}
+
+/* ---------- No Image Placeholder ---------- */
+
+.no-category-image {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    padding: 5px;
+    color: #8e8880;
+    font-size: 9px;
+    font-weight: 500;
+    text-align: center;
+    letter-spacing: 0.3px;
+}
+
+/* ---------- Category Field ---------- */
+
+.category-field {
+    min-width: 0;
+    padding-right: 12px;
+}
+
+.category-field p {
+    margin: 0;
+    overflow: hidden;
+    color: #c5c0bb;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.6;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    transition: color 0.25s ease;
+}
+
+/* ---------- Status Badges ---------- */
+
+.category-status {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 76px;
+    padding: 6px 12px;
+    border-radius: 30px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-align: center;
+}
+
+.category-status.active {
+    border: 1px solid rgba(69, 180, 125, 0.3);
+    background: rgba(45, 145, 95, 0.13);
+    color: #6ed6a2;
+}
+
+.category-status.inactive {
+    border: 1px solid rgba(220, 95, 95, 0.3);
+    background: rgba(170, 55, 55, 0.13);
+    color: #ed8888;
+}
+
+/* ---------- Loading / Empty Messages ---------- */
+
+.category-list > p {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 150px;
+    margin: 0;
+    padding: 25px;
+    color: #aaa5a0;
+    font-size: 13px;
+    text-align: center;
+}
+
+/* ---------- Pagination ---------- */
+
+.category-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 22px;
+    margin-top: 25px;
+    padding-bottom: 10px;
+}
+
+.category-pagination span {
+    color: #c5c0bb;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.3px;
+    white-space: nowrap;
+}
+
+/* ---------- Pagination Buttons ---------- */
+
+.category-pagination button {
+    min-width: 100px;
+    height: 38px;
+    padding: 0 17px;
+    border: 1px solid #51452a;
+    border-radius: 6px;
+    background: #24211b;
+    color: #d4af37;
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    transition:
+        background 0.3s ease,
+        border-color 0.3s ease,
+        color 0.3s ease,
+        transform 0.3s ease;
+}
+
+.category-pagination button:hover:not(:disabled) {
+    border-color: #d4af37;
+    background: #353020;
+    color: #f2ca50;
+    transform: translateY(-2px);
+}
+
+.category-pagination button:active:not(:disabled) {
+    transform: translateY(0);
+}
+
+.category-pagination button:disabled {
+    border-color: #353333;
+    background: #201f1f;
+    color: #625e59;
+    cursor: not-allowed;
+    opacity: 0.7;
+}
+
+/* ---------- Focus Accessibility ---------- */
+
+.category-page button:focus-visible,
+.category-page input:focus-visible,
+.category-page select:focus-visible {
+    outline: 2px solid #d4af37;
+    outline-offset: 3px;
+}
+
+/* =========================================
+   RESPONSIVE DESIGN
+========================================= */
+
+/* ---------- Large Screens ---------- */
+
+@media (min-width: 1440px) {
+
+    .category-page {
+        padding: 35px 40px;
+    }
+
+    .category-header h2 {
+        font-size: 32px;
+    }
+
+    .category-stat-card {
+        min-height: 135px;
+        padding: 26px 28px;
+    }
+
+    .category-stat-card p {
+        font-size: 34px;
+    }
+
+    .category-card {
+        min-height: 108px;
+    }
+
+    .category-image {
+        width: 70px;
+        height: 70px;
+    }
+
+}
+
+/* ---------- Laptop ---------- */
+
+@media (max-width: 1200px) {
+
+    .category-page {
+        padding: 25px;
+    }
+
+    .category-table-header,
+    .category-card {
+        grid-template-columns:
+            0.9fr
+            0.8fr
+            1.6fr
+            0.9fr
+            1.1fr;
+    }
+
+}
+
+/* ---------- Tablet ---------- */
+
+@media (max-width: 900px) {
+
+    .category-page {
+        padding: 22px;
+    }
+
+    .category-header h2 {
+        font-size: 26px;
+    }
+
+    .category-stats {
+        gap: 14px;
+    }
+
+    .category-stat-card {
+        min-height: 110px;
+        padding: 19px;
+    }
+
+    .category-stat-card h3 {
+        font-size: 11px;
+    }
+
+    .category-stat-card p {
+        font-size: 27px;
+    }
+
+    .category-table-header {
+        padding: 0 14px;
+    }
+
+    .category-card {
+        padding: 12px 14px;
+    }
+
+    .category-table-header,
+    .category-card {
+        grid-template-columns:
+            0.85fr
+            0.75fr
+            1.5fr
+            0.9fr
+            1.1fr;
+    }
+
+    .category-field p {
+        font-size: 11px;
+    }
+
+    .category-image {
+        width: 55px;
+        height: 55px;
+    }
+
+}
+
+/* ---------- Small Tablet ---------- */
+
+@media (max-width: 650px) {
+
+    .category-page {
+        padding: 18px;
+    }
+
+    .category-header {
+        align-items: flex-start;
+    }
+
+    .category-header h2 {
+        font-size: 23px;
+    }
+
+    .category-header p {
+        font-size: 11px;
+    }
+
+    .add-category-btn {
+        min-height: 40px;
+        padding: 0 14px;
+        font-size: 10px;
+    }
+
+    .category-stats {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .category-stat-card {
+        min-height: 100px;
+        padding: 14px 12px;
+    }
+
+    .category-stat-card h3 {
+        min-height: 28px;
+        margin-bottom: 10px;
+        font-size: 9px;
+        line-height: 1.4;
+    }
+
+    .category-stat-card p {
+        font-size: 24px;
+    }
+
+    .category-search {
+        flex-wrap: wrap;
+        gap: 9px;
+    }
+
+    .category-search input {
+        flex: 1 1 100%;
+    }
+
+    .category-search select {
+        flex: 1;
+        width: auto;
+    }
+
+    .category-search button {
+        flex-shrink: 0;
+    }
+
+    .category-list {
+        overflow-x: auto;
+    }
+
+    .category-grid {
+        min-width: 620px;
+    }
+
+    .category-table-header,
+    .category-card {
+        grid-template-columns:
+            0.85fr
+            0.75fr
+            1.5fr
+            0.9fr
+            1.1fr;
+    }
+
+}
+
+/* ---------- Mobile ---------- */
+
+@media (max-width: 480px) {
+
+    .category-page {
+        padding: 15px 12px;
+    }
+
+    .category-header {
+        gap: 10px;
+        margin-bottom: 22px;
+    }
+
+    .category-header h2 {
+        font-size: 20px;
+    }
+
+    .category-header p {
+        max-width: 190px;
+        font-size: 10px;
+        line-height: 1.5;
+    }
+
+    .add-category-btn {
+        min-height: 37px;
+        padding: 0 11px;
+        border-radius: 6px;
+        font-size: 9px;
+    }
+
+    .category-stats {
+        gap: 8px;
+        margin-bottom: 22px;
+    }
+
+    .category-stat-card {
+        min-height: 91px;
+        padding: 12px 9px;
+        border-radius: 8px;
+    }
+
+    .category-stat-card h3 {
+        min-height: 27px;
+        margin-bottom: 8px;
+        font-size: 8px;
+        letter-spacing: 0;
+    }
+
+    .category-stat-card p {
+        font-size: 21px;
+    }
+
+    .category-search {
+        margin-bottom: 17px;
+    }
+
+    .category-search input,
+    .category-search select,
+    .category-search button {
+        height: 41px;
+        font-size: 11px;
+    }
+
+    .category-search select {
+        min-width: 130px;
+    }
+
+    .category-pagination {
+        gap: 12px;
+        margin-top: 20px;
+    }
+
+    .category-pagination button {
+        min-width: 78px;
+        height: 35px;
+        padding: 0 10px;
+        font-size: 10px;
+    }
+
+    .category-pagination span {
+        font-size: 10px;
+    }
+
+}
+
+/* ---------- Very Small Mobile ---------- */
+
+@media (max-width: 360px) {
+
+    .category-page {
+        padding: 12px 9px;
+    }
+
+    .category-header h2 {
+        font-size: 18px;
+    }
+
+    .category-header p {
+        font-size: 9px;
+    }
+
+    .add-category-btn {
+        padding: 0 9px;
+        font-size: 8px;
+    }
+
+    .category-stat-card {
+        padding: 10px 7px;
+    }
+
+    .category-stat-card h3 {
+        font-size: 7px;
+    }
+
+    .category-stat-card p {
+        font-size: 19px;
+    }
+
+    .category-pagination {
+        gap: 8px;
+    }
+
+    .category-pagination button {
+        min-width: 70px;
+        font-size: 9px;
+    }
+
+}
+
+/* ---------- Reduced Motion ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .category-page *,
+    .category-page *::before,
+    .category-page *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+    }
+
+}

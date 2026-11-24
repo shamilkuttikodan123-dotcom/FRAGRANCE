@@ -3,11 +3,18 @@ import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 import { apiRequest } from "../../src/utils/apiRequest";
 
 // FETCH CUSTOMERS
+// FETCH CUSTOMERS
 
 export const fetchCustomers = createAsyncThunk(
     "customers/fetch",
     async (
-        { search = "", page = 1, pageSize = 10 } = {},
+        {
+            search = "",
+            page = 1,
+            pageSize = 5,
+            active = "",
+            blocked = ""
+        } = {},
         { rejectWithValue, dispatch }
     ) => {
         try {
@@ -15,10 +22,22 @@ export const fetchCustomers = createAsyncThunk(
 
             const searchValue = String(search || "").trim();
 
+            // SEARCH
             if (searchValue) {
                 params.append("search", searchValue);
             }
 
+            // ACTIVE / INACTIVE FILTER
+            if (active) {
+                params.append("active", active);
+            }
+
+            // BLOCKED / UNBLOCKED FILTER
+            if (blocked) {
+                params.append("blocked", blocked);
+            }
+
+            // PAGINATION
             params.append("page", page);
             params.append("page_size", pageSize);
 
@@ -43,7 +62,6 @@ export const fetchCustomers = createAsyncThunk(
     }
 );
 
-
 export const customerBlock =createAsyncThunk(
     'customer/block',
     async(id,{rejectWithValue,dispatch})=>{
@@ -63,6 +81,7 @@ export const customerBlock =createAsyncThunk(
         }
     }
 )
+
 
 
 // CUSTOMER SLICE

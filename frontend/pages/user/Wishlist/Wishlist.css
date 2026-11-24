@@ -1,0 +1,793 @@
+
+/* =========================================
+   WISHLIST PAGE
+   FRAGRANCE - DARK LUXURY THEME
+========================================= */
+
+.category-products {
+    width: 100%;
+    min-height: 70vh;
+    padding: 35px 6%;
+    background: #131314;
+    color: #e5e2e3;
+    box-sizing: border-box;
+}
+
+
+/* =========================================
+   BREADCRUMB
+========================================= */
+
+.category-breadcrumb {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 30px;
+
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-size: 13px;
+    color: #aaa5a0;
+}
+
+.category-breadcrumb span {
+    cursor: pointer;
+    transition: color 0.25s ease;
+}
+
+.category-breadcrumb span:first-child:hover {
+    color: #D4AF37;
+}
+
+.category-breadcrumb .breadcrumb-separator {
+    color: #55504a;
+    cursor: default;
+}
+
+.category-breadcrumb .breadcrumb-active {
+    color: #D4AF37;
+    font-weight: 600;
+    cursor: default;
+}
+
+
+/* =========================================
+   WISHLIST HEADING
+========================================= */
+
+.wishlist-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+
+    margin-bottom: 30px;
+    padding-bottom: 18px;
+
+    border-bottom: 1px solid #353333;
+}
+
+.wishlist-heading h2 {
+    margin: 0;
+
+    color: #e5e2e3;
+
+    font-family: "Playfair Display", serif;
+    font-size: 30px;
+    font-weight: 600;
+    letter-spacing: 0.4px;
+}
+
+.wishlist-heading p {
+    margin: 0;
+
+    color: #D4AF37;
+
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+
+/* =========================================
+   PRODUCT GRID
+========================================= */
+
+.category-product-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 28px 22px;
+
+    width: 100%;
+}
+
+
+/* =========================================
+   PRODUCT CARD
+========================================= */
+
+.category-product-card {
+    display: flex;
+    flex-direction: column;
+
+    min-width: 0;
+    overflow: hidden;
+
+    background: #1c1b1c;
+    border: 1px solid #353333;
+    border-radius: 10px;
+
+    transition:
+        transform 0.3s ease,
+        border-color 0.3s ease,
+        box-shadow 0.3s ease;
+}
+
+.category-product-card:hover {
+    transform: translateY(-5px);
+
+    border-color: rgba(212, 175, 55, 0.55);
+
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+}
+
+
+/* =========================================
+   PRODUCT IMAGE
+========================================= */
+
+.category-product-image {
+    position: relative;
+
+    width: 100%;
+    height: 280px;
+
+    overflow: hidden;
+
+    background: #252321;
+}
+
+.category-product-image img {
+    display: block;
+
+    width: 100%;
+    height: 100%;
+
+    object-fit: cover;
+
+    transition: transform 0.45s ease;
+}
+
+.category-product-card:hover .category-product-image img {
+    transform: scale(1.05);
+}
+
+
+/* =========================================
+   NO PRODUCT IMAGE
+========================================= */
+
+.no-product-image {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 100%;
+    height: 100%;
+
+    background: #252321;
+
+    color: #8c8780;
+
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-size: 13px;
+}
+
+
+/* =========================================
+   OUT OF STOCK
+========================================= */
+
+.out-of-stock {
+    position: absolute;
+    top: 14px;
+    left: 14px;
+    z-index: 2;
+
+    padding: 7px 11px;
+
+    background: rgba(20, 20, 20, 0.92);
+    border: 1px solid #a94b4b;
+    border-radius: 4px;
+
+    color: #f08080;
+
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+}
+
+
+/* =========================================
+   PRODUCT DETAILS
+========================================= */
+
+.category-product-details {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+
+    flex: 1;
+
+    padding: 18px 17px 20px;
+}
+
+
+/* =========================================
+   PRODUCT CATEGORY
+========================================= */
+
+.product-category {
+    display: block;
+
+    margin-bottom: 8px;
+
+    color: #D4AF37;
+
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+}
+
+
+/* =========================================
+   PRODUCT NAME
+========================================= */
+
+.category-product-details h3 {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+
+    overflow: hidden;
+
+    min-height: 46px;
+    width: 100%;
+
+    margin: 0 0 8px;
+
+    color: #e5e2e3;
+
+    font-family: "Playfair Display", serif;
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.4;
+
+    overflow-wrap: anywhere;
+}
+
+
+/* =========================================
+   PRODUCT SIZE
+========================================= */
+
+.product-size {
+    display: inline-block;
+
+    margin-bottom: 12px;
+
+    color: #aaa5a0;
+
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+
+/* =========================================
+   PRODUCT PRICE
+========================================= */
+
+.product-price {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+
+    min-height: 30px;
+    margin-bottom: 18px;
+}
+
+
+/* ORIGINAL PRICE */
+
+.original-price {
+    color: #89847e;
+
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+
+    text-decoration: line-through;
+}
+
+
+/* OFFER PRICE */
+
+.offer-price {
+    color: #f2ca50;
+
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-size: 17px;
+    font-weight: 700;
+}
+
+
+/* DISCOUNT */
+
+.discount {
+    display: inline-block;
+
+    padding: 4px 7px;
+
+    background: rgba(212, 175, 55, 0.12);
+    border-radius: 3px;
+
+    color: #D4AF37;
+
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+
+/* =========================================
+   ADD TO CART BUTTON
+========================================= */
+
+.add-to-cart {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 100%;
+    min-height: 43px;
+
+    margin-top: auto;
+    padding: 11px 12px;
+
+    background: #D4AF37;
+    border: 1px solid #D4AF37;
+    border-radius: 5px;
+
+    color: #131314;
+
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1px;
+
+    cursor: pointer;
+
+    transition:
+        background 0.25s ease,
+        border-color 0.25s ease,
+        transform 0.25s ease;
+}
+
+.add-to-cart:hover:not(:disabled) {
+    background: #f2ca50;
+    border-color: #f2ca50;
+    transform: translateY(-2px);
+}
+
+.add-to-cart:active:not(:disabled) {
+    transform: translateY(0);
+}
+
+.add-to-cart:disabled {
+    background: #49443a;
+    border-color: #49443a;
+
+    color: #a39c8e;
+
+    cursor: not-allowed;
+    opacity: 0.75;
+}
+
+
+/* =========================================
+   VIEW DETAILS BUTTON
+========================================= */
+
+.view-details {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 100%;
+    min-height: 42px;
+
+    margin-top: 9px;
+    padding: 10px 12px;
+
+    background: transparent;
+    border: 1px solid #62562f;
+    border-radius: 5px;
+
+    color: #D4AF37;
+
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+
+    cursor: pointer;
+
+    transition:
+        background 0.25s ease,
+        color 0.25s ease,
+        border-color 0.25s ease;
+}
+
+.view-details:hover {
+    background: rgba(212, 175, 55, 0.12);
+    border-color: #D4AF37;
+    color: #f2ca50;
+}
+
+
+/* =========================================
+   REMOVE FROM WISHLIST BUTTON
+========================================= */
+
+.wishlist-remove-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 100%;
+    min-height: 36px;
+
+    margin-top: 9px;
+    padding: 8px 10px;
+
+    background: transparent;
+    border: 1px solid #553535;
+    border-radius: 5px;
+
+    color: #cf8585;
+
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.7px;
+
+    cursor: pointer;
+
+    transition:
+        background 0.25s ease,
+        color 0.25s ease,
+        border-color 0.25s ease;
+}
+
+.wishlist-remove-button:hover:not(:disabled) {
+    background: rgba(180, 65, 65, 0.12);
+    border-color: #b65a5a;
+    color: #ff9999;
+}
+
+.wishlist-remove-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+
+/* =========================================
+   EMPTY WISHLIST / LOADING / ERROR
+========================================= */
+
+.category-message {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    width: 100%;
+    min-height: 320px;
+
+    padding: 40px 20px;
+
+    background: #1c1b1c;
+    border: 1px solid #353333;
+    border-radius: 10px;
+
+    color: #c5c0bb;
+
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-size: 14px;
+    text-align: center;
+
+    box-sizing: border-box;
+}
+
+.category-message h2 {
+    margin: 0 0 12px;
+
+    color: #e5e2e3;
+
+    font-family: "Playfair Display", serif;
+    font-size: 28px;
+    font-weight: 600;
+}
+
+.category-message p {
+    margin: 0 0 22px;
+
+    color: #aaa5a0;
+
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+
+/* EMPTY WISHLIST / RETRY BUTTON */
+
+.category-message button {
+    min-height: 43px;
+
+    padding: 11px 22px;
+
+    background: #D4AF37;
+    border: 1px solid #D4AF37;
+    border-radius: 5px;
+
+    color: #131314;
+
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.8px;
+
+    cursor: pointer;
+
+    transition: background 0.25s ease;
+}
+
+.category-message button:hover {
+    background: #f2ca50;
+}
+
+
+/* =========================================
+   ACCESSIBILITY - FOCUS
+========================================= */
+
+.add-to-cart:focus-visible,
+.view-details:focus-visible,
+.wishlist-remove-button:focus-visible,
+.category-message button:focus-visible {
+    outline: 2px solid #f2ca50;
+    outline-offset: 3px;
+}
+
+
+/* =========================================
+   TABLET - 1024px
+========================================= */
+
+@media (max-width: 1024px) {
+
+    .category-products {
+        padding: 30px 4%;
+    }
+
+    .category-product-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 22px 18px;
+    }
+
+    .category-product-image {
+        height: 250px;
+    }
+
+}
+
+
+/* =========================================
+   TABLET - 768px
+========================================= */
+
+@media (max-width: 768px) {
+
+    .category-products {
+        padding: 25px 4%;
+    }
+
+    .category-product-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px 15px;
+    }
+
+    .category-product-image {
+        height: 240px;
+    }
+
+    .wishlist-heading h2 {
+        font-size: 26px;
+    }
+
+    .category-product-details {
+        padding: 15px 13px 17px;
+    }
+
+    .category-product-details h3 {
+        font-size: 16px;
+    }
+
+    .offer-price {
+        font-size: 16px;
+    }
+
+}
+
+
+/* =========================================
+   MOBILE - 480px
+========================================= */
+
+@media (max-width: 480px) {
+
+    .category-products {
+        padding: 20px 4%;
+    }
+
+    .category-breadcrumb {
+        gap: 7px;
+        margin-bottom: 22px;
+        font-size: 11px;
+    }
+
+    .wishlist-heading {
+        margin-bottom: 22px;
+        padding-bottom: 14px;
+    }
+
+    .wishlist-heading h2 {
+        font-size: 23px;
+    }
+
+    .wishlist-heading p {
+        font-size: 11px;
+    }
+
+    .category-product-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px 11px;
+    }
+
+    .category-product-card {
+        border-radius: 7px;
+    }
+
+    .category-product-image {
+        height: 175px;
+    }
+
+    .category-product-details {
+        padding: 12px 10px 13px;
+    }
+
+    .product-category {
+        font-size: 9px;
+        letter-spacing: 1px;
+        margin-bottom: 6px;
+    }
+
+    .category-product-details h3 {
+        min-height: 40px;
+        font-size: 14px;
+        line-height: 1.4;
+    }
+
+    .product-size {
+        font-size: 10px;
+        margin-bottom: 9px;
+    }
+
+    .product-price {
+        gap: 5px;
+        margin-bottom: 13px;
+    }
+
+    .original-price {
+        font-size: 10px;
+    }
+
+    .offer-price {
+        font-size: 14px;
+    }
+
+    .discount {
+        font-size: 8px;
+        padding: 3px 5px;
+    }
+
+    .add-to-cart {
+        min-height: 38px;
+        padding: 9px 5px;
+        font-size: 9px;
+        letter-spacing: 0.5px;
+    }
+
+    .view-details {
+        min-height: 37px;
+        padding: 8px 5px;
+        font-size: 9px;
+        letter-spacing: 0.3px;
+    }
+
+    .wishlist-remove-button {
+        min-height: 34px;
+        padding: 7px 4px;
+        font-size: 8px;
+        letter-spacing: 0.2px;
+    }
+
+    .out-of-stock {
+        top: 8px;
+        left: 8px;
+        padding: 5px 6px;
+        font-size: 8px;
+    }
+
+    .category-message {
+        min-height: 280px;
+        padding: 25px 15px;
+    }
+
+    .category-message h2 {
+        font-size: 23px;
+    }
+
+}
+
+
+/* =========================================
+   SMALL MOBILE - 360px
+========================================= */
+
+@media (max-width: 360px) {
+
+    .category-product-grid {
+        gap: 12px 8px;
+    }
+
+    .category-product-image {
+        height: 150px;
+    }
+
+    .category-product-details {
+        padding: 10px 8px 11px;
+    }
+
+    .category-product-details h3 {
+        font-size: 13px;
+    }
+
+    .add-to-cart {
+        font-size: 8px;
+    }
+
+    .view-details {
+        font-size: 8px;
+    }
+
+    .wishlist-remove-button {
+        font-size: 7px;
+    }
+
+}

@@ -1,6 +1,7 @@
 import { useState, useRef,useEffect } from "react";import { useDispatch, useSelector } from "react-redux";
 import { useLocation, useNavigate, Link } from "react-router-dom";
-import {verifyForgotPasswordOTP,resendForgotPasswordOTP,clearAuthErrors} from "../../../features/authSlice";import './VerifyResetPassword.css'
+import {verifyForgotPasswordOTP,resendForgotPasswordOTP,clearAuthErrors} from "../../../features/user/authSlice";
+import './VerifyResetPassword.css'
 function VerifyResetPassword() {
 
     const dispatch = useDispatch();
@@ -93,6 +94,7 @@ function VerifyResetPassword() {
             ).unwrap();
 
             navigate("/login/reset-password", {
+                replace: true,
                 state: {
                     resetToken: result.reset_token
                 }
@@ -150,13 +152,7 @@ function VerifyResetPassword() {
         <div className="forgot-container">
 
             <form className="forgot-form" onSubmit={handleSubmit}>
-                                  <button
-                className="forgot-close-button"
-                onClick={() => navigate('/login')}
-                type="button"
-            >
-                ×
-            </button>
+               
 
                 <h2>Verify OTP</h2>
 

@@ -24,20 +24,64 @@ function VerifyResetPassword() {
 
     const [otp, setOtp] = useState("");
     const inputRefs = useRef([]);
-    const [countdown, setCountdown] = useState(25);
+            // UNIQUE TIMER KEY FOR EACH EMAIL
+    const timerKey = `admin_reset_otp_resend_expiry_${email}`;
+
+        // COUNTDOWN INITIALIZATION
+    const [countdown, setCountdown] = useState(() => {
+
+            if (!email) return 0;
+
+            const savedExpiry = localStorage.getItem(timerKey);
+
+            // If expiry already exists
+            if (savedExpiry) {
+
+                const remaining = Math.ceil(
+                    (Number(savedExpiry) - Date.now()) / 1000
+                );
+
+                return Math.max(0, remaining);
+            }
+
+            // First time: Start 25 seconds
+            const expiryTime = Date.now() + 25 * 1000;
+
+            localStorage.setItem(timerKey, expiryTime);
+
+            return 25;
+        });
 
     // COUNTDOWN TIMER
-    useEffect(() => {
+        useEffect(() => {
 
-        if (countdown <= 0) return;
+            if (!email) return;
 
-        const timer = setInterval(() => {
-            setCountdown((previous) => previous - 1);
-        }, 1000);
+            const updateCountdown = () => {
 
-        return () => clearInterval(timer);
+                const savedExpiry = localStorage.getItem(timerKey);
 
-    }, [countdown]);
+                if (!savedExpiry) {
+                    setCountdown(0);
+                    return;
+                }
+
+                const remaining = Math.ceil(
+                    (Number(savedExpiry) - Date.now()) / 1000
+                );
+
+                setCountdown(Math.max(0, remaining));
+            };
+
+            // Run immediately
+            updateCountdown();
+
+            // Update every second
+            const timer = setInterval(updateCountdown, 1000);
+
+            return () => clearInterval(timer);
+
+        }, [email, timerKey]);
 
 
     // VERIFY OTP
@@ -78,6 +122,9 @@ function VerifyResetPassword() {
             setOtp("");
 
             inputRefs.current[0]?.focus();
+            const expiryTime = Date.now() + 25 * 1000;
+
+            localStorage.setItem(timerKey, expiryTime);
 
             setCountdown(25);
 
@@ -117,13 +164,7 @@ function VerifyResetPassword() {
 
             <form className="forgot-form" onSubmit={handleSubmit}>
 
-                <button
-                    className="forgot-close-button"
-                    onClick={() => navigate("/admin/login")}
-                    type="button"
-                >
-                    ×
-                </button>
+              
 
                 <h2>Verify OTP</h2>
 

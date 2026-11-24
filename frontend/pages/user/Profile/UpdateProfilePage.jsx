@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useForm } from "react-hook-form";
 import { X } from "lucide-react";
-import { UpdateProfile,fetchProfile } from "../../../features/profileSlice";
+import { UpdateProfile,fetchProfile } from "../../../features/user/profileSlice";
 import "./UpdateProfilePage.css";
 
 function UpdateProfilePage({ onClose }) {
@@ -15,6 +15,7 @@ function UpdateProfilePage({ onClose }) {
 
     const [selectedImage, setSelectedImage] = useState(null);
     const [preview, setPreview] = useState(null);
+    const [removePicture, setRemovePicture] = useState(false);
 
     const {
         register,
@@ -34,39 +35,65 @@ function UpdateProfilePage({ onClose }) {
     }, [profile, reset]);
 
     // Select profile picture
-    const handleImageChange = (event) => {
-        const file = event.target.files[0];
+const handleImageChange = (event) => {
 
-        if (file) {
-            setSelectedImage(file);
+    const file = event.target.files[0];
 
-            const imageUrl = URL.createObjectURL(file);
-            setPreview(imageUrl);
+    if (file) {
+
+        setSelectedImage(file);
+
+        setRemovePicture(false);
+
+        const imageUrl = URL.createObjectURL(file);
+
+        setPreview(imageUrl);
+    }
+};
+
+
+const handleRemovePicture = () => {
+
+    setSelectedImage(null);
+
+    setPreview(null);
+
+    setRemovePicture(true);
+};
+const onSubmit = async (formData) => {
+
+    try {
+
+        const updatedData = new FormData();
+
+        updatedData.append("full_name", formData.full_name);
+
+        updatedData.append("phone_number", formData.phone_number);
+
+        if (selectedImage) {
+
+            updatedData.append("profile_picture", selectedImage);
+
         }
-    };
 
-    // Submit profile details
-    const onSubmit = async (formData) => {
-        try {
-            const updatedData = new FormData();
+        if (removePicture) {
 
-            updatedData.append("full_name", formData.full_name);
-            updatedData.append("phone_number", formData.phone_number);
+            updatedData.append("remove_profile_picture", "true");
 
-            if (selectedImage) {
-                updatedData.append("profile_picture", selectedImage);
-            }
-
-            await dispatch(UpdateProfile(updatedData)).unwrap();
-
-
-            onClose();
-            await dispatch(fetchProfile()).unwrap();
-
-        } catch (error) {
-            console.log(error);
         }
-    };
+
+        await dispatch(UpdateProfile(updatedData)).unwrap();
+
+        await dispatch(fetchProfile()).unwrap();
+
+        onClose();
+
+    } catch (error) {
+
+        console.log(error);
+
+    }
+};
 
  
 
@@ -93,22 +120,26 @@ function UpdateProfilePage({ onClose }) {
                             className="profile-edit-form"
                         >
 
-                            {/* Profile Picture */}
+                           {/* Profile Picture */}
                             <div className="profile-picture-section">
 
                                 <label>Profile Picture</label>
 
                                 <div className="profile-image-preview">
 
-                                    {preview || profile?.profile_picture ? (
+                                    {preview || (!removePicture && profile?.profile_picture) ? (
+
                                         <img
                                             src={preview || profile.profile_picture}
                                             alt="Profile"
                                         />
+
                                     ) : (
+
                                         <div className="profile-placeholder">
                                             No Image
                                         </div>
+
                                     )}
 
                                 </div>
@@ -118,6 +149,18 @@ function UpdateProfilePage({ onClose }) {
                                     accept="image/*"
                                     onChange={handleImageChange}
                                 />
+
+                                {(preview || (!removePicture && profile?.profile_picture)) && (
+
+                                    <button
+                                        type="button"
+                                        onClick={handleRemovePicture}
+                                        className="remove-picture-btn"
+                                    >
+                                        Remove Picture
+                                    </button>
+
+                                )}
 
                             </div>
 

@@ -1,5 +1,5 @@
 
-import { logout, tokenRefreshed } from '../../features/authSlice';
+import { logout, tokenRefreshed } from '../../features/user/authSlice';
 import { adminLogout,adminTokenRefreshed} from '../../features/adminfeatures/adminAuthSlice';
 
 import { URL } from '../../redux/URL';
@@ -148,4 +148,6 @@ export const apiRequest = async (endpoint, options = {}, dispatch,isAdmin = fals
     }
 
     return data;
+
+   
 };

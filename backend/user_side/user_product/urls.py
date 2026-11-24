@@ -1,0 +1,12 @@
+from django.urls import path
+
+from .views import UserProductListView,UserProductDetailView,NewArrivalsView
+
+
+urlpatterns = [
+
+    path('category/<int:category_id>/products/',UserProductListView.as_view(),name='category-products' ),
+    path('products/<int:product_id>/', UserProductDetailView.as_view(), name='user-product-detail' ),
+    path('products/new-arrivals/',NewArrivalsView.as_view(), name='new-arrivals'),
+
+]

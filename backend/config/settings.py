@@ -53,8 +53,16 @@ INSTALLED_APPS = [
     'user_side.home',
     'user_side.authentication',
     'user_side.Address_book',
+    'user_side.userCategory',
+    'user_side.user_product',
+    'user_side.cart',
+    'user_side.wishlist',
+
+
     'admin_side.admin_auth',
-    'admin_side.customers'
+    'admin_side.customers',
+    'admin_side.category',
+    'admin_side.products'
 
 ]
 
@@ -76,6 +84,13 @@ REST_FRAMEWORK = {
     'DEFAULT_PERMISSION_CLASSES': [
         'rest_framework.permissions.IsAuthenticated',
     ],
+
+    'DEFAULT_THROTTLE_RATES': {
+        'login': '5/minute',
+        'register': '5/hour',
+        'forgot_password': '3/hour',
+        'reset_password': '5/minute',
+    },
 }
 
 

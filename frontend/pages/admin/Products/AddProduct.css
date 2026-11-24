@@ -1,0 +1,1283 @@
+
+/* =========================================================
+   EDIT PRODUCT PAGE
+   FRAGRANCE - DARK LUXURY THEME
+========================================================= */
+
+.add-product-page {
+    width: 100%;
+    min-height: 100vh;
+    padding: 32px;
+    background: #131314;
+    color: #e5e2e3;
+    font-family: "Plus Jakarta Sans", sans-serif;
+    box-sizing: border-box;
+}
+
+.add-product-page *,
+.add-product-page *::before,
+.add-product-page *::after {
+    box-sizing: border-box;
+}
+
+/* =========================================================
+   HEADER
+========================================================= */
+
+.add-product-header {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+.add-product-header h1 {
+    margin: 0 0 8px;
+    color: #f2ca50;
+    font-family: "Playfair Display", serif;
+    font-size: 30px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+}
+
+.add-product-header p {
+    margin: 0;
+    color: #aaa5a0;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.back-product-btn {
+    min-height: 42px;
+    padding: 10px 18px;
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+
+    background: #201f20;
+    color: #e5e2e3;
+
+    border: 1px solid #45413a;
+    border-radius: 7px;
+
+    font-size: 13px;
+    font-weight: 600;
+
+    cursor: pointer;
+    transition: 0.25s ease;
+}
+
+.back-product-btn:hover {
+    background: #2a2824;
+    border-color: #d4af37;
+    color: #f2ca50;
+    transform: translateY(-1px);
+}
+
+/* =========================================================
+   SUCCESS MESSAGE
+========================================================= */
+
+.add-product-success {
+    width: 100%;
+    margin-bottom: 22px;
+    padding: 14px 17px;
+
+    background: rgba(39, 110, 65, 0.13);
+    color: #8ed6a4;
+
+    border: 1px solid rgba(85, 180, 112, 0.35);
+    border-radius: 7px;
+
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+/* =========================================================
+   GENERAL BACKEND ERROR
+========================================================= */
+
+.add-product-page > form > .field-error {
+    display: block;
+    margin-bottom: 20px;
+    padding: 12px 15px;
+
+    background: rgba(190, 55, 55, 0.10);
+    border: 1px solid rgba(220, 85, 85, 0.35);
+    border-radius: 6px;
+
+    color: #ff8585;
+    font-size: 13px;
+}
+
+/* =========================================================
+   FORM SECTIONS
+========================================================= */
+
+.add-product-section {
+    width: 100%;
+    margin-bottom: 25px;
+    padding: 26px;
+
+    background: #1c1b1c;
+    border: 1px solid #353333;
+    border-radius: 11px;
+
+    box-shadow: 0 5px 18px rgba(0, 0, 0, 0.12);
+}
+
+.add-section-heading {
+    margin-bottom: 25px;
+    padding-bottom: 17px;
+    border-bottom: 1px solid #353333;
+}
+
+.add-section-heading h2 {
+    margin: 0 0 7px;
+    color: #f2ca50;
+    font-family: "Playfair Display", serif;
+    font-size: 21px;
+    font-weight: 600;
+}
+
+.add-section-heading p {
+    margin: 0;
+    color: #aaa5a0;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+/* =========================================================
+   BASIC INFORMATION GRID
+========================================================= */
+
+.add-product-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px 25px;
+}
+
+.add-form-group {
+    width: 100%;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.add-form-group.full-width {
+    grid-column: 1 / -1;
+}
+
+.add-form-group > label {
+    color: #e5e2e3;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.add-form-group > label span {
+    color: #e5b93d;
+    margin-left: 2px;
+}
+
+/* =========================================================
+   INPUTS / SELECT / TEXTAREA
+========================================================= */
+
+.add-form-group input,
+.add-form-group select,
+.add-form-group textarea {
+    width: 100%;
+    min-height: 44px;
+    padding: 11px 13px;
+
+    background: #252424;
+    color: #e5e2e3;
+
+    border: 1px solid #454141;
+    border-radius: 6px;
+    outline: none;
+
+    font-family: inherit;
+    font-size: 13px;
+
+    transition: border-color 0.2s ease,
+                box-shadow 0.2s ease,
+                background 0.2s ease;
+}
+
+.add-form-group textarea {
+    min-height: 125px;
+    resize: vertical;
+    line-height: 1.7;
+}
+
+.add-form-group input::placeholder,
+.add-form-group textarea::placeholder {
+    color: #77716e;
+    opacity: 1;
+}
+
+.add-form-group input:focus,
+.add-form-group select:focus,
+.add-form-group textarea:focus {
+    background: #292727;
+    border-color: #d4af37;
+    box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.10);
+}
+
+.add-form-group select {
+    cursor: pointer;
+}
+
+.add-form-group select option {
+    background: #252424;
+    color: #e5e2e3;
+}
+
+.add-form-group input[type="number"] {
+    appearance: textfield;
+    -moz-appearance: textfield;
+}
+
+.add-form-group input[type="number"]::-webkit-inner-spin-button,
+.add-form-group input[type="number"]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+/* =========================================================
+   FIELD VALIDATION ERRORS
+========================================================= */
+
+.field-error {
+    display: block;
+    margin-top: 2px;
+    color: #ff8585;
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+/* =========================================================
+   PRODUCT IMAGE GRID
+========================================================= */
+
+.image-upload-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.image-upload-card {
+    min-width: 0;
+    padding: 14px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+
+    background: #222121;
+    border: 1px solid #3b3837;
+    border-radius: 9px;
+
+    transition: border-color 0.2s ease,
+                transform 0.2s ease;
+}
+
+.image-upload-card:hover {
+    border-color: #8c722f;
+    transform: translateY(-2px);
+}
+
+/* =========================================================
+   IMAGE PREVIEW
+========================================================= */
+
+.image-preview {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    position: relative;
+    overflow: hidden;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    background: #171616;
+    border: 1px dashed #514b42;
+    border-radius: 7px;
+}
+
+.image-preview img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: contain;
+    background: #171616;
+}
+
+.image-placeholder {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 9px;
+
+    color: #aaa5a0;
+    text-align: center;
+}
+
+.image-placeholder span {
+    color: #d4af37;
+    font-size: 34px;
+    font-weight: 300;
+    line-height: 1;
+}
+
+.image-placeholder p {
+    margin: 0;
+    font-size: 12px;
+}
+
+/* =========================================================
+   IMAGE FILE INPUT
+========================================================= */
+
+.image-file-label {
+    width: 100%;
+    min-height: 38px;
+    padding: 10px 12px;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    background: #302d27;
+    color: #e8c65c;
+
+    border: 1px solid #75602d;
+    border-radius: 6px;
+
+    font-size: 12px;
+    font-weight: 600;
+    text-align: center;
+
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.image-file-label:hover {
+    background: #403824;
+    border-color: #d4af37;
+}
+
+.image-file-label input[type="file"] {
+    display: none;
+}
+
+/* =========================================================
+   PRIMARY IMAGE RADIO
+========================================================= */
+
+.primary-image-label {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    color: #d7d0c8;
+    font-size: 12px;
+    font-weight: 500;
+
+    cursor: pointer;
+}
+
+.primary-image-label input[type="radio"] {
+    width: 15px;
+    height: 15px;
+    margin: 0;
+
+    accent-color: #d4af37;
+    cursor: pointer;
+}
+
+.primary-image-badge {
+    width: fit-content;
+    align-self: center;
+    padding: 5px 11px;
+
+    background: rgba(212, 175, 55, 0.13);
+    color: #f2ca50;
+
+    border: 1px solid rgba(212, 175, 55, 0.4);
+    border-radius: 20px;
+
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+}
+
+/* =========================================================
+   REMOVE IMAGE BUTTON
+========================================================= */
+
+.remove-image-btn {
+    width: 100%;
+    min-height: 35px;
+    padding: 8px 12px;
+
+    background: transparent;
+    color: #e58b8b;
+
+    border: 1px solid #704141;
+    border-radius: 6px;
+
+    font-size: 12px;
+    font-weight: 600;
+
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.remove-image-btn:hover {
+    background: rgba(190, 55, 55, 0.13);
+    border-color: #c75d5d;
+    color: #ff9b9b;
+}
+
+/* =========================================================
+   ADD MORE IMAGES BUTTON
+========================================================= */
+
+.add-more-image-btn {
+    min-height: 42px;
+    margin-top: 20px;
+    padding: 10px 17px;
+
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+
+    background: #29261f;
+    color: #e8c65c;
+
+    border: 1px dashed #927735;
+    border-radius: 6px;
+
+    font-size: 12px;
+    font-weight: 600;
+
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.add-more-image-btn:hover {
+    background: #393224;
+    border-color: #d4af37;
+}
+
+/* =========================================================
+   PRODUCT VARIANT ROW
+========================================================= */
+
+.variant-row {
+    width: 100%;
+    margin-bottom: 17px;
+    padding: 19px;
+
+    background: #222121;
+    border: 1px solid #3d3937;
+    border-radius: 8px;
+
+    transition: border-color 0.2s ease;
+}
+
+.variant-row:hover {
+    border-color: #76612f;
+}
+
+.variant-number {
+    margin-bottom: 17px;
+    color: #f2ca50;
+
+    font-family: "Playfair Display", serif;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+/* =========================================================
+   VARIANT FIELDS GRID
+========================================================= */
+
+.variant-fields {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px 20px;
+    align-items: end;
+}
+
+.variant-fields .add-form-group {
+    min-width: 0;
+}
+
+/* =========================================================
+   ACTIVE VARIANT CHECKBOX
+========================================================= */
+
+.variant-active {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+}
+
+.variant-active label {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+
+    color: #d7d0c8;
+    font-size: 12px;
+    font-weight: 600;
+
+    cursor: pointer;
+}
+
+.variant-active input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    margin: 0;
+
+    accent-color: #d4af37;
+    cursor: pointer;
+}
+
+/* =========================================================
+   PRIMARY VARIANT RADIO
+========================================================= */
+
+.variant-primary {
+    min-height: 44px;
+
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.variant-primary label {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+
+    color: #e5e2e3;
+    font-size: 12px;
+    font-weight: 600;
+
+    cursor: pointer;
+}
+
+.variant-primary input[type="radio"] {
+    width: 16px;
+    height: 16px;
+    margin: 0;
+
+    accent-color: #d4af37;
+    cursor: pointer;
+}
+
+.variant-primary input[type="radio"]:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+/* =========================================================
+   REMOVE VARIANT BUTTON
+========================================================= */
+
+.remove-variant-btn {
+    min-height: 36px;
+    margin-top: 17px;
+    padding: 8px 14px;
+
+    background: transparent;
+    color: #e58b8b;
+
+    border: 1px solid #704141;
+    border-radius: 6px;
+
+    font-size: 11px;
+    font-weight: 600;
+
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.remove-variant-btn:hover {
+    background: rgba(190, 55, 55, 0.13);
+    border-color: #c75d5d;
+    color: #ff9b9b;
+}
+
+/* =========================================================
+   ADD VARIANT BUTTON
+========================================================= */
+
+.add-variant-btn {
+    min-height: 42px;
+    margin-top: 5px;
+    padding: 10px 17px;
+
+    background: #29261f;
+    color: #e8c65c;
+
+    border: 1px dashed #927735;
+    border-radius: 6px;
+
+    font-size: 12px;
+    font-weight: 600;
+
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.add-variant-btn:hover {
+    background: #393224;
+    border-color: #d4af37;
+}
+
+/* =========================================================
+   PRODUCT OFFER TOGGLE
+========================================================= */
+
+.offer-toggle-row {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.offer-toggle {
+    width: 48px;
+    height: 26px;
+    position: relative;
+    display: inline-block;
+    flex-shrink: 0;
+}
+
+.offer-toggle input {
+    width: 0;
+    height: 0;
+    opacity: 0;
+}
+
+.toggle-slider {
+    position: absolute;
+    inset: 0;
+
+    background: #494544;
+    border: 1px solid #625b53;
+    border-radius: 30px;
+
+    cursor: pointer;
+    transition: 0.25s ease;
+}
+
+.toggle-slider::before {
+    content: "";
+    width: 18px;
+    height: 18px;
+
+    position: absolute;
+    top: 3px;
+    left: 3px;
+
+    background: #e5e2e3;
+    border-radius: 50%;
+
+    transition: 0.25s ease;
+}
+
+.offer-toggle input:checked + .toggle-slider {
+    background: #8d7028;
+    border-color: #d4af37;
+}
+
+.offer-toggle input:checked + .toggle-slider::before {
+    background: #fff3c4;
+    transform: translateX(22px);
+}
+
+.offer-toggle input:focus-visible + .toggle-slider {
+    outline: 2px solid #f2ca50;
+    outline-offset: 3px;
+}
+
+.offer-toggle-row strong {
+    display: block;
+    margin-bottom: 5px;
+
+    color: #e5e2e3;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.offer-toggle-row p {
+    margin: 0;
+    color: #aaa5a0;
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+.offer-percentage-field {
+    width: 100%;
+    max-width: 350px;
+    margin-top: 23px;
+}
+
+/* =========================================================
+   PRODUCT STATUS
+========================================================= */
+
+.product-status-field {
+    width: 100%;
+    max-width: 350px;
+}
+
+.product-status-field select {
+    max-width: 100%;
+}
+
+/* =========================================================
+   FORM FOOTER / ACTION BUTTONS
+========================================================= */
+
+.add-product-footer {
+    width: 100%;
+    margin: 28px 0 10px;
+    padding: 20px 0;
+
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 13px;
+
+    border-top: 1px solid #353333;
+}
+
+.cancel-product-btn,
+.save-product-btn {
+    min-width: 145px;
+    min-height: 45px;
+    padding: 11px 20px;
+
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+
+    border-radius: 6px;
+
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+
+    cursor: pointer;
+    transition: 0.25s ease;
+}
+
+.cancel-product-btn {
+    background: #252424;
+    color: #d7d0c8;
+    border: 1px solid #514b47;
+}
+
+.cancel-product-btn:hover:not(:disabled) {
+    background: #33302e;
+    border-color: #77706a;
+}
+
+.save-product-btn {
+    background: linear-gradient(135deg, #d4af37, #b58c24);
+    color: #171513;
+    border: 1px solid #d4af37;
+
+    box-shadow: 0 4px 12px rgba(212, 175, 55, 0.13);
+}
+
+.save-product-btn:hover:not(:disabled) {
+    background: linear-gradient(135deg, #f2ca50, #d4af37);
+    box-shadow: 0 5px 16px rgba(212, 175, 55, 0.22);
+    transform: translateY(-1px);
+}
+
+.cancel-product-btn:disabled,
+.save-product-btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* =========================================================
+   IMAGE CROP MODAL OVERLAY
+========================================================= */
+
+.crop-modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    padding: 20px;
+
+    background: rgba(0, 0, 0, 0.82);
+    backdrop-filter: blur(5px);
+}
+
+/* =========================================================
+   CROP MODAL
+========================================================= */
+
+.crop-modal {
+    width: 100%;
+    max-width: 620px;
+    max-height: 92vh;
+
+    padding: 24px;
+
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+
+    overflow-y: auto;
+
+    background: #1c1b1c;
+    border: 1px solid #5a4b2d;
+    border-radius: 12px;
+
+    box-shadow: 0 15px 50px rgba(0, 0, 0, 0.55);
+}
+
+.crop-modal h2 {
+    margin: 0;
+    color: #f2ca50;
+
+    font-family: "Playfair Display", serif;
+    font-size: 22px;
+    font-weight: 600;
+}
+
+/* =========================================================
+   CROPPER CONTAINER
+========================================================= */
+
+.crop-container {
+    width: 100%;
+    height: 380px;
+    position: relative;
+    overflow: hidden;
+
+    background: #111;
+    border: 1px solid #454141;
+    border-radius: 7px;
+}
+
+/* react-easy-crop internal elements */
+
+.crop-container .reactEasyCrop_Container {
+    background: #111;
+}
+
+.crop-container .reactEasyCrop_CropArea {
+    border: 1px solid #f2ca50;
+}
+
+/* =========================================================
+   CROP ZOOM CONTROL
+========================================================= */
+
+.crop-zoom-control {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+}
+
+.crop-zoom-control label {
+    color: #e5e2e3;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.crop-zoom-control input[type="range"] {
+    width: 100%;
+    height: 5px;
+
+    accent-color: #d4af37;
+    cursor: pointer;
+}
+
+/* =========================================================
+   CROP ACTION BUTTONS
+========================================================= */
+
+.crop-actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 12px;
+}
+
+.crop-actions button {
+    min-width: 115px;
+    min-height: 40px;
+    padding: 9px 15px;
+
+    border-radius: 6px;
+
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.crop-actions button:first-child {
+    background: #292727;
+    color: #d7d0c8;
+    border: 1px solid #514b47;
+}
+
+.crop-actions button:first-child:hover {
+    background: #383433;
+    border-color: #77706a;
+}
+
+.crop-actions button:last-child {
+    background: #d4af37;
+    color: #171513;
+    border: 1px solid #d4af37;
+}
+
+.crop-actions button:last-child:hover {
+    background: #f2ca50;
+    border-color: #f2ca50;
+}
+
+/* =========================================================
+   SCROLLBAR
+========================================================= */
+
+.crop-modal::-webkit-scrollbar {
+    width: 6px;
+}
+
+.crop-modal::-webkit-scrollbar-track {
+    background: #1c1b1c;
+}
+
+.crop-modal::-webkit-scrollbar-thumb {
+    background: #62552f;
+    border-radius: 10px;
+}
+
+.crop-modal::-webkit-scrollbar-thumb:hover {
+    background: #d4af37;
+}
+
+/* =========================================================
+   TABLET RESPONSIVE
+========================================================= */
+
+@media (max-width: 1024px) {
+
+    .add-product-page {
+        padding: 25px;
+    }
+
+    .add-product-section {
+        padding: 22px;
+    }
+
+    .image-upload-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .variant-fields {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* =========================================================
+   SMALL TABLET
+========================================================= */
+
+@media (max-width: 768px) {
+
+    .add-product-page {
+        padding: 20px;
+    }
+
+    .add-product-header {
+        align-items: flex-start;
+    }
+
+    .add-product-header h1 {
+        font-size: 26px;
+    }
+
+    .add-product-section {
+        padding: 19px;
+        margin-bottom: 20px;
+    }
+
+    .add-product-form-grid {
+        grid-template-columns: 1fr;
+        gap: 19px;
+    }
+
+    .add-form-group.full-width {
+        grid-column: auto;
+    }
+
+    .image-upload-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+    }
+
+    .variant-fields {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .crop-container {
+        height: 330px;
+    }
+}
+
+/* =========================================================
+   MOBILE
+========================================================= */
+
+@media (max-width: 520px) {
+
+    .add-product-page {
+        padding: 14px;
+    }
+
+    .add-product-header {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 15px;
+        margin-bottom: 22px;
+    }
+
+    .add-product-header h1 {
+        font-size: 24px;
+    }
+
+    .add-product-header p {
+        font-size: 12px;
+    }
+
+    .back-product-btn {
+        width: fit-content;
+        min-height: 39px;
+    }
+
+    .add-product-section {
+        padding: 16px;
+        border-radius: 8px;
+    }
+
+    .add-section-heading {
+        margin-bottom: 19px;
+        padding-bottom: 13px;
+    }
+
+    .add-section-heading h2 {
+        font-size: 19px;
+    }
+
+    .add-section-heading p {
+        font-size: 11px;
+    }
+
+    .add-form-group > label {
+        font-size: 12px;
+    }
+
+    .add-form-group input,
+    .add-form-group select,
+    .add-form-group textarea {
+        min-height: 42px;
+        font-size: 12px;
+    }
+
+    .image-upload-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .image-upload-card {
+        padding: 9px;
+        gap: 9px;
+    }
+
+    .image-file-label {
+        min-height: 34px;
+        padding: 8px 5px;
+        font-size: 10px;
+    }
+
+    .primary-image-label {
+        gap: 5px;
+        font-size: 10px;
+    }
+
+    .primary-image-badge {
+        font-size: 9px;
+    }
+
+    .remove-image-btn {
+        min-height: 32px;
+        font-size: 10px;
+    }
+
+    .variant-row {
+        padding: 14px;
+    }
+
+    .variant-fields {
+        grid-template-columns: 1fr;
+        gap: 15px;
+    }
+
+    .variant-number {
+        font-size: 15px;
+    }
+
+    .variant-active,
+    .variant-primary {
+        min-height: 35px;
+    }
+
+    .remove-variant-btn {
+        width: 100%;
+    }
+
+    .add-more-image-btn,
+    .add-variant-btn {
+        width: 100%;
+    }
+
+    .offer-toggle-row strong {
+        font-size: 12px;
+    }
+
+    .offer-toggle-row p {
+        font-size: 10px;
+    }
+
+    .product-status-field,
+    .offer-percentage-field {
+        max-width: 100%;
+    }
+
+    .add-product-footer {
+        flex-direction: column-reverse;
+        gap: 10px;
+    }
+
+    .cancel-product-btn,
+    .save-product-btn {
+        width: 100%;
+        min-height: 44px;
+    }
+
+    .crop-modal-overlay {
+        padding: 12px;
+    }
+
+    .crop-modal {
+        padding: 17px;
+        gap: 15px;
+    }
+
+    .crop-modal h2 {
+        font-size: 19px;
+    }
+
+    .crop-container {
+        height: 280px;
+    }
+
+    .crop-actions {
+        flex-direction: column-reverse;
+    }
+
+    .crop-actions button {
+        width: 100%;
+    }
+}
+
+/* =========================================================
+   VERY SMALL MOBILE
+========================================================= */
+
+@media (max-width: 360px) {
+
+    .add-product-page {
+        padding: 10px;
+    }
+
+    .add-product-section {
+        padding: 12px;
+    }
+
+    .image-upload-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .image-upload-card {
+        max-width: 100%;
+    }
+
+    .crop-container {
+        height: 240px;
+    }
+
+    .add-product-header h1 {
+        font-size: 22px;
+    }
+}
+
+/* =========================================================
+   ACCESSIBILITY / FOCUS
+========================================================= */
+
+.add-product-page button:focus-visible,
+.add-product-page input:focus-visible,
+.add-product-page select:focus-visible,
+.add-product-page textarea:focus-visible {
+    outline: 2px solid #d4af37;
+    outline-offset: 2px;
+}
+
+/* =========================================================
+   LOADING TEXT
+========================================================= */
+
+.add-product-page > p {
+    margin: 0;
+    padding: 35px 10px;
+
+    color: #d4af37;
+    font-size: 14px;
+    text-align: center;
+}
