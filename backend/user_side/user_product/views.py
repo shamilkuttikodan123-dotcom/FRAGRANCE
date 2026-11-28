@@ -9,7 +9,7 @@ from .serializers import UserProductSerializer,UserProductDetailSerializer
 
 
 class ProductPagination(PageNumberPagination):
-    page_size = 6
+    page_size = 8
     page_size_query_param = None
 
 
@@ -43,8 +43,7 @@ class UserProductListView(APIView):
 
         if search:
             products = products.filter(
-                Q(product_name__istartswith=search) |
-                Q(description__istartswith=search)
+                Q(product_name__istartswith=search) 
             )
 
 
@@ -104,6 +103,7 @@ class UserProductListView(APIView):
         response = paginator.get_paginated_response(serializer.data)
 
         return response
+
 
 
 

@@ -50,6 +50,7 @@ class WishlistProductDetailsSerializer(serializers.ModelSerializer):
     )
 
     sizes = serializers.SerializerMethodField()
+    is_product_unavailable = serializers.SerializerMethodField()
 
     class Meta:
         model = Product
@@ -63,6 +64,7 @@ class WishlistProductDetailsSerializer(serializers.ModelSerializer):
             "product_offer_percentage",
             "product_total_quantity",
             "max_purchase_quantity",
+            "is_product_unavailable",
             "status",
             "images",
             "sizes",
@@ -84,7 +86,14 @@ class WishlistProductDetailsSerializer(serializers.ModelSerializer):
         ).data
 
 
-# Wishlist Item Serializer
+    def get_is_product_unavailable(self, obj):
+        return (
+            not obj.is_active
+            or obj.category.status != "Active"
+        )
+
+
+# Wishlist Item Serializer(each)
 class WishlistItemSerializer(serializers.ModelSerializer):
 
     product_name = serializers.CharField(
@@ -147,7 +156,7 @@ class WishlistItemSerializer(serializers.ModelSerializer):
         return None
 
 
-# Wishlist Serializer
+# Wishlist Serializer(complete)
 class WishlistSerializer(serializers.ModelSerializer):
 
     items = WishlistItemSerializer(

@@ -4,7 +4,6 @@ from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status
 from rest_framework.permissions import AllowAny,IsAuthenticated
-from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.parsers import MultiPartParser, FormParser, JSONParser
 from .serializers import (
     SignupSerializer,
@@ -32,7 +31,7 @@ from .serializers import (
     ProfileResetPasswordSerializer
 )
 from rest_framework.throttling import ScopedRateThrottle
-
+from .permission import IsCustomUser
 class SignupView(APIView):
 
     permission_classes = [AllowAny]
@@ -296,7 +295,7 @@ class ResetPasswordView(APIView):
 # 1. Fetch Profile
 class ProfileView(APIView):
 
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsCustomUser]
 
     def get(self, request):
 
@@ -310,7 +309,7 @@ class ProfileView(APIView):
 
 class UpdateProfileView(APIView):
 
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsCustomUser]
 
     parser_classes = [
         MultiPartParser,
@@ -342,7 +341,7 @@ class UpdateProfileView(APIView):
     
 class ChangePasswordView(APIView):
 
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsCustomUser]
 
     def post(self, request):
 
@@ -377,7 +376,7 @@ class ChangePasswordView(APIView):
 
 class ProfileForgotPasswordView(APIView):
 
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsCustomUser]
 
     def post(self, request):
 
@@ -403,7 +402,7 @@ class ProfileForgotPasswordView(APIView):
 
 class ProfileVerifyForgotPasswordOTPView(APIView):
 
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsCustomUser]
 
     def post(self, request):
 
@@ -431,7 +430,7 @@ class ProfileVerifyForgotPasswordOTPView(APIView):
 
 class ProfileForgotPasswordResendOTPView(APIView):
 
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsCustomUser]
 
     def post(self, request):
 
@@ -459,7 +458,7 @@ class ProfileForgotPasswordResendOTPView(APIView):
 
 class ProfileResetPasswordView(APIView):
 
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsCustomUser]
 
     def post(self, request):
 
@@ -487,7 +486,7 @@ class ProfileResetPasswordView(APIView):
 # change email in profile --------------------------------------------------
 class SendEmailChangeOTPView(APIView):
 
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsCustomUser]
 
     def post(self, request):
 
@@ -508,7 +507,7 @@ class SendEmailChangeOTPView(APIView):
     
 class VerifyEmailChangeOTPView(APIView):
 
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsCustomUser]
 
     def post(self, request):
 
@@ -529,7 +528,7 @@ class VerifyEmailChangeOTPView(APIView):
 
 class ProfileEmailResendOTPView(APIView):
 
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsCustomUser]
 
     def post(self, request):
 

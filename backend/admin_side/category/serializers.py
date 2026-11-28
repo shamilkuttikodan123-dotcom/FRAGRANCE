@@ -3,7 +3,7 @@ from rest_framework import serializers
 from .models import Category
 
 import cloudinary.uploader
-
+import re
 
 class CategorySerializer(serializers.ModelSerializer):
 
@@ -48,6 +48,12 @@ class CategorySerializer(serializers.ModelSerializer):
                 "Category name is required."
             )
 
+
+        if not re.fullmatch(r'[a-zA-Z0-9 ]+', value):
+            raise serializers.ValidationError(
+                "Category name can only contain letters, numbers and spaces."
+            )
+
         if len(value) < 3:
             raise serializers.ValidationError(
                 "Category name must be at least 3 characters."
@@ -78,6 +84,13 @@ class CategorySerializer(serializers.ModelSerializer):
 
             if not value:
                 return None
+
+
+
+            if not re.fullmatch(r'[a-zA-Z0-9 ]+', value):
+                raise serializers.ValidationError(
+                    "Description can only contain letters, numbers and spaces."
+                )
 
             if len(value) < 3:
                 raise serializers.ValidationError(

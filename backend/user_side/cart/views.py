@@ -1,4 +1,3 @@
-
 from django.db import transaction
 from django.db.models import Sum, Q
 from django.shortcuts import get_object_or_404
@@ -11,7 +10,7 @@ from .models import Cart, CartItem
 from .serializers import CartSerializer
 from user_side.wishlist.models import WishlistItem
 from admin_side.products.models import Product, ProductSize
-
+from user_side.authentication.permission import IsCustomUser
 
 class CartHelper:
 
@@ -41,14 +40,11 @@ class CartHelper:
         return serializer.data
 
 
-# ==========================================
-# ADD TO CART
-# ==========================================
 
 
 class AddToCartView(APIView):
 
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsCustomUser]
 
     def post(self, request):
 
@@ -92,8 +88,6 @@ class AddToCartView(APIView):
 
         with transaction.atomic():
 
-            # 4. Lock the product row to serialize
-            # simultaneous cart additions for this product
 
             product = get_object_or_404(
                 Product.objects.select_for_update().filter(
@@ -103,7 +97,6 @@ class AddToCartView(APIView):
                 id=product_id
             )
 
-            # Re-fetch and lock selected variant
 
             product_size = get_object_or_404(
                 ProductSize.objects.select_for_update().filter(
@@ -113,7 +106,6 @@ class AddToCartView(APIView):
                 id=product_size_id
             )
 
-            # 5. Check selected variant stock
 
             if product_size.stock_quantity < 1:
                 return Response(
@@ -121,7 +113,6 @@ class AddToCartView(APIView):
                     status=status.HTTP_400_BAD_REQUEST
                 )
 
-            # 6. Create cart if it does not exist
 
             cart, created = Cart.objects.get_or_create(
                 user=request.user
@@ -136,7 +127,6 @@ class AddToCartView(APIView):
             ).first()
 
             # 8. Calculate total quantity of all variants
-            # belonging to this product
 
             existing_quantity = CartItem.objects.filter(
                 cart=cart,
@@ -227,22 +217,17 @@ class AddToCartView(APIView):
         )
 
 
-# ==========================================
-# VIEW CART
-# ==========================================
 
 
 class UserCartView(APIView):
 
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsCustomUser]
 
     def get(self, request):
 
         # 1. Get user's existing cart
 
-        cart = Cart.objects.filter(
-            user=request.user
-        ).first()
+        cart = Cart.objects.filter(user=request.user).first()
 
         if not cart:
             return Response(
@@ -252,16 +237,6 @@ class UserCartView(APIView):
                 },
                 status=status.HTTP_200_OK
             )
-
-        # 2. Find and permanently remove unavailable items
-
-        CartItem.objects.filter(
-            cart=cart
-        ).filter(
-            Q(product__is_active=False) |
-            ~Q(product__category__status='Active') |
-            Q(product_size__is_active=False)
-        ).delete()
 
         # 3. Return updated cart
 
@@ -273,13 +248,11 @@ class UserCartView(APIView):
             status=status.HTTP_200_OK
         )
 
-# ==========================================
-# UPDATE CART ITEM QUANTITY
-# ==========================================
+
 
 class UpdateCartItemView(APIView):
 
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsCustomUser]
 
     def patch(self, request, item_id):
 
@@ -343,7 +316,7 @@ class UpdateCartItemView(APIView):
 
                 # Allow only reducing the existing quantity
 
-                if quantity >= cart_item.quantity:
+                if quantity >= cart_item.quantity :
                     return Response(
                         {
                             'message': (
@@ -385,7 +358,8 @@ class UpdateCartItemView(APIView):
             max_purchase = product.max_purchase_quantity
 
             if (
-                max_purchase is not None
+                max_purchase is not None and
+                quantity >= cart_item.quantity
                 and new_total_quantity > max_purchase
             ):
                 return Response(
@@ -412,13 +386,10 @@ class UpdateCartItemView(APIView):
         )
 
 
-# ==========================================
-# REMOVE CART ITEM
-# ==========================================
 
 class RemoveCartItemView(APIView):
 
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsCustomUser]
 
     def delete(self, request, item_id):
 

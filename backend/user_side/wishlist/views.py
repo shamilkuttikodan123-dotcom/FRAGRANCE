@@ -16,19 +16,16 @@ from django.db.models import Prefetch
 from admin_side.products.models import Product, ProductSize
 from admin_side.products.models import Product
 from user_side.cart.models import Cart, CartItem
+from user_side.authentication.permission import IsCustomUser
 
-# Common Wishlist Response Helper
+
 class WishlistHelper:
 
     @staticmethod
     def get_wishlist_response(wishlist):
 
-        active_wishlist_items = (
+        wishlist_items = (
             WishlistItem.objects
-            .filter(
-                product__is_active=True,
-                product__category__status="Active"
-            )
             .select_related(
                 "product",
                 "product__category"
@@ -37,9 +34,9 @@ class WishlistHelper:
                 "product__images",
                 Prefetch(
                     "product__sizes",
-                    queryset=ProductSize.objects.filter(
-                        is_active=True
-                    ).order_by("-is_primary", "id")
+                    queryset=ProductSize.objects.all().order_by(
+                        "-is_primary", "id"
+                    )
                 )
             )
         )
@@ -49,7 +46,7 @@ class WishlistHelper:
             .prefetch_related(
                 Prefetch(
                     "items",
-                    queryset=active_wishlist_items
+                    queryset=wishlist_items
                 )
             )
             .get(id=wishlist.id)
@@ -61,10 +58,11 @@ class WishlistHelper:
 
 
 
+
 # 1. Fetch Wishlist
 class WishlistView(APIView):
 
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsCustomUser]
 
     def get(self, request):
 
@@ -95,7 +93,7 @@ class WishlistView(APIView):
 # 2. Add Product To Wishlist
 class AddToWishlistView(APIView):
 
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsCustomUser]
 
     @transaction.atomic
     def post(self, request):
@@ -173,7 +171,7 @@ class AddToWishlistView(APIView):
 # 3. Remove Product From Wishlist
 class RemoveFromWishlistView(APIView):
 
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsCustomUser]
 
     @transaction.atomic
     def delete(self, request, product_id):

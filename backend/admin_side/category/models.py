@@ -7,7 +7,6 @@ class Category(models.Model):
     status = models.CharField(max_length=20,default='Active')
     image_url = models.URLField(max_length=500, blank=True, null=True)
     image_public_id = models.CharField(max_length=255,blank=True,null=True)
-    # total_products = models.PositiveIntegerField(default=0)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 

@@ -47,11 +47,7 @@ class ProductPagination(PageNumberPagination):
 
 
 class AdminProductView(APIView):
-    parser_classes = [
-        MultiPartParser,
-        FormParser,
-        JSONParser
-    ]
+    parser_classes = [MultiPartParser,JSONParser,FormParser]
 
     permission_classes = [IsCustomAdmin]
 
@@ -66,7 +62,7 @@ class AdminProductView(APIView):
             id=product_id
         ).first()
 
-    # GET - Product List / Product Details
+    
     def get(self, request, product_id=None):
 
         # Product Details
@@ -264,7 +260,6 @@ class AdminProductView(APIView):
 
     def put(self, request, product_id=None):
 
-        print("========== PUT METHOD CALLED ==========")
 
         if product_id is None:
             return Response(
@@ -293,29 +288,21 @@ class AdminProductView(APIView):
                 request.data.get('sizes', '[]')
             )
 
-            if not isinstance(images_metadata, list):
-                raise ValueError('Images must be a list.')
+           
 
-            if not isinstance(sizes_data, list):
-                raise ValueError('Sizes must be a list.')
-
-            # Process images
+            # Process images new
             images = []
 
             for item in images_metadata:
-
-                if not isinstance(item, dict):
-                    raise ValueError('Invalid image data.')
 
                 image_data = {
                     'is_primary': item.get('is_primary', False)
                 }
 
                 if item.get('id') is not None:
-
                     image_data['id'] = item['id']
 
-                elif item.get('image_key'):
+                if item.get('image_key'):
 
                     image_key = item['image_key']
                     image_file = request.FILES.get(image_key)
@@ -334,7 +321,7 @@ class AdminProductView(APIView):
 
                     image_data['image'] = image_file
 
-                else:
+                if not image_data.get('id') and not image_data.get('image'):
                     return Response(
                         {
                             'error': {
@@ -348,13 +335,14 @@ class AdminProductView(APIView):
 
                 images.append(image_data)
 
+
+
+
+
             # Assign actual Python lists to normal dictionary
             data['images'] = images
             data['sizes'] = sizes_data
 
-            print("DATA TYPE:", type(data))
-            print("IMAGES:", data['images'])
-            print("SIZES:", data['sizes'])
 
             # Serializer
             serializer = AdminProductEditSerializer(
@@ -378,7 +366,6 @@ class AdminProductView(APIView):
                     status=200
                 )
 
-            print("SERIALIZER ERRORS:", serializer.errors)
 
             return Response(
                 {'error': serializer.errors},

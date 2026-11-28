@@ -30,6 +30,7 @@ class CartItemSerializer(serializers.ModelSerializer):
     image_url = serializers.SerializerMethodField()
     is_out_of_stock = serializers.SerializerMethodField()
     is_quantity_exceeded = serializers.SerializerMethodField()
+    is_product_unavailable = serializers.SerializerMethodField()
 
     class Meta:
         model = CartItem
@@ -46,6 +47,7 @@ class CartItemSerializer(serializers.ModelSerializer):
             'stock_quantity',
             'is_out_of_stock',
             'is_quantity_exceeded',
+            'is_product_unavailable',
             'created_at',
             'updated_at',
         ]
@@ -69,6 +71,9 @@ class CartItemSerializer(serializers.ModelSerializer):
     def get_is_quantity_exceeded(self, obj):
         return obj.quantity > obj.product_size.stock_quantity
 
+
+    
+
     def get_image_url(self, obj):
 
         primary_image = obj.product.images.filter(
@@ -84,6 +89,20 @@ class CartItemSerializer(serializers.ModelSerializer):
             return first_image.image_url
 
         return None
+
+    def get_is_product_unavailable(self, obj):
+
+        return (
+            not obj.product.is_active
+            or obj.product.category.status != 'Active'
+            or not obj.product_size.is_active
+        )
+
+
+    
+
+
+    
 
 
 class CartSerializer(serializers.ModelSerializer):

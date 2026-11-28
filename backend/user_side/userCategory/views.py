@@ -5,6 +5,8 @@ from rest_framework.permissions import AllowAny
 
 from .serializers import PublicCategorySerializer
 from admin_side.category.models import Category
+
+
 class PublicCategoryView(APIView):
 
     permission_classes = [AllowAny]
@@ -21,7 +23,6 @@ class PublicCategoryView(APIView):
             many=True
         )
 
-        print("API Response:", serializer.data)
 
         return Response(
             serializer.data,

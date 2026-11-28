@@ -7,10 +7,13 @@ from django.db import transaction
 
 from .models import Address
 from .serializers import AddressSerializer
+from rest_framework.permissions import BasePermission
+from user_side.authentication.permission import IsCustomUser
+
 
 class AddressListCreateView(APIView):
 
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsCustomUser]
 
     # Get all addresses OR single address
     def get(self, request, pk=None):
@@ -151,7 +154,7 @@ class AddressListCreateView(APIView):
 # Set Default Address
 class SetDefaultAddressView(APIView):
 
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsCustomUser]
 
     def patch(self, request, pk):
 

@@ -11,9 +11,8 @@ from admin_side.category.models import Category
 
 
 
-# ==========================================
-# 3. ADMIN PRODUCT LIST SERIALIZER
-# ==========================================
+
+# Admin product list serializers
 
 class AdminProductListSerializer(serializers.ModelSerializer):
 
@@ -67,9 +66,7 @@ class AdminProductListSerializer(serializers.ModelSerializer):
 
 
 
-# ==========================================
-# 4. ADMIN PRODUCT DETAIL SERIALIZER
-# ==========================================
+#  ADMIN PRODUCT DETAIL SERIALIZER
 
 class ProductImageSerializer(serializers.ModelSerializer):
 
@@ -140,9 +137,7 @@ class AdminProductDetailSerializer(serializers.ModelSerializer):
 
 
 
-# ==========================================
-# 7. ADMIN PRODUCT CREATE SERIALIZER
-# ==========================================
+#  ADMIN PRODUCT CREATE SERIALIZER
 
 
 class ProductImageCreateSerializer(serializers.Serializer):
@@ -458,7 +453,7 @@ class AdminProductCreateSerializer(serializers.ModelSerializer):
 
         try:
 
-            # Upload Images to Cloudinary
+            #Upload Images to Cloudinary
             for image_data in images_data:
 
                 result = cloudinary.uploader.upload(
@@ -477,6 +472,17 @@ class AdminProductCreateSerializer(serializers.ModelSerializer):
                     public_id=public_id,
                     is_primary=image_data['is_primary']
                 )
+
+
+
+
+            
+
+
+
+
+
+
 
             # Create Variants
             for size_data in sizes_data:
@@ -507,9 +513,6 @@ class AdminProductCreateSerializer(serializers.ModelSerializer):
 
 
 
-# ==========================================
-# 10. ADMIN PRODUCT EDIT SERIALIZER
-# ==========================================
 
 
 class ProductImageEditSerializer(serializers.Serializer):
@@ -525,17 +528,13 @@ class ProductImageEditSerializer(serializers.Serializer):
         image_id = data.get('id')
         image_file = data.get('image')
 
-        if image_id and image_file:
-            raise serializers.ValidationError(
-                'Existing images cannot be replaced.'
-            )
-
         if not image_id and not image_file:
             raise serializers.ValidationError(
                 'Image ID or new image file is required.'
             )
 
         return data
+
 
 
 class ProductSizeEditSerializer(serializers.ModelSerializer):
@@ -770,21 +769,43 @@ class AdminProductEditSerializer(serializers.ModelSerializer):
 
             instance.save()
 
-            # Update / Create Images
+           
+
+                        # Update / Create Images
             for image_data in images_data:
 
                 image_data = image_data.copy()
-                #check its a old image
-                image_id = image_data.pop('id', None)
 
+                image_id = image_data.pop('id', None)
                 uploaded_file = image_data.pop('image', None)
 
                 if image_id:
 
+                    # Get existing image
                     image = ProductImage.objects.get(
                         id=image_id,
                         product=instance
                     )
+
+                    # Replace existing image if new file is provided
+                    if uploaded_file:
+
+                        result = cloudinary.uploader.upload(
+                            uploaded_file,
+                            folder='fragrance/products',
+                            resource_type='image'
+                        )
+
+                        new_public_id = result['public_id']
+
+                        uploaded_public_ids.append(new_public_id)
+
+                        # Delete old Cloudinary image after DB commit
+                        if image.public_id:
+                            cloudinary_delete_ids.append(image.public_id)
+
+                        image.image_url = result['secure_url']
+                        image.public_id = new_public_id
 
                     image.is_primary = image_data.get(
                         'is_primary', False
@@ -794,7 +815,7 @@ class AdminProductEditSerializer(serializers.ModelSerializer):
 
                 else:
 
-                    # New image upload
+                    # Create new image
                     result = cloudinary.uploader.upload(
                         uploaded_file,
                         folder='fragrance/products',
@@ -803,9 +824,7 @@ class AdminProductEditSerializer(serializers.ModelSerializer):
 
                     new_public_id = result['public_id']
 
-                    uploaded_public_ids.append(
-                        new_public_id
-                    )
+                    uploaded_public_ids.append(new_public_id)
 
                     ProductImage.objects.create(
                         product=instance,
@@ -815,6 +834,11 @@ class AdminProductEditSerializer(serializers.ModelSerializer):
                             'is_primary', False
                         )
                     )
+
+
+
+
+
 
             # Delete omitted old images
             omitted_images = instance.images.filter(

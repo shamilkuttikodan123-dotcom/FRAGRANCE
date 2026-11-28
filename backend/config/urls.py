@@ -23,6 +23,7 @@ urlpatterns = [
     path('admin/',include('admin_side.customers.urls')),
     path('admin/', include('admin_side.category.urls')),
     path('admin/', include('admin_side.products.urls')),
+    path('admin/', include('admin_side.order_management.urls')),
     path('token/refresh/', TokenRefreshView.as_view(), name='token_refresh'),
     # path('admin/', admin.site.urls),
     path('', include('user_side.home.urls')),
@@ -32,7 +33,7 @@ urlpatterns = [
     path('user/',include('user_side.user_product.urls')),
     path('user/',include('user_side.cart.urls')),
     path('user/',include('user_side.wishlist.urls')),
-
+    path('user/',include('user_side.checkout.urls')),
 
 
 
