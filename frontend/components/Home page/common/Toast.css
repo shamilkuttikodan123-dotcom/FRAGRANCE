@@ -3,18 +3,20 @@
    FRAGRANCE - PREMIUM TOAST NOTIFICATION
 ========================================= */
 
-/* Toast Position - Top Center */
 .toast-container {
     position: fixed;
-    top: 28px;
-    left: 50%;
-    transform: translateX(-50%);
+
+    top: 90px;
+    right: 10px;
+
     width: min(420px, calc(100% - 32px));
+
     z-index: 999999;
 
     display: flex;
     flex-direction: column;
-    align-items: center;
+    align-items: flex-start;
+    gap: 10px;
 
     pointer-events: none;
 }
@@ -369,9 +371,13 @@
 @media (max-width: 600px) {
 
     .toast-container {
-        top: 16px;
+        bottom: 16px;
+        left: 14px;
+        top: auto;
+
         width: calc(100% - 28px);
     }
+}
 
     .toast-card {
         min-height: 74px;
@@ -405,7 +411,7 @@
         height: 27px;
         min-width: 27px;
     }
-}
+
 
 /* =========================================
    REDUCED MOTION ACCESSIBILITY

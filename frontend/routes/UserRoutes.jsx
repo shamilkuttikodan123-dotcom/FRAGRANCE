@@ -8,7 +8,6 @@ import Otp from '../pages/user/Authentication/Otp'
 import ForgotPassword from '../pages/user/Authentication/ForgotPassword'
 
 import Wishlist from '../pages/user/Wishlist/Wishlist'
-import MyOrders from '../pages/user/Orders/Myorders'
 
 import AddressBook from '../pages/user/Address/AddressBook'
 import CoupensReferrals from '../pages/user/CoupenReferral/CoupensReferrals'
@@ -39,6 +38,16 @@ import AuthLayout from '../components/Home page/AuthLayout'
 //product diaplay
 import CategoryProducts from '../pages/user/Category/CategoryProducts'
 import ProductInfo from '../pages/user/Category/ProductInfo'
+
+import Checkout from '../pages/user/checkout/Checkout'
+import OrderSuccess from '../pages/user/checkout/OrderSuccess'
+
+
+
+import Orders from '../pages/user/Orders/Orders'
+import OrderDetails from '../pages/user/Orders/OrderDetails'
+import ReturnDetails from '../pages/user/Orders/ReturnDetails'
+import Invoice from '../pages/user/Orders/Invoice'
 function UserRoutes() {
   return (
     <>
@@ -68,9 +77,19 @@ function UserRoutes() {
              <Route path="/profile/forgot-password/reset" element={<ProfileForgotPasswordReset />} />
 
 
-            <Route path="/my-orders" element={<MyOrders />} />
+            <Route path="/my-orders" element={<Orders />} />
+            <Route path="/my-orders/:orderId" element={<OrderDetails />} />
+            <Route path="/my-orders/:orderId/invoice" element={<Invoice />}/>
+            <Route path="/my-orders/returns/:returnId"element={<ReturnDetails />}/>
+
+
+
             <Route path="/wishlist" element={<Wishlist />} />
             <Route path="/cart" element={<Cart />} />
+            <Route path='/checkout' element={<Checkout/>}/>
+            <Route path='/checkout/order-success' element={<OrderSuccess/>}/>
+
+
             <Route path="/wallet" element={<MyWallet />} />
             <Route path="/coupons-referral" element={<CoupensReferrals />} />
             <Route path="/address-book" element={<AddressBook />} />

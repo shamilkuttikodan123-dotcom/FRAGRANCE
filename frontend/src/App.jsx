@@ -20,9 +20,13 @@ import EditCategory from '../pages/admin/Category/EditCategory'
 
 import Referrals from '../pages/admin/Referrals/Referrals'
 import Orders from '../pages/admin/Orders/Orders'
+import OrderDetail from '../pages/admin/Orders/OrderDetail'
 import Customers from '../pages/admin/Customers/Customers'
 import Coupens from '../pages/admin/Coupens/Coupens'
+
 import Returns from '../pages/admin/Returns/Returns'
+import ReturnsDetails from '../pages/admin/Returns/ReturnsDetails'
+
 import Reviews from '../pages/admin/Reviews/Reviews'
 import SalesReport from '../pages/admin/Sales-Report/SalesReport'
 import Settings from '../pages/admin/Settings/Settings'
@@ -31,6 +35,8 @@ import Signout from '../pages/admin/adminAuthetication/Signout'
 import AdminGuestRoute from '../components/AdminSection/AdminGuestRoute'
 import AdminLayout from '../components/AdminSection/AdminLayout'
 import AdminProtectedRoute from '../components/AdminSection/AdminProtectedRoute'
+
+
 function App() {
   return (
      <>
@@ -65,10 +71,19 @@ function App() {
 
 
             <Route path="/admin/referrals" element={<Referrals />} />
+            
             <Route path="/admin/orders" element={<Orders />} />
+            <Route path="/admin/orders/:order_id" element={<OrderDetail />} />
+
             <Route path="/admin/customers" element={<Customers />} />
             <Route path="/admin/coupens" element={<Coupens />} />
+
             <Route path="/admin/returns" element={<Returns />} />
+            <Route path="/admin/returns/:Id" element={<ReturnsDetails />} />
+
+
+
+
             <Route path="/admin/reviews" element={<Reviews />} />
             <Route path="/admin/sales-report" element={<SalesReport />} />
             <Route path="/admin/settings" element={<Settings />} />

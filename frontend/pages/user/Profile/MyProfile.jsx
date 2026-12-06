@@ -55,6 +55,12 @@ function MyProfile() {
     return (
         <div className="myprofile-page">
 
+            <div className="myprofile-breadcrumb">
+            <span onClick={() => navigate("/")}>Home</span>
+            <span className="breadcrumb-separator">/</span>
+            <span className="breadcrumb-current">My Profile</span>
+        </div>
+
             {/* Page Header */}
             <div className="myprofile-header">
                 <h1>My Profile</h1>

@@ -22,9 +22,7 @@ function EditProduct() {
         successMessage
     } = useSelector((state) => state.product);
 
-    // ------------------------------------------
     // FORM STATES
-    // ------------------------------------------
 
     const [categories, setCategories] = useState([]);
     const [categoryLoading, setCategoryLoading] = useState(false);
@@ -49,9 +47,7 @@ function EditProduct() {
     const [images, setImages] = useState([]);
     const [sizes, setSizes] = useState([]);
 
-    // ------------------------------------------
     // IMAGE CROPPING STATES
-    // ------------------------------------------
 
     const [cropImage, setCropImage] = useState(null);
     const [crop, setCrop] = useState({ x: 0, y: 0 });
@@ -59,9 +55,7 @@ function EditProduct() {
     const [croppedAreaPixels, setCroppedAreaPixels] = useState(null);
     const [activeImageIndex, setActiveImageIndex] = useState(null);
 
-    // ------------------------------------------
     // BACKEND ERRORS
-    // ------------------------------------------
 
     const backendErrors = error?.error || {};
 
@@ -71,9 +65,7 @@ function EditProduct() {
         setVariantError("");
     };
 
-    // ------------------------------------------
     // FETCH CATEGORIES
-    // ------------------------------------------
 
     useEffect(() => {
         const getCategories = async () => {
@@ -101,9 +93,7 @@ function EditProduct() {
         getCategories();
     }, [dispatch]);
 
-    // ------------------------------------------
     // FETCH PRODUCT DETAILS
-    // ------------------------------------------
 
     useEffect(() => {
         const getProduct = async () => {
@@ -168,9 +158,7 @@ function EditProduct() {
         }
     }, [dispatch, productId]);
 
-    // ------------------------------------------
     // IMAGE CROPPING
-    // ------------------------------------------
 
     const handleCropComplete = (_, croppedPixels) => {
         setCroppedAreaPixels(croppedPixels);
@@ -277,9 +265,7 @@ function EditProduct() {
         );
     };
 
-    // ------------------------------------------
     // VARIANT HANDLERS
-    // ------------------------------------------
 
     const handleSizeChange = (index, field, value) => {
         setSizes((previousSizes) => {
@@ -356,9 +342,7 @@ function EditProduct() {
         clearErrors();
     };
 
-    // ------------------------------------------
     // FORM SUBMIT
-    // ------------------------------------------
 
     const handleSubmit = async (event) => {
         event.preventDefault();
@@ -375,49 +359,56 @@ function EditProduct() {
         formData.append("max_purchase_quantity", maxPurchaseQuantity);
 
         // Product offer
-        formData.append(
-            "is_product_offer_active",
-            String(offerActive)
-        );
-
-        formData.append(
-            "product_offer_percentage",
-            offerActive ? offerPercentage : "0"
-        );
+        formData.append("is_product_offer_active",String(offerActive));
+        formData.append("product_offer_percentage",offerActive ? offerPercentage : "0" );
 
         // Product status
         formData.append("is_active", isActive);
 
-        // Images
-        const validImages = images.filter(
-            (image) => image.id || image.file
-        );
 
-        // Images
-        const imageData = images.map((image, index) => {
 
-            if (image.id) {
+
+
+
+
+            // Images
+            const imageData = images.map((image, index) => {
+
+                // Existing image with a newly selected file
+                if (image.id && image.file) {
+                    return {
+                        id: image.id,
+                        image_key: `image_${index}`,
+                        is_primary: image.is_primary
+                    };
+                }
+
+                // Existing image without replacement
+                if (image.id) {
+                    return {
+                        id: image.id,
+                        is_primary: image.is_primary
+                    };
+                }
+
+                // New image
                 return {
-                    id: image.id,
+                    image_key: `image_${index}`,
                     is_primary: image.is_primary
                 };
-            }
+            });
 
-            return {
-                image_key: `image_${index}`,
-                is_primary: image.is_primary
-            };
-        });
+            formData.append("images", JSON.stringify(imageData));
 
-        formData.append("images", JSON.stringify(imageData));
+            // Attach new and replacement image files
+            images.forEach((image, index) => {
 
-        images.forEach((image, index) => {
+                if (image.file) {
+                    formData.append(`image_${index}`, image.file);
+                }
 
-            if (!image.id && image.file) {
-                formData.append(`image_${index}`, image.file);
-            }
+            });
 
-        });
 
         // Variants
         const variantData = sizes.map((variant) => ({
@@ -446,9 +437,7 @@ function EditProduct() {
         }
     };
 
-    // ------------------------------------------
     // LOADING
-    // ------------------------------------------
 
     if (productLoading) {
         return (
@@ -458,9 +447,6 @@ function EditProduct() {
         );
     }
 
-    // ------------------------------------------
-    // JSX
-    // ------------------------------------------
 
     return (
         <div className="add-product-page">

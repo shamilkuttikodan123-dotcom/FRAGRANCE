@@ -91,17 +91,6 @@ function AddCategory() {
             </div>
 
 
-            {error && (
-
-                <p className="category-error">
-
-                    {typeof error === 'string'
-                        ? error
-                        : error.detail || error.error || 'Unable to add category'}
-
-                </p>
-
-            )}
 
 
             <CategoryForm

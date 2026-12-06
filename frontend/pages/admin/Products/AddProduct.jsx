@@ -16,9 +16,7 @@ function AddProduct() {
         (state) => state.product
     );
 
-    // ------------------------------------------
-    // FORM STATES
-    // ------------------------------------------
+   //form state
 
     const [categories, setCategories] = useState([]);
     const [categoryLoading, setCategoryLoading] = useState(false);
@@ -55,9 +53,7 @@ function AddProduct() {
         }
     ]);
 
-    // ------------------------------------------
-    // IMAGE CROPPING STATES
-    // ------------------------------------------
+    // image cropping state
 
     const [cropImage, setCropImage] = useState(null);
     const [crop, setCrop] = useState({ x: 0, y: 0 });
@@ -65,9 +61,7 @@ function AddProduct() {
     const [croppedAreaPixels, setCroppedAreaPixels] = useState(null);
     const [activeImageIndex, setActiveImageIndex] = useState(null);
 
-    // ------------------------------------------
     // BACKEND ERRORS
-    // ------------------------------------------
 
     const backendErrors = error?.error || {};
         const clearErrors = () => {
@@ -76,9 +70,7 @@ function AddProduct() {
         setVariantError("");
     };
 
-    // ------------------------------------------
     // FETCH CATEGORIES
-    // ------------------------------------------
 
     useEffect(() => {
         const getCategories = async () => {
@@ -106,9 +98,7 @@ function AddProduct() {
         getCategories();
     }, [dispatch]);
 
-    // ------------------------------------------
     // IMAGE CROPPING
-    // ------------------------------------------
 
     const handleCropComplete = (_, croppedPixels) => {
         setCroppedAreaPixels(croppedPixels);
@@ -225,9 +215,7 @@ function AddProduct() {
         );
     };
 
-    // ------------------------------------------
     // VARIANT HANDLERS
-    // ------------------------------------------
 
     const handleSizeChange = (index, field, value) => {
         setSizes((previousSizes) => {
@@ -302,9 +290,7 @@ function AddProduct() {
     clearErrors();
 };
 
-    // ------------------------------------------
     // FORM SUBMIT
-    // ------------------------------------------
 
     const handleSubmit = async (event) => {
         event.preventDefault();
@@ -319,15 +305,8 @@ function AddProduct() {
         formData.append("description", description);
 
         // Product offer
-        formData.append(
-            "is_product_offer_active",
-            String(offerActive)
-        );
-
-        formData.append(
-            "product_offer_percentage",
-            offerActive ? offerPercentage : "0"
-        );
+        formData.append("is_product_offer_active",String(offerActive));
+        formData.append( "product_offer_percentage",offerActive ? offerPercentage : "0");
 
         // Product status
         formData.append("is_active", isActive);
@@ -371,9 +350,7 @@ function AddProduct() {
         }
     };
 
-    // ------------------------------------------
-    // JSX
-    // ------------------------------------------
+ 
 
     return (
         <div className="add-product-page">

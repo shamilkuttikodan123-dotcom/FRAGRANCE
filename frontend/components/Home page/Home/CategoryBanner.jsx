@@ -234,7 +234,7 @@ function CategoryBanner() {
           borderRadius={0.05}
           scrollEase={0.05}
           onItemClick={handleCategoryClick}
-          itemSize={1}
+          itemSize={1.3}
           itemAspect={0.78}
           gap={0.26}
           wave={1}

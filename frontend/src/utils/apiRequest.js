@@ -143,6 +143,21 @@ export const apiRequest = async (endpoint, options = {}, dispatch,isAdmin = fals
 
     const data = await response.json();
 
+
+    if (
+    !isAdmin &&
+    response.status === 403 &&
+    data.code === 'ACCOUNT_BLOCKED'
+) {
+
+
+    dispatch(logout())
+
+    window.location.replace('/login');
+
+    throw data;
+}
+
     if (!response.ok) {
         throw data;
     }

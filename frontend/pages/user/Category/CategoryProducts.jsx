@@ -2,7 +2,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate, useParams } from "react-router-dom";
-import { Heart } from "lucide-react";
+import { Heart, Star,ShoppingCart } from "lucide-react";
 import {
     fetchCategoryProducts,
     clearCategoryProducts
@@ -12,10 +12,12 @@ import {
     addToWishlist,
     removeFromWishlist
 } from "../../../features/user/wishlistSlice";
-import { addToCart } from "../../../features/user/cartSlice";
+import { addToCart,fetchCart } from "../../../features/user/cartSlice";
 import "./CategoryProduct.css";
 import Loading from "../../../components/Home page/Loading";
 import { useToast } from "../../../components/Home page/common/ToastContext";
+import { PackageSearch } from "lucide-react";
+import { createPortal } from "react-dom";
 function CategoryProducts() {
 
     const { categoryId } = useParams();
@@ -33,16 +35,25 @@ function CategoryProducts() {
         loading,
         error
     } = useSelector((state) => state.userProduct);
-    const { addLoading } = useSelector(
-            (state) => state.cartItem
-        ); 
+    
+
+
+        const {
+            cart,
+            addLoading,
+            loading: cartLoading
+        } = useSelector((state) => state.cartItem);
+
     const { wishlist, actionLoading } = useSelector(
             (state) => state.wishlist
         );
 
-const [processingWishlistId, setProcessingWishlistId] = useState(null);
-
+    const [processingWishlistId, setProcessingWishlistId] = useState(null);
     const [addingProductId, setAddingProductId] = useState(null);
+
+
+    const [showCartConfirm, setShowCartConfirm] = useState(false);
+    const [selectedCartProduct, setSelectedCartProduct] = useState(null);
 
 
     // FILTER STATES
@@ -88,6 +99,12 @@ const [processingWishlistId, setProcessingWishlistId] = useState(null);
     }, [dispatch]);
 
 
+    useEffect(() => {
+    if (isAuthenticated) {
+        dispatch(fetchCart());
+    }
+}, [dispatch, isAuthenticated]);
+
 
     // CLEAR PRODUCTS WHEN CATEGORY CHANGES
 
@@ -126,7 +143,6 @@ const [processingWishlistId, setProcessingWishlistId] = useState(null);
 
     const handleNameSort = (event) => {
         setNameSort(event.target.value);
-        setPriceSort(""); // Clear price sorting
         setPage(1);
     };
 
@@ -135,7 +151,6 @@ const [processingWishlistId, setProcessingWishlistId] = useState(null);
 
     const handlePriceSort = (event) => {
         setPriceSort(event.target.value);
-        setNameSort(""); // Clear name sorting
         setPage(1);
     };
 
@@ -215,7 +230,10 @@ const [processingWishlistId, setProcessingWishlistId] = useState(null);
                 inStock: Number(
                     primaryVariant?.stock_quantity || 0
                 ) > 0,
-                maxPurchaseQuantity: product.max_purchase_quantity
+                maxPurchaseQuantity: product.max_purchase_quantity,
+                    // REVIEW AND RATING
+                averageRating: product.average_rating,
+                totalReviews: product.total_reviews
 
             };
 
@@ -237,7 +255,7 @@ const [processingWishlistId, setProcessingWishlistId] = useState(null);
 
     // TOTAL PAGES
 
-    const totalPages = Math.ceil(count / 6);
+    const totalPages = Math.ceil(count / 8);
 
 
     // LOADING
@@ -264,55 +282,95 @@ const [processingWishlistId, setProcessingWishlistId] = useState(null);
     }
 
 
-    const handleAddToCart = async (product) => {
+  // Check cart and decide whether confirmation is needed
+    const handleAddToCart = (product) => {
 
-    if (!product.variant) {
-        showToast(
-            "Product variant not available.",
-            "warning"
-        );
-        return;
-    }
+        if (!product.variant) {
+            showToast("Product variant not available.", "warning");
+            return;
+        }
 
-    if (!product.inStock) {
-        showToast(
-            "This product is out of stock.",
-            "warning"
-        );
-        return;
-    }
+        if (!product.inStock) {
+            showToast("This product is out of stock.", "warning");
+            return;
+        }
 
-    try {
-                setAddingProductId(product.id);
-
-        await dispatch(
-            addToCart({
-                product_id: product.id,
-                product_size_id: product.variant.id,
-                quantity: 1
-            })
-        ).unwrap();
-
-        showToast(
-            "Product added to cart successfully!",
-            "success"
-        );
-    } catch (error) {
-
-        showToast(
-            typeof error === "string"
-                ? error
-                : error?.message || "Unable to add product to cart.",
-            "error"
+        // Check same product and same size
+        const existingCartItem = cart?.items?.find(
+            (item) =>
+                Number(item.product) === Number(product.id) &&
+                Number(item.product_size) === Number(product.variant.id)
         );
 
-    } finally {
+        if (existingCartItem) {
+            setSelectedCartProduct({
+                ...product,
+                currentQuantity: existingCartItem.quantity
+            });
 
-        setAddingProductId(null);
+            setShowCartConfirm(true);
+            return;
+        }
 
-    }
 
-};
+        // First time adding: no confirmation
+        performAddToCart(product);
+    };
+
+
+    // Add product to cart
+    const performAddToCart = async (product) => {
+
+        try {
+            setAddingProductId(product.id);
+
+            await dispatch(
+                addToCart({
+                    product_id: product.id,
+                    product_size_id: product.variant.id,
+                    quantity: 1
+                })
+            ).unwrap();
+
+            showToast(
+                "Product added to cart successfully!",
+                "success"
+            );
+
+        } catch (error) {
+
+            showToast(
+                typeof error === "string"
+                    ? error
+                    : error?.message || "Unable to add product to cart.",
+                "error"
+            );
+
+        } finally {
+            setAddingProductId(null);
+        }
+    };
+
+
+    // Confirm quantity increase
+    const handleConfirmCartIncrease = async () => {
+
+        if (!selectedCartProduct) return;
+
+        setShowCartConfirm(false);
+
+        await performAddToCart(selectedCartProduct);
+
+        setSelectedCartProduct(null);
+    };
+
+
+    // Cancel confirmation
+    const handleCancelCartIncrease = () => {
+
+        setShowCartConfirm(false);
+        setSelectedCartProduct(null);
+    };
 
 
 
@@ -467,9 +525,20 @@ const handleWishlistToggle = async (productId) => {
 
             {!loading && formattedProducts.length === 0 ? (
 
-                <div className="category-message">
-                    No products available.
+               <div className="empty-category">
+
+                <div className="empty-category-icon">
+                    <PackageSearch size={38} strokeWidth={1.5} />
                 </div>
+
+                <h2>No Products Available</h2>
+
+                <p>
+                    We couldn't find any products in this category.
+                    Please check back later for new arrivals.
+                </p>
+
+            </div>
 
             ) : (
 
@@ -579,6 +648,41 @@ const handleWishlistToggle = async (productId) => {
                                 </h3>
 
 
+                                {/* PRODUCT RATING */}
+
+                                    {/* PRODUCT RATING */}
+
+                                        <div className="product-rating">
+
+                                            <div className="product-rating-stars">
+
+                                                {[1, 2, 3, 4, 5].map((star) => (
+
+                                                    <Star
+                                                        key={star}
+                                                        size={15}
+                                                        fill={
+                                                            star <= Math.round(product.averageRating || 0)
+                                                                ? "#D4AF37"
+                                                                : "none"
+                                                        }
+                                                        color="#D4AF37"
+                                                    />
+
+                                                ))}
+
+                                            </div>
+
+                                            <span className="rating-number">
+                                                {Number(product.averageRating || 0).toFixed(1)}
+                                            </span>
+
+                                            <span className="rating-count">
+                                                ({product.totalReviews || 0} reviews)
+                                            </span>
+
+                                        </div>
+
                                 {/* PRIMARY VARIANT SIZE */}
 
                                 {product.size && (
@@ -627,7 +731,8 @@ const handleWishlistToggle = async (productId) => {
                                     className="add-to-cart"
                                     disabled={
                                         !product.inStock ||
-                                        addingProductId === product.id
+                                        addingProductId === product.id ||
+                                        cartLoading
                                     }
                                     onClick={() =>{
                                     if (!isAuthenticated) {
@@ -668,15 +773,6 @@ const handleWishlistToggle = async (productId) => {
             )}
 
 
-            {/* LOADING INDICATOR */}
-
-            {loading && products.length > 0 && (
-
-                <div className="category-message">
-                    Updating products...
-                </div>
-
-            )}
 
 
             {/* PAGINATION */}
@@ -710,6 +806,109 @@ const handleWishlistToggle = async (productId) => {
                 </div>
 
             )}
+
+
+   
+{showCartConfirm && selectedCartProduct && createPortal(
+    <div className="cart-confirm-overlay">
+
+        <div className="cart-confirm-modal">
+
+            {/* ICON */}
+
+            <div className="cart-confirm-icon">
+                <span>
+                    <ShoppingCart size={20} />
+                </span>
+            </div>
+
+            <span className="cart-confirm-subtitle">
+                FRAGRANCE COLLECTION
+            </span>
+
+            <h2>Increase Quantity</h2>
+
+            <p className="cart-confirm-description">
+                This product is already in your shopping bag.
+            </p>
+
+            {/* PRODUCT DETAILS */}
+
+            <div className="cart-confirm-product">
+
+                <h3>
+                    {selectedCartProduct.name}
+                </h3>
+
+                <span>
+                    {selectedCartProduct.size} ml
+                </span>
+
+            </div>
+
+            {/* CURRENT QUANTITY */}
+
+            <div className="cart-confirm-quantity">
+
+                <span>Current Quantity</span>
+
+                <strong>
+                    {selectedCartProduct.currentQuantity}
+                </strong>
+
+            </div>
+
+            {/* ADDITIONAL QUANTITY */}
+
+            <div className="cart-confirm-quantity">
+
+                <span>Additional Quantity</span>
+
+                <strong>
+                    +1
+                </strong>
+
+            </div>
+
+            <p className="cart-confirm-question">
+                Do you want to increase the quantity?
+            </p>
+
+            {/* ACTION BUTTONS */}
+
+            <div className="cart-confirm-actions">
+
+                <button
+                    type="button"
+                    className="cart-confirm-cancel"
+                    onClick={handleCancelCartIncrease}
+                >
+                    CANCEL
+                </button>
+
+                <button
+                    type="button"
+                    className="cart-confirm-yes"
+                    disabled={addingProductId === selectedCartProduct.id}
+                    onClick={handleConfirmCartIncrease}
+                >
+                    {addingProductId === selectedCartProduct.id
+                        ? "ADDING..."
+                        : "YES, INCREASE"}
+                </button>
+
+            </div>
+
+            <span className="cart-confirm-footer">
+                ELEVATE YOUR EVERYDAY EXPERIENCE
+            </span>
+
+        </div>
+
+    </div>,
+    document.body
+)}
+
 
         </section>
 

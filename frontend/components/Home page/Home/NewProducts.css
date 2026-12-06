@@ -5,7 +5,7 @@
 
 .new-products {
     width: 100%;
-    padding: 75px 6%;
+    padding: 35px 6%;
     background: #131314;
     color: #e5e2e3;
 }
@@ -17,14 +17,46 @@
     text-align: center;
     margin-bottom: 45px;
 }
+/* LUXURY ANIMATED NEW ARRIVALS */
 
 .new-products-eyebrow {
-    display: block;
-    margin-bottom: 12px;
-    color: #D4AF37;
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: 4px;
+    display: inline-block;
+    position: relative;
+    margin-bottom: 15px;
+
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 6px;
+    text-transform: uppercase;
+
+    background: linear-gradient(
+        110deg,
+        #8f6b18,
+        #D4AF37,
+        #fff1a8,
+        #D4AF37,
+        #8f6b18
+    );
+
+    background-size: 200% auto;
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+
+    animation: luxuryGoldShine 4s linear infinite;
+}
+
+/* GOLD SHINE ANIMATION */
+
+@keyframes luxuryGoldShine {
+    0% {
+        background-position: 200% center;
+    }
+
+    100% {
+        background-position: -200% center;
+    }
 }
 
 .new-products-header h2 {
@@ -341,4 +373,33 @@
         padding: 10px 5px;
     }
 
+}
+
+
+/* PRODUCT RATING */
+
+.new-product-rating {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin: 8px 0 12px;
+}
+
+.new-product-rating-stars {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+}
+
+.new-product-rating-number {
+    color: #e5e2e3;
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.new-product-rating-count {
+    color: #999;
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-size: 11px;
 }

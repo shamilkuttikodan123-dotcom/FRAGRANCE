@@ -30,7 +30,8 @@ function CustomerLayout() {
         "/profile/change-password",
         "/profile/forgot-password",
         "/profile/forgot-password/verify",
-        "/profile/forgot-password/reset"
+        "/profile/forgot-password/reset",
+        "/checkout/order-success",
     ];
 
     const hideFooter = hideFooterRoutes.includes(location.pathname);

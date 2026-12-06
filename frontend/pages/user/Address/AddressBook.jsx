@@ -1,7 +1,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-
+import { useNavigate } from 'react-router-dom';
 import {
     fetchAddresses,
     addAddress,
@@ -14,13 +14,14 @@ import Loading from '../../../components/Home page/Loading';
 import AddressCard from './AddressCard';
 import AddressForm from './AddressForm';
 import DeleteAddressModal from './DeleteAddressModal';
-
+import { MapPinHouse } from "lucide-react";
 import './AddressBook.css';
 
 
 function AddressBook() {
 
     const dispatch = useDispatch();
+    const navigate=useNavigate()
 
     // Redux state
     const {
@@ -180,6 +181,27 @@ function AddressBook() {
 
     return (
 
+        <div className="address-page">
+
+
+            {/* Breadcrumb */}
+        <div className="address-breadcrumb">
+
+            <span
+                onClick={() => navigate('/')}
+                className="breadcrumb-link"
+            >
+                Home
+            </span>
+
+            <span className="breadcrumb-separator">/</span>
+
+            <span className="breadcrumb-current">
+                Address Book
+            </span>
+
+        </div>
+
         <div className="address-book-container">
 
 
@@ -201,25 +223,29 @@ function AddressBook() {
 
             ) : addresses.length === 0 ? (
 
-                /* Empty Address */
-                <div className="empty-address">
+            <div className="empty-address">
 
-                    <h3>No Saved Addresses</h3>
-
-                    <p>
-                        You haven't added any delivery addresses yet.
-                    </p>
-
-                    <button
-                        type="button"
-                        className="add-address-btn"
-                        onClick={handleAddAddress}
-                    >
-                        Add Your First Address
-                    </button>
-
+                <div className="empty-address-icon">
+                    <MapPinHouse size={38} strokeWidth={1.5} />
                 </div>
 
+                <h3>No Saved Addresses</h3>
+
+                <p>
+                    You haven't added any delivery addresses yet.
+                    Add your address to make your shopping experience easier.
+                </p>
+
+                <button
+                    type="button"
+                    className="add-address-btn"
+                    onClick={handleAddAddress}
+                >
+                    <span>+</span>
+                    Add Your First Address
+                </button>
+
+            </div>
             ) : (
 
                 /* Address List */
@@ -262,6 +288,9 @@ function AddressBook() {
 
             )}
 
+                    </div>
+
+
 
             {/* Add / Edit Address Form */}
             {showForm && (
@@ -290,6 +319,7 @@ function AddressBook() {
             )}
 
         </div>
+
 
     );
 

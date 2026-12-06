@@ -3,6 +3,24 @@
    DELETE MODAL
 ===================================== */
 
+
+/* DELETE MODAL OVERLAY */
+
+.delete-address-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    padding: 20px;
+    box-sizing: border-box;
+
+    background: rgba(0, 0, 0, 0.78);
+}
+
 .delete-address-modal {
     width: 100%;
     max-width: 420px;

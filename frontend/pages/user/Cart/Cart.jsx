@@ -12,7 +12,7 @@ import {
 } from "../../../features/user/cartSlice";
 import Loading from "../../../components/Home page/Loading";
 import "./Cart.css";
-
+import { ShoppingBag } from "lucide-react";
 function Cart() {
     const dispatch = useDispatch();
     const navigate = useNavigate();
@@ -37,13 +37,24 @@ function Cart() {
 
     // Check whether any cart item is unavailable
     const hasUnavailableItems = items.some(
-        (item) => item.is_out_of_stock
+        (item) =>
+            item.is_out_of_stock ||
+            item.is_product_unavailable
     );
 
-    // Calculate subtotal
+    // Original subtotal (without discount)
     const subtotal = items.reduce((total, item) => {
         return total + Number(item.price) * item.quantity;
     }, 0);
+
+    // Total discount amount
+    const totalDiscount = items.reduce((total, item) => {
+        return total + Number(item.discount_amount || 0);
+    }, 0);
+
+    // Final total after discount
+    const total = subtotal - totalDiscount;
+
 
     // Convert backend error into readable text
     const getErrorMessage = (value) => {
@@ -152,8 +163,11 @@ const handleRemoveItem = async (itemId) => {
 
                 </div>
 
-                {/* Page Heading */}
 
+
+            {/* Page Heading - Show only when cart has products */}
+
+            {items.length > 0 && (
                 <div className="cart-heading">
                     <div>
                         <p className="cart-subtitle">
@@ -167,6 +181,9 @@ const handleRemoveItem = async (itemId) => {
                         </p>
                     </div>
                 </div>
+            )}
+
+                        
 
                
 
@@ -177,7 +194,7 @@ const handleRemoveItem = async (itemId) => {
                     <div className="empty-cart">
 
                         <div className="empty-cart-icon">
-                            <i className="fa-solid fa-bag-shopping"></i>
+                            <ShoppingBag size={38} strokeWidth={1.5} />
                         </div>
 
                         <h2>Your Cart is Empty</h2>
@@ -199,6 +216,7 @@ const handleRemoveItem = async (itemId) => {
 
                     <div className="cart-layout">
 
+                  
                         {/* Cart Items */}
 
                         <div className="cart-items-section">
@@ -217,6 +235,9 @@ const handleRemoveItem = async (itemId) => {
 
                                 const isQuantityExceeded =
                                     item.is_quantity_exceeded;
+
+                                const isProductUnavailable =
+                                    item.is_product_unavailable;
 
                                 return (
 
@@ -252,9 +273,29 @@ const handleRemoveItem = async (itemId) => {
                                                 Size: {item.product_size_name}
                                             </p>
 
-                                            <p className="cart-product-price">
-                                                ₹{Number(item.price).toFixed(2)}
-                                            </p>
+                                           <div className="cart-product-price">
+
+                                                {Number(item.offer_percentage) > 0 ? (
+                                                    <>
+                                                        <span className="cart-original-price">
+                                                            ₹{Number(item.price).toFixed(2)}
+                                                        </span>
+
+                                                        <span className="cart-discounted-price">
+                                                            ₹{Number(item.discounted_price).toFixed(2)}
+                                                        </span>
+
+                                                        <span className="cart-offer-badge">
+                                                            {Number(item.offer_percentage)}% OFF
+                                                        </span>
+                                                    </>
+                                                ) : (
+                                                    <span className="cart-discounted-price">
+                                                        ₹{Number(item.price).toFixed(2)}
+                                                    </span>
+                                                )}
+
+                                            </div>
 
                                             {/* Stock Availability */}
 
@@ -273,6 +314,27 @@ const handleRemoveItem = async (itemId) => {
 
                                                 </div>
                                             )}
+
+                                            {isProductUnavailable && (
+                                            <div className="cart-stock-warning">
+                                                <p className="out-of-stock-text">
+                                                    This product is currently unavailable.
+                                                </p>
+                                            </div>
+                                        )}
+
+
+                                        {/* STOCK LIMIT MESSAGE */}
+
+                                            {item.stock_quantity > 0 &&
+                                                item.quantity >= item.stock_quantity && (
+                                                    <p className="cart-stock-limit-message">
+                                                        Only {item.stock_quantity} quantities are available for this size.
+                                                    </p>
+                                                )
+                                            }
+
+                                
 
                                             {/* Quantity Controls */}
 
@@ -316,6 +378,7 @@ const handleRemoveItem = async (itemId) => {
                                                         disabled={
                                                             updateLoading ||
                                                             isOutOfStock ||
+                                                            isProductUnavailable ||
                                                             (
                                                                 !isQuantityExceeded &&
                                                                 item.quantity >= item.stock_quantity
@@ -347,12 +410,9 @@ const handleRemoveItem = async (itemId) => {
 
                                         {/* Item Total */}
 
-                                        <div className="cart-item-total">
-                                            ₹
-                                            {(
-                                                Number(item.price) * item.quantity
-                                            ).toFixed(2)}
-                                        </div>
+                                       <div className="cart-item-total">
+                                        ₹{Number(item.item_total).toFixed(2)}
+                                    </div>
 
                                     </div>
 
@@ -371,6 +431,7 @@ const handleRemoveItem = async (itemId) => {
 
                         {/* Order Summary */}
 
+                      
                         <div className="cart-summary">
 
                             <h2>Order Summary</h2>
@@ -381,9 +442,16 @@ const handleRemoveItem = async (itemId) => {
                             </div>
 
                             <div className="summary-row">
+                                <span>Discount</span>
+                                <span className="cart-summary-discount">
+                                    - ₹{totalDiscount.toFixed(2)}
+                                </span>
+                            </div>
+
+                            <div className="summary-row">
                                 <span>Shipping</span>
                                 <span className="shipping-text">
-                                    Calculated at checkout
+                                   0
                                 </span>
                             </div>
 
@@ -391,15 +459,12 @@ const handleRemoveItem = async (itemId) => {
 
                             <div className="summary-total">
                                 <span>Total</span>
-                                <span>₹{subtotal.toFixed(2)}</span>
+                                <span>₹{total.toFixed(2)}</span>
                             </div>
 
                             <p className="summary-note">
-                                Shipping charges and applicable discounts
-                                will be calculated at checkout.
+                                Shipping charges will be calculated at checkout.
                             </p>
-
-                            {/* Checkout Button */}
 
                             <button
                                 className="checkout-btn"
@@ -422,6 +487,7 @@ const handleRemoveItem = async (itemId) => {
                             </div>
 
                         </div>
+
 
                     </div>
                 )}

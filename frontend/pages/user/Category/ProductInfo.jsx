@@ -4,7 +4,7 @@ import React, { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import RelatedProduct from "./RelatedProduct";
 import { useDispatch, useSelector } from "react-redux";
-import { addToCart } from "../../../features/user/cartSlice";
+import { addToCart,fetchCart } from "../../../features/user/cartSlice";
 import {
     fetchProductDetail,
     clearProductDetail
@@ -12,6 +12,12 @@ import {
 import "./ProductInfo.css";
 import { useToast } from "../../../components/Home page/common/ToastContext";
 import Loading from "../../../components/Home page/Loading";
+import {
+    TransformWrapper,
+    TransformComponent
+} from "react-zoom-pan-pinch";
+import ProductReviews from "./ProductReviews";
+import { ShoppingCart } from "lucide-react";
 function ProductInfo() {
 
     const { categoryId, productId } = useParams();
@@ -34,9 +40,11 @@ function ProductInfo() {
         relatedProducts
     } = useSelector((state) => state.userProduct);
 
-    const { addLoading } = useSelector(
-        (state) => state.cartItem
-    );
+    const {
+        cart,
+        addLoading,
+        loading: cartLoading
+    } = useSelector((state) => state.cartItem);
 
 
     // LOCAL STATE
@@ -50,6 +58,13 @@ function ProductInfo() {
     const [showZoom, setShowZoom] = useState(false);
 
 
+    // CART CONFIRMATION STATES
+
+    const [showCartConfirm, setShowCartConfirm] = useState(false);
+
+    const [selectedCartProduct, setSelectedCartProduct] = useState(null);
+
+
     // FETCH PRODUCT DETAILS
 
     useEffect(() => {
@@ -61,6 +76,17 @@ function ProductInfo() {
         };
 
     }, [dispatch, productId]);
+
+
+    // FETCH CART
+
+    useEffect(() => {
+
+        if (isAuthenticated) {
+            dispatch(fetchCart());
+        }
+
+    }, [dispatch, isAuthenticated]);
 
 
     // SET DEFAULT IMAGE AND SIZE
@@ -186,24 +212,95 @@ function ProductInfo() {
 
 
 
+// CHECK CART AND DECIDE WHETHER CONFIRMATION IS NEEDED
 
-    const handleAddToCart = async () => {
+const handleAddToCart = () => {
 
     if (!currentSize) {
+        showToast("Please select a product size.", "warning");
+        return;
+    }
+
+    if (availableStock <= 0) {
+        showToast("This product is out of stock.", "warning");
         return;
     }
 
     if (quantity > maxQuantity) {
+        showToast("Maximum purchase quantity exceeded.", "warning");
         return;
     }
+
+    // CHECK SAME PRODUCT AND SAME SIZE
+
+    const existingCartItem = cart?.items?.find(
+        (item) =>
+            Number(item.product) === Number(product.id) &&
+            Number(item.product_size) === Number(currentSize.id)
+    );
+
+    if (existingCartItem) {
+
+        const currentQuantity = Number(existingCartItem.quantity);
+
+        // CHECK COMBINED QUANTITY
+
+        if (currentQuantity + quantity > maxQuantity) {
+
+            showToast(
+                `Only ${maxQuantity - currentQuantity} more quantity can be added.`,
+                "warning"
+            );
+
+            return;
+        }
+
+        setSelectedCartProduct({
+
+            productId: product.id,
+            productSizeId: currentSize.id,
+
+
+            currentQuantity: currentQuantity,
+
+            requestedQuantity: quantity,
+
+            productName: product.product_name,
+            size: currentSize.size
+
+        });
+
+        setShowCartConfirm(true);
+
+        return;
+    }
+
+    // FIRST TIME ADDING
+
+    performAddToCart(
+        product.id,
+        currentSize.id,
+        quantity
+    );
+
+};
+
+
+// ADD PRODUCT TO CART
+
+const performAddToCart = async (
+    productId,
+    productSizeId,
+    requestedQuantity
+) => {
 
     try {
 
         await dispatch(
             addToCart({
-                product_id: product.id,
-                product_size_id: currentSize.id,
-                quantity: quantity
+                product_id: productId,
+                product_size_id: productSizeId,
+                quantity: requestedQuantity
             })
         ).unwrap();
 
@@ -211,6 +308,7 @@ function ProductInfo() {
             "Product added to cart successfully!",
             "success"
         );
+
     } catch (error) {
 
         showToast(
@@ -223,6 +321,39 @@ function ProductInfo() {
     }
 
 };
+
+
+// CONFIRM QUANTITY INCREASE
+
+const handleConfirmCartIncrease = async () => {
+
+    if (!selectedCartProduct) return;
+
+    const selectedProduct = selectedCartProduct;
+
+    setShowCartConfirm(false);
+
+    await performAddToCart(
+        selectedProduct.productId,
+        selectedProduct.productSizeId,
+        selectedProduct.requestedQuantity
+    );
+
+    setSelectedCartProduct(null);
+
+};
+
+
+// CANCEL QUANTITY INCREASE
+
+const handleCancelCartIncrease = () => {
+
+    setShowCartConfirm(false);
+
+    setSelectedCartProduct(null);
+
+};
+
 
 
     return (
@@ -320,12 +451,10 @@ function ProductInfo() {
                     {/* ZOOM OVERLAY */}
 
                     {showZoom && (
-
                         <div
                             className="product-zoom-overlay"
                             onClick={() => setShowZoom(false)}
                         >
-
                             <button
                                 className="zoom-close-btn"
                                 onClick={() => setShowZoom(false)}
@@ -333,16 +462,44 @@ function ProductInfo() {
                                 ×
                             </button>
 
-                            <img
-                                src={selectedImage}
-                                alt={product.product_name}
-                                onClick={(e) => e.stopPropagation()}
-                            />
+                            <TransformWrapper
+                                initialScale={1}
+                                minScale={1}
+                                maxScale={4}
+                                wheel={{ step: 0.2 }}
+                                doubleClick={{ mode: "toggle" }}
+                            >
+                                {({ zoomIn, zoomOut, resetTransform }) => (
+                                    <>
+                                        <div className="zoom-controls">
+                                            <button onClick={(e) => {
+                                                e.stopPropagation();
+                                                zoomIn();
+                                            }}>+</button>
 
+                                            <button onClick={(e) => {
+                                                e.stopPropagation();
+                                                zoomOut();
+                                            }}>−</button>
+
+                                            <button onClick={(e) => {
+                                                e.stopPropagation();
+                                                resetTransform();
+                                            }}>Reset</button>
+                                        </div>
+
+                                        <TransformComponent>
+                                            <img
+                                                src={selectedImage}
+                                                alt={product.product_name}
+                                                onClick={(e) => e.stopPropagation()}
+                                            />
+                                        </TransformComponent>
+                                    </>
+                                )}
+                            </TransformWrapper>
                         </div>
-
                     )}
-
                 </div>
 
 
@@ -522,10 +679,11 @@ function ProductInfo() {
 
                                 handleAddToCart();
                             }}               
-                            disabled={
+                                disabled={
                             !currentSize ||
                             availableStock <= 0 ||
-                            addLoading
+                            addLoading ||
+                            cartLoading
                         }
                     >
                         {addLoading ? "Adding..." : "Add To Cart"}
@@ -535,10 +693,123 @@ function ProductInfo() {
                 </div>
 
             </div>
+
+
+            {/* PRODUCT REVIEWS AND RATINGS */}
+
+            <ProductReviews
+                productId={productId}
+                isAuthenticated={isAuthenticated}
+            />
+
             <RelatedProduct
                 products={relatedProducts}
                 categoryId={categoryId}
             />
+
+
+
+
+
+            {/* CART CONFIRMATION POPUP */}
+
+                        
+            {/* CART CONFIRMATION POPUP */}
+
+            {showCartConfirm && selectedCartProduct && (
+
+                <div className="cart-confirm-overlay">
+
+                    <div className="cart-confirm-modal">
+
+                        <div className="cart-confirm-icon">
+                            <span><ShoppingCart size={20}/></span>
+                        </div>
+
+                        <span className="cart-confirm-subtitle">
+                            FRAGRANCE COLLECTION
+                        </span>
+
+                        <h2>Increase Quantity</h2>
+
+                        <p className="cart-confirm-description">
+                            This product is already in your shopping bag.
+                        </p>
+
+                        {/* PRODUCT DETAILS */}
+
+                        <div className="cart-confirm-product">
+
+                            <h3>
+                                {selectedCartProduct.productName}
+                            </h3>
+
+                            <span>
+                                {selectedCartProduct.size} ml
+                            </span>
+
+                        </div>
+
+                        {/* CURRENT QUANTITY */}
+
+                        <div className="cart-confirm-quantity">
+
+                            <span>Current Quantity</span>
+
+                            <strong>
+                                {selectedCartProduct.currentQuantity}
+                            </strong>
+
+                        </div>
+
+                        {/* ADDITIONAL QUANTITY */}
+
+                        <div className="cart-confirm-quantity">
+
+                            <span>Additional Quantity</span>
+
+                            <strong>
+                                +{selectedCartProduct.requestedQuantity}
+                            </strong>
+
+                        </div>
+
+                        <p className="cart-confirm-question">
+                            Do you want to increase the quantity?
+                        </p>
+
+                        <div className="cart-confirm-actions">
+
+                            <button
+                                type="button"
+                                className="cart-confirm-cancel"
+                                onClick={handleCancelCartIncrease}
+                            >
+                                CANCEL
+                            </button>
+
+                            <button
+                                type="button"
+                                className="cart-confirm-yes"
+                                disabled={addLoading}
+                                onClick={handleConfirmCartIncrease}
+                            >
+                                {addLoading ? "ADDING..." : "YES, INCREASE"}
+                            </button>
+
+                        </div>
+
+                        <span className="cart-confirm-footer">
+                            ELEVATE YOUR EVERYDAY EXPERIENCE
+                        </span>
+
+                    </div>
+
+                </div>
+
+            )}
+
+
 
         </div>
 

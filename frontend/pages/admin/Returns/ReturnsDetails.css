@@ -1,0 +1,1679 @@
+
+/* =========================================================
+   FRAGRANCE — ADMIN RETURN DETAILS
+   Premium Luxury Dark & Gold Theme
+========================================================= */
+
+
+/* =========================================================
+   1. THEME VARIABLES
+========================================================= */
+
+:root {
+    --return-detail-bg: #131314;
+    --return-detail-card: #1c1b1c;
+    --return-detail-card-hover: #242323;
+    --return-detail-surface: #201f20;
+
+    --return-detail-gold: #D4AF37;
+    --return-detail-gold-light: #f2ca50;
+    --return-detail-gold-soft: rgba(212, 175, 55, 0.12);
+    --return-detail-gold-border: rgba(212, 175, 55, 0.25);
+
+    --return-detail-text: #e5e2e3;
+    --return-detail-muted: #aaa5a0;
+    --return-detail-subtle: #77716d;
+
+    --return-detail-border: #353333;
+    --return-detail-border-light: #45413b;
+
+    --return-detail-green: #65c995;
+    --return-detail-green-bg: rgba(46, 160, 105, 0.13);
+
+    --return-detail-red: #ed7777;
+    --return-detail-red-bg: rgba(220, 75, 75, 0.13);
+
+    --return-detail-blue: #78aee8;
+    --return-detail-blue-bg: rgba(78, 137, 205, 0.13);
+
+    --return-detail-orange: #e8ad68;
+    --return-detail-orange-bg: rgba(224, 151, 65, 0.13);
+
+    --return-detail-purple: #b99ae8;
+    --return-detail-purple-bg: rgba(153, 112, 210, 0.13);
+
+    --return-detail-shadow:
+        0 8px 30px rgba(0, 0, 0, 0.22);
+
+    --return-detail-transition: all 0.25s ease;
+}
+
+
+/* =========================================================
+   2. PAGE ANIMATIONS
+========================================================= */
+
+@keyframes returnDetailFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes returnDetailSlideUp {
+    from {
+        opacity: 0;
+        transform: translateY(18px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes returnDetailSlideRight {
+    from {
+        opacity: 0;
+        transform: translateX(-12px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes returnDetailGoldGlow {
+    0% {
+        box-shadow: 0 0 0 rgba(212, 175, 55, 0);
+    }
+
+    50% {
+        box-shadow: 0 0 16px rgba(212, 175, 55, 0.12);
+    }
+
+    100% {
+        box-shadow: 0 0 0 rgba(212, 175, 55, 0);
+    }
+}
+
+@keyframes returnDetailLoading {
+    0% {
+        opacity: 0.45;
+    }
+
+    50% {
+        opacity: 1;
+    }
+
+    100% {
+        opacity: 0.45;
+    }
+}
+
+@keyframes returnDetailMessage {
+    from {
+        opacity: 0;
+        transform: translateY(-8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes returnDetailImageReveal {
+    from {
+        opacity: 0;
+        transform: scale(0.94);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+
+/* =========================================================
+   3. MAIN PAGE
+========================================================= */
+
+.return-detail-page {
+    width: 100%;
+    min-height: 100vh;
+
+    padding: 30px 32px 45px;
+
+    background: var(--return-detail-bg);
+    color: var(--return-detail-text);
+
+    font-family: "Plus Jakarta Sans", sans-serif;
+
+    box-sizing: border-box;
+
+    display: flex;
+    flex-direction: column;
+
+    animation: returnDetailFadeIn 0.45s ease both;
+}
+
+
+/* =========================================================
+   4. PAGE HEADER
+========================================================= */
+
+.return-detail-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 20px;
+
+    margin-bottom: 30px;
+
+    animation: returnDetailSlideUp 0.45s ease both;
+}
+
+.return-detail-header h2 {
+    margin: 18px 0 7px;
+
+    color: var(--return-detail-text);
+
+    font-family: "Playfair Display", serif;
+    font-size: 30px;
+    font-weight: 600;
+
+    letter-spacing: 0.3px;
+}
+
+.return-detail-header p {
+    margin: 0;
+
+    color: var(--return-detail-muted);
+
+    font-size: 13px;
+    font-weight: 400;
+}
+
+
+/* =========================================================
+   5. BACK BUTTON
+========================================================= */
+
+.return-detail-back-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    min-height: 36px;
+
+    padding: 0 13px;
+
+    background: rgba(212, 175, 55, 0.07);
+
+    border: 1px solid var(--return-detail-gold-border);
+    border-radius: 6px;
+
+    color: var(--return-detail-gold-light);
+
+    font-family: inherit;
+    font-size: 10px;
+    font-weight: 600;
+
+    cursor: pointer;
+
+    transition: var(--return-detail-transition);
+}
+
+.return-detail-back-btn:hover {
+    background: var(--return-detail-gold);
+
+    border-color: var(--return-detail-gold);
+
+    color: #171511;
+
+    transform: translateX(-3px);
+
+    box-shadow:
+        0 4px 15px rgba(212, 175, 55, 0.13);
+}
+
+.return-detail-back-btn:active {
+    transform: translateX(0);
+}
+
+
+/* =========================================================
+   6. HEADER STATUS CONTAINER
+========================================================= */
+
+.return-detail-header-status {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+
+    flex-shrink: 0;
+}
+
+
+/* =========================================================
+   7. STATUS BADGE — BASE
+========================================================= */
+
+.return-detail-status {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    min-width: 95px;
+
+    padding: 8px 14px;
+
+    border: 1px solid transparent;
+    border-radius: 6px;
+
+    font-size: 10px;
+    font-weight: 700;
+
+    letter-spacing: 0.3px;
+
+    white-space: nowrap;
+
+    transition: var(--return-detail-transition);
+}
+
+/* =========================================================
+   8. REQUESTED STATUS — YELLOW
+========================================================= */
+
+.return-detail-requested {
+    background: rgba(232, 190, 65, 0.13);
+    border-color: rgba(242, 202, 80, 0.3);
+    color: #f2ca50;
+}
+
+
+/* =========================================================
+   9. APPROVED STATUS — GREEN
+========================================================= */
+
+.return-detail-approved {
+    background: rgba(46, 160, 105, 0.13);
+    border-color: rgba(101, 201, 149, 0.3);
+    color: #65c995;
+}
+
+
+/* =========================================================
+   10. REJECTED STATUS — RED
+========================================================= */
+
+.return-detail-rejected {
+    background: rgba(220, 75, 75, 0.13);
+    border-color: rgba(237, 119, 119, 0.3);
+    color: #ed7777;
+}
+
+/* =========================================================
+   12. ERROR MESSAGE
+========================================================= */
+
+.return-detail-error {
+    display: flex;
+    align-items: center;
+
+    margin-bottom: 20px;
+
+    padding: 14px 17px;
+
+    background: rgba(220, 75, 75, 0.08);
+
+    border: 1px solid rgba(220, 75, 75, 0.3);
+    border-radius: 8px;
+
+    color: var(--return-detail-red);
+
+    font-size: 12px;
+    line-height: 1.6;
+
+    animation: returnDetailMessage 0.3s ease both;
+}
+
+
+/* =========================================================
+   13. SUCCESS MESSAGE
+========================================================= */
+
+.return-detail-success {
+    display: flex;
+    align-items: center;
+
+    margin-bottom: 20px;
+
+    padding: 14px 17px;
+
+    background: rgba(46, 160, 105, 0.09);
+
+    border: 1px solid rgba(101, 201, 149, 0.3);
+    border-radius: 8px;
+
+    color: var(--return-detail-green);
+
+    font-size: 12px;
+    line-height: 1.6;
+
+    animation: returnDetailMessage 0.3s ease both;
+}
+
+
+/* =========================================================
+   14. SUMMARY SECTION
+========================================================= */
+
+.return-detail-summary {
+    display: grid;
+
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+
+    gap: 15px;
+
+    width: 100%;
+
+    margin-bottom: 28px;
+
+    box-sizing: border-box;
+}
+
+
+/* =========================================================
+   15. SUMMARY CARDS
+========================================================= */
+
+.return-detail-card {
+    position: relative;
+
+    min-height: 110px;
+
+    padding: 20px 19px;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+
+    background: linear-gradient(
+        145deg,
+        #242221,
+        #1c1b1c
+    );
+
+    border: 1px solid var(--return-detail-border);
+    border-radius: 11px;
+
+    overflow: hidden;
+
+    box-shadow: var(--return-detail-shadow);
+
+    transition: var(--return-detail-transition);
+
+    box-sizing: border-box;
+
+    animation: returnDetailSlideUp 0.5s ease both;
+}
+
+.return-detail-card:nth-child(1) {
+    animation-delay: 0.04s;
+}
+
+.return-detail-card:nth-child(2) {
+    animation-delay: 0.09s;
+}
+
+.return-detail-card:nth-child(3) {
+    animation-delay: 0.14s;
+}
+
+.return-detail-card:nth-child(4) {
+    animation-delay: 0.19s;
+}
+
+.return-detail-card::before {
+    content: "";
+
+    position: absolute;
+
+    top: 0;
+    left: 0;
+
+    width: 100%;
+    height: 2px;
+
+    background: linear-gradient(
+        90deg,
+        transparent,
+        var(--return-detail-gold),
+        transparent
+    );
+
+    opacity: 0.7;
+}
+
+.return-detail-card::after {
+    content: "";
+
+    position: absolute;
+
+    right: -35px;
+    bottom: -45px;
+
+    width: 110px;
+    height: 110px;
+
+    background: radial-gradient(
+        circle,
+        rgba(212, 175, 55, 0.09),
+        transparent 70%
+    );
+
+    pointer-events: none;
+}
+
+.return-detail-card:hover {
+    background: linear-gradient(
+        145deg,
+        #292725,
+        #201f20
+    );
+
+    border-color: var(--return-detail-gold-border);
+
+    transform: translateY(-4px);
+
+    box-shadow:
+        0 10px 28px rgba(0, 0, 0, 0.3),
+        0 0 15px rgba(212, 175, 55, 0.04);
+}
+
+.return-detail-card span {
+    position: relative;
+    z-index: 1;
+
+    color: var(--return-detail-muted);
+
+    font-size: 11px;
+    font-weight: 500;
+
+    letter-spacing: 0.2px;
+}
+
+.return-detail-card strong {
+    position: relative;
+    z-index: 1;
+
+    margin-top: 12px;
+
+    color: var(--return-detail-gold-light);
+
+    font-family: "Playfair Display", serif;
+    font-size: 23px;
+    font-weight: 600;
+
+    line-height: 1.4;
+
+    overflow-wrap: anywhere;
+}
+
+
+/* =========================================================
+   16. COMMON DETAIL SECTION
+========================================================= */
+
+.return-detail-section {
+    position: relative;
+
+    width: 100%;
+
+    margin-bottom: 24px;
+
+    padding: 23px;
+
+    background: var(--return-detail-card);
+
+    border: 1px solid var(--return-detail-border);
+    border-radius: 12px;
+
+    box-shadow: var(--return-detail-shadow);
+
+    box-sizing: border-box;
+
+    overflow: hidden;
+
+    animation: returnDetailSlideUp 0.55s ease both;
+
+    transition: var(--return-detail-transition);
+}
+
+.return-detail-section:hover {
+    border-color: rgba(212, 175, 55, 0.16);
+}
+
+
+/* =========================================================
+   17. SECTION HEADER
+========================================================= */
+
+.return-detail-section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 15px;
+
+    margin-bottom: 22px;
+
+    padding-bottom: 14px;
+
+    border-bottom: 1px solid var(--return-detail-border);
+}
+
+.return-detail-section-header h3 {
+    position: relative;
+
+    margin: 0;
+
+    padding-left: 13px;
+
+    color: var(--return-detail-text);
+
+    font-family: "Playfair Display", serif;
+    font-size: 19px;
+    font-weight: 600;
+
+    letter-spacing: 0.2px;
+}
+
+.return-detail-section-header h3::before {
+    content: "";
+
+    position: absolute;
+
+    top: 3px;
+    left: 0;
+
+    width: 3px;
+    height: 18px;
+
+    background: var(--return-detail-gold);
+
+    border-radius: 5px;
+}
+
+
+/* =========================================================
+   18. INFORMATION GRID
+========================================================= */
+
+.return-detail-info-grid {
+    display: grid;
+
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    gap: 18px;
+
+    width: 100%;
+}
+
+
+/* =========================================================
+   19. INFORMATION ITEMS
+========================================================= */
+
+.return-detail-info {
+    min-width: 0;
+
+    display: flex;
+    flex-direction: column;
+
+    gap: 8px;
+
+    padding: 15px 16px;
+
+    background: #201f20;
+
+    border: 1px solid rgba(69, 65, 59, 0.65);
+    border-radius: 8px;
+
+    transition: var(--return-detail-transition);
+
+    box-sizing: border-box;
+}
+
+.return-detail-info:hover {
+    background: #242323;
+
+    border-color: var(--return-detail-gold-border);
+
+    transform: translateY(-2px);
+}
+
+.return-detail-info span {
+    color: var(--return-detail-subtle);
+
+    font-size: 10px;
+    font-weight: 600;
+
+    letter-spacing: 0.4px;
+}
+
+.return-detail-info strong {
+    color: var(--return-detail-text);
+
+    font-size: 12px;
+    font-weight: 600;
+
+    line-height: 1.6;
+
+    overflow-wrap: anywhere;
+}
+
+
+/* =========================================================
+   20. STATUS TEXT INSIDE INFORMATION
+========================================================= */
+
+.return-detail-status-text {
+    display: inline-flex;
+    align-items: center;
+
+    width: fit-content;
+
+    font-size: 11px !important;
+    font-weight: 700 !important;
+}
+
+
+/* =========================================================
+   21. PRODUCT DETAILS CONTAINER
+========================================================= */
+
+.return-detail-product {
+    display: flex;
+    align-items: center;
+
+    gap: 25px;
+
+    width: 100%;
+
+    padding: 20px;
+
+    background: linear-gradient(
+        145deg,
+        #242221,
+        #1c1b1c
+    );
+
+    border: 1px solid var(--return-detail-border);
+    border-radius: 10px;
+
+    box-sizing: border-box;
+
+    transition: var(--return-detail-transition);
+}
+
+.return-detail-product:hover {
+    border-color: var(--return-detail-gold-border);
+
+    box-shadow:
+        0 8px 25px rgba(0, 0, 0, 0.2),
+        0 0 14px rgba(212, 175, 55, 0.035);
+}
+
+
+/* =========================================================
+   22. PRODUCT IMAGE
+========================================================= */
+
+.return-detail-product-image {
+    width: 155px;
+    height: 175px;
+
+    flex-shrink: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    overflow: hidden;
+
+    background: #171617;
+
+    border: 1px solid var(--return-detail-border);
+    border-radius: 8px;
+
+    transition: var(--return-detail-transition);
+}
+
+.return-detail-product-image img {
+    width: 100%;
+    height: 100%;
+
+    object-fit: contain;
+
+    padding: 8px;
+
+    box-sizing: border-box;
+
+    transition:
+        transform 0.4s ease,
+        filter 0.4s ease;
+
+    animation: returnDetailImageReveal 0.5s ease both;
+}
+
+.return-detail-product:hover .return-detail-product-image {
+    border-color: var(--return-detail-gold-border);
+
+    box-shadow:
+        0 0 18px rgba(212, 175, 55, 0.07);
+}
+
+.return-detail-product:hover .return-detail-product-image img {
+    transform: scale(1.06);
+
+    filter: brightness(1.06);
+}
+
+
+/* =========================================================
+   23. NO PRODUCT IMAGE
+========================================================= */
+
+.return-detail-no-image {
+    width: 100%;
+    height: 100%;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    color: var(--return-detail-subtle);
+
+    font-size: 11px;
+    font-weight: 500;
+}
+
+
+/* =========================================================
+   24. PRODUCT CONTENT
+========================================================= */
+
+.return-detail-product-content {
+    flex: 1;
+
+    min-width: 0;
+
+    display: flex;
+    flex-direction: column;
+
+    gap: 23px;
+}
+
+.return-detail-product-content h4 {
+    margin: 0;
+
+    color: var(--return-detail-gold-light);
+
+    font-family: "Playfair Display", serif;
+    font-size: 21px;
+    font-weight: 600;
+
+    line-height: 1.5;
+
+    overflow-wrap: anywhere;
+}
+
+
+/* =========================================================
+   25. PRODUCT INFORMATION GRID
+========================================================= */
+
+.return-detail-product-grid {
+    display: grid;
+
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+
+    gap: 13px;
+}
+
+.return-detail-product-grid > div {
+    min-width: 0;
+
+    display: flex;
+    flex-direction: column;
+
+    gap: 8px;
+
+    padding: 13px 14px;
+
+    background: #201f20;
+
+    border: 1px solid rgba(69, 65, 59, 0.65);
+    border-radius: 7px;
+
+    transition: var(--return-detail-transition);
+
+    box-sizing: border-box;
+}
+
+.return-detail-product-grid > div:hover {
+    background: #292725;
+
+    border-color: var(--return-detail-gold-border);
+
+    transform: translateY(-2px);
+}
+
+.return-detail-product-grid span {
+    color: var(--return-detail-subtle);
+
+    font-size: 9px;
+    font-weight: 600;
+
+    letter-spacing: 0.3px;
+}
+
+.return-detail-product-grid strong {
+    color: var(--return-detail-text);
+
+    font-size: 12px;
+    font-weight: 700;
+
+    line-height: 1.5;
+
+    overflow-wrap: anywhere;
+}
+
+
+/* =========================================================
+   26. ADDITIONAL COMMENTS
+========================================================= */
+
+.return-detail-comments {
+    display: flex;
+    flex-direction: column;
+
+    gap: 10px;
+
+    margin-top: 20px;
+
+    padding: 17px 18px;
+
+    background: #201f20;
+
+    border: 1px solid rgba(69, 65, 59, 0.65);
+    border-left: 3px solid var(--return-detail-gold);
+
+    border-radius: 7px;
+
+    transition: var(--return-detail-transition);
+}
+
+.return-detail-comments:hover {
+    background: #242323;
+
+    border-color: var(--return-detail-gold-border);
+    border-left-color: var(--return-detail-gold);
+}
+
+.return-detail-comments span {
+    color: var(--return-detail-muted);
+
+    font-size: 10px;
+    font-weight: 700;
+
+    letter-spacing: 0.5px;
+}
+
+.return-detail-comments p {
+    margin: 0;
+
+    color: var(--return-detail-text);
+
+    font-size: 11px;
+    font-weight: 400;
+
+    line-height: 1.8;
+
+    overflow-wrap: anywhere;
+}
+
+
+/* =========================================================
+   27. RETURN ACTION SECTION
+========================================================= */
+
+.return-detail-actions {
+    display: flex;
+    flex-direction: column;
+
+    gap: 19px;
+
+    padding: 19px;
+
+    background: linear-gradient(
+        145deg,
+        #242221,
+        #1c1b1c
+    );
+
+    border: 1px solid var(--return-detail-border);
+    border-radius: 9px;
+
+    transition: var(--return-detail-transition);
+}
+
+.return-detail-actions:hover {
+    border-color: var(--return-detail-gold-border);
+}
+
+.return-detail-actions p {
+    margin: 0;
+
+    color: var(--return-detail-muted);
+
+    font-size: 12px;
+    font-weight: 400;
+
+    line-height: 1.8;
+}
+
+
+/* =========================================================
+   28. ACTION BUTTON CONTAINER
+========================================================= */
+
+.return-detail-action-buttons {
+    display: flex;
+    align-items: center;
+
+    gap: 13px;
+
+    flex-wrap: wrap;
+}
+
+
+/* =========================================================
+   29. APPROVE BUTTON
+========================================================= */
+
+.return-approve-btn {
+    min-width: 135px;
+    min-height: 39px;
+
+    padding: 0 17px;
+
+    background: rgba(46, 160, 105, 0.12);
+
+    border: 1px solid rgba(101, 201, 149, 0.35);
+    border-radius: 6px;
+
+    color: var(--return-detail-green);
+
+    font-family: inherit;
+    font-size: 10px;
+    font-weight: 700;
+
+    cursor: pointer;
+
+    transition: var(--return-detail-transition);
+}
+
+.return-approve-btn:hover:not(:disabled) {
+    background: var(--return-detail-green);
+
+    border-color: var(--return-detail-green);
+
+    color: #101b15;
+
+    transform: translateY(-3px);
+
+    box-shadow:
+        0 6px 18px rgba(101, 201, 149, 0.16);
+}
+
+.return-approve-btn:active:not(:disabled) {
+    transform: translateY(0);
+}
+
+
+/* =========================================================
+   30. REJECT BUTTON
+========================================================= */
+
+.return-reject-btn {
+    min-width: 135px;
+    min-height: 39px;
+
+    padding: 0 17px;
+
+    background: rgba(220, 75, 75, 0.10);
+
+    border: 1px solid rgba(237, 119, 119, 0.3);
+    border-radius: 6px;
+
+    color: var(--return-detail-red);
+
+    font-family: inherit;
+    font-size: 10px;
+    font-weight: 700;
+
+    cursor: pointer;
+
+    transition: var(--return-detail-transition);
+}
+
+.return-reject-btn:hover:not(:disabled) {
+    background: var(--return-detail-red);
+
+    border-color: var(--return-detail-red);
+
+    color: #211111;
+
+    transform: translateY(-3px);
+
+    box-shadow:
+        0 6px 18px rgba(237, 119, 119, 0.14);
+}
+
+.return-reject-btn:active:not(:disabled) {
+    transform: translateY(0);
+}
+
+
+/* =========================================================
+   31. COMPLETE BUTTON
+========================================================= */
+
+.return-complete-btn {
+    min-width: 155px;
+    min-height: 41px;
+
+    padding: 0 19px;
+
+    background: rgba(212, 175, 55, 0.11);
+
+    border: 1px solid rgba(212, 175, 55, 0.4);
+    border-radius: 6px;
+
+    color: var(--return-detail-gold-light);
+
+    font-family: inherit;
+    font-size: 10px;
+    font-weight: 700;
+
+    letter-spacing: 0.2px;
+
+    cursor: pointer;
+
+    transition: var(--return-detail-transition);
+}
+
+.return-complete-btn:hover:not(:disabled) {
+    background: var(--return-detail-gold);
+
+    border-color: var(--return-detail-gold);
+
+    color: #171511;
+
+    transform: translateY(-3px);
+
+    box-shadow:
+        0 6px 20px rgba(212, 175, 55, 0.16);
+}
+
+.return-complete-btn:active:not(:disabled) {
+    transform: translateY(0);
+}
+
+
+/* =========================================================
+   32. DISABLED ACTION BUTTONS
+========================================================= */
+
+.return-approve-btn:disabled,
+.return-reject-btn:disabled,
+.return-complete-btn:disabled {
+    opacity: 0.45;
+
+    cursor: not-allowed;
+
+    transform: none;
+
+    box-shadow: none;
+}
+
+
+/* =========================================================
+   33. FINAL STATUS MESSAGE
+========================================================= */
+
+.return-detail-final-status {
+    position: relative;
+
+    padding: 18px 20px 18px 48px;
+
+    background: rgba(120, 174, 232, 0.07);
+
+    border: 1px solid rgba(120, 174, 232, 0.22);
+    border-radius: 8px;
+
+    color: var(--return-detail-muted);
+
+    font-size: 12px;
+    font-weight: 500;
+
+    line-height: 1.8;
+
+    animation: returnDetailFadeIn 0.4s ease both;
+}
+
+.return-detail-final-status::before {
+    content: "✓";
+
+    position: absolute;
+
+    left: 18px;
+    top: 50%;
+
+    width: 19px;
+    height: 19px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    transform: translateY(-50%);
+
+    background: rgba(101, 201, 149, 0.13);
+
+    border: 1px solid rgba(101, 201, 149, 0.25);
+    border-radius: 50%;
+
+    color: var(--return-detail-green);
+
+    font-size: 11px;
+    font-weight: 700;
+}
+
+
+/* =========================================================
+   34. LOADING STATE
+========================================================= */
+
+.return-detail-loading {
+    width: 100%;
+    min-height: 70vh;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 30px;
+
+    background: var(--return-detail-bg);
+
+    color: var(--return-detail-gold-light);
+
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+
+    text-align: center;
+
+    box-sizing: border-box;
+
+    animation: returnDetailLoading 1.5s ease-in-out infinite;
+}
+
+
+/* =========================================================
+   35. FOCUS ACCESSIBILITY
+========================================================= */
+
+.return-detail-page button:focus-visible {
+    outline: 2px solid var(--return-detail-gold);
+    outline-offset: 3px;
+}
+
+
+/* =========================================================
+   36. RESPONSIVE — LARGE DESKTOP
+========================================================= */
+
+@media (max-width: 1200px) {
+
+    .return-detail-summary {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .return-detail-product-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+}
+
+
+/* =========================================================
+   37. RESPONSIVE — TABLETS
+========================================================= */
+
+@media (max-width: 768px) {
+
+    .return-detail-page {
+        padding: 23px 18px 35px;
+    }
+
+    .return-detail-header {
+        align-items: flex-start;
+
+        margin-bottom: 24px;
+    }
+
+    .return-detail-header h2 {
+        font-size: 26px;
+    }
+
+    .return-detail-header p {
+        font-size: 12px;
+    }
+
+    .return-detail-summary {
+        gap: 13px;
+
+        margin-bottom: 22px;
+    }
+
+    .return-detail-card {
+        min-height: 100px;
+
+        padding: 18px;
+    }
+
+    .return-detail-card strong {
+        font-size: 21px;
+    }
+
+    .return-detail-section {
+        padding: 19px;
+
+        margin-bottom: 20px;
+    }
+
+    .return-detail-section-header h3 {
+        font-size: 18px;
+    }
+
+    .return-detail-product {
+        align-items: flex-start;
+
+        gap: 18px;
+
+        padding: 17px;
+    }
+
+    .return-detail-product-image {
+        width: 125px;
+        height: 150px;
+    }
+
+    .return-detail-product-content {
+        gap: 17px;
+    }
+
+    .return-detail-product-content h4 {
+        font-size: 19px;
+    }
+
+    .return-detail-product-grid {
+        gap: 10px;
+    }
+
+}
+
+
+/* =========================================================
+   38. RESPONSIVE — MOBILE
+========================================================= */
+
+@media (max-width: 480px) {
+
+    .return-detail-page {
+        padding: 19px 13px 30px;
+    }
+
+    .return-detail-header {
+        flex-direction: column;
+        align-items: stretch;
+
+        gap: 17px;
+
+        margin-bottom: 22px;
+    }
+
+    .return-detail-header h2 {
+        margin-top: 15px;
+
+        font-size: 25px;
+    }
+
+    .return-detail-header p {
+        font-size: 11px;
+
+        line-height: 1.6;
+    }
+
+    .return-detail-back-btn {
+        min-height: 34px;
+
+        font-size: 10px;
+    }
+
+    .return-detail-header-status {
+        justify-content: flex-start;
+    }
+
+    .return-detail-status {
+        min-width: 85px;
+
+        padding: 7px 12px;
+    }
+
+    .return-detail-error,
+    .return-detail-success {
+        margin-bottom: 15px;
+
+        padding: 12px;
+
+        font-size: 11px;
+    }
+
+    .return-detail-summary {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+
+        gap: 11px;
+
+        margin-bottom: 19px;
+    }
+
+    .return-detail-card {
+        min-height: 93px;
+
+        padding: 15px 13px;
+
+        border-radius: 8px;
+    }
+
+    .return-detail-card span {
+        font-size: 10px;
+    }
+
+    .return-detail-card strong {
+        margin-top: 9px;
+
+        font-size: 19px;
+    }
+
+    .return-detail-section {
+        padding: 15px 13px;
+
+        margin-bottom: 18px;
+
+        border-radius: 9px;
+    }
+
+    .return-detail-section-header {
+        margin-bottom: 17px;
+
+        padding-bottom: 12px;
+    }
+
+    .return-detail-section-header h3 {
+        font-size: 17px;
+    }
+
+    .return-detail-section-header h3::before {
+        height: 16px;
+    }
+
+    .return-detail-info-grid {
+        grid-template-columns: 1fr;
+
+        gap: 11px;
+    }
+
+    .return-detail-info {
+        padding: 13px;
+
+        gap: 7px;
+    }
+
+    .return-detail-info span {
+        font-size: 9px;
+    }
+
+    .return-detail-info strong {
+        font-size: 11px;
+    }
+
+    .return-detail-status-text {
+        font-size: 10px !important;
+    }
+
+    .return-detail-product {
+        flex-direction: column;
+        align-items: stretch;
+
+        gap: 17px;
+
+        padding: 14px;
+    }
+
+    .return-detail-product-image {
+        width: 100%;
+        height: 190px;
+
+        align-self: center;
+
+        max-width: 210px;
+    }
+
+    .return-detail-product-content {
+        gap: 15px;
+    }
+
+    .return-detail-product-content h4 {
+        font-size: 19px;
+    }
+
+    .return-detail-product-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+
+        gap: 10px;
+    }
+
+    .return-detail-product-grid > div {
+        padding: 12px 11px;
+    }
+
+    .return-detail-product-grid span {
+        font-size: 9px;
+    }
+
+    .return-detail-product-grid strong {
+        font-size: 11px;
+    }
+
+    .return-detail-comments {
+        margin-top: 15px;
+
+        padding: 14px 13px;
+    }
+
+    .return-detail-comments span {
+        font-size: 9px;
+    }
+
+    .return-detail-comments p {
+        font-size: 10px;
+
+        line-height: 1.8;
+    }
+
+    .return-detail-actions {
+        gap: 15px;
+
+        padding: 14px;
+    }
+
+    .return-detail-actions p {
+        font-size: 11px;
+    }
+
+    .return-detail-action-buttons {
+        flex-direction: column;
+        align-items: stretch;
+
+        gap: 10px;
+    }
+
+    .return-approve-btn,
+    .return-reject-btn,
+    .return-complete-btn {
+        width: 100%;
+
+        min-height: 40px;
+    }
+
+    .return-detail-final-status {
+        padding: 15px 13px 15px 42px;
+
+        font-size: 10px;
+    }
+
+    .return-detail-final-status::before {
+        left: 12px;
+    }
+
+}
+
+
+/* =========================================================
+   39. EXTRA SMALL MOBILE
+========================================================= */
+
+@media (max-width: 350px) {
+
+    .return-detail-page {
+        padding: 17px 11px 25px;
+    }
+
+    .return-detail-summary {
+        grid-template-columns: 1fr;
+    }
+
+    .return-detail-card {
+        min-height: 85px;
+    }
+
+    .return-detail-product-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .return-detail-header h2 {
+        font-size: 23px;
+    }
+
+    .return-detail-section-header h3 {
+        font-size: 16px;
+    }
+
+}
+
+
+/* =========================================================
+   40. REDUCED MOTION ACCESSIBILITY
+========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .return-detail-page *,
+    .return-detail-page *::before,
+    .return-detail-page *::after,
+    .return-detail-loading {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+
+        scroll-behavior: auto !important;
+
+        transition-duration: 0.01ms !important;
+    }
+
+}
+/* =========================================
+   SHIPPING ADDRESS SECTION
+========================================= */
+
+.return-detail-shipping-address {
+    width: 100%;
+}
+
+.return-detail-shipping-address .return-detail-info-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.return-detail-shipping-address .return-detail-info {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    padding: 14px 16px;
+    background: #1c1b1c;
+    border: 1px solid rgba(212, 175, 55, 0.12);
+    border-radius: 10px;
+    min-width: 0;
+}
+
+.return-detail-shipping-address .return-detail-info span {
+    color: #999;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.return-detail-shipping-address .return-detail-info strong {
+    color: #e5e2e3;
+    font-size: 14px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+    line-height: 1.5;
+}
+
+/* Responsive */
+
+@media (max-width: 600px) {
+    .return-detail-shipping-address .return-detail-info-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .return-detail-shipping-address .return-detail-info {
+        padding: 12px 14px;
+    }
+}

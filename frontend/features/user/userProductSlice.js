@@ -129,6 +129,10 @@ export const fetchProductDetail = createAsyncThunk(
 
 
 
+
+
+
+
 export const fetchNewArrivals = createAsyncThunk(
 
     "userProduct/fetchNewArrivals",
@@ -165,6 +169,314 @@ export const fetchNewArrivals = createAsyncThunk(
 
 
 
+
+export const fetchBestSellers = createAsyncThunk(
+
+    "userProduct/fetchBestSellers",
+
+    async (_, { dispatch, rejectWithValue }) => {
+
+        try {
+
+            const response = await apiRequest(
+                "/user/products/best-sellers/",
+                {
+                    method: "GET"
+                },
+                dispatch
+            );
+
+            return response.products || [];
+
+        } catch (error) {
+
+            return rejectWithValue(
+                error.response?.data?.detail ||
+                error.response?.data?.error ||
+                error.response?.data?.message ||
+                error.message ||
+                "Failed to fetch best sellers."
+            );
+
+        }
+
+    }
+
+);
+
+
+
+
+
+//review section
+// FETCH PRODUCT RATING SUMMARY
+
+export const fetchProductRating = createAsyncThunk(
+
+    "userProduct/fetchProductRating",
+
+    async (productId, { dispatch, rejectWithValue }) => {
+
+        try {
+
+            if (!productId) {
+                return rejectWithValue("Product ID is required.");
+            }
+
+            const response = await apiRequest(
+                `/user/products/${productId}/rating/`,
+                {
+                    method: "GET"
+                },
+                dispatch
+            );
+
+            return response;
+
+        } catch (error) {
+
+            return rejectWithValue(
+                error.response?.data?.detail ||
+                error.response?.data?.error ||
+                error.message ||
+                "Failed to fetch product rating."
+            );
+
+        }
+
+    }
+
+);
+
+
+// FETCH PRODUCT REVIEWS
+
+export const fetchProductReviews = createAsyncThunk(
+
+    "userProduct/fetchProductReviews",
+
+    async (
+        {
+            productId,
+            sortBy = "newest",
+            page = 1,
+            pageSize = 5
+        },
+        { dispatch, rejectWithValue }
+    ) => {
+
+        try {
+
+            if (!productId) {
+                return rejectWithValue("Product ID is required.");
+            }
+
+            const params = new URLSearchParams();
+
+            params.append("sort_by", sortBy);
+            params.append("page", page);
+            params.append("page_size", pageSize);
+
+            const response = await apiRequest(
+                `/user/products/${productId}/reviews/?${params.toString()}`,
+                {
+                    method: "GET"
+                },
+                dispatch
+            );
+
+            return response;
+
+        } catch (error) {
+
+            return rejectWithValue(
+                error.response?.data?.detail ||
+                error.response?.data?.error ||
+                error.message ||
+                "Failed to fetch product reviews."
+            );
+
+        }
+
+    }
+
+);
+
+
+// FETCH REVIEW ELIGIBILITY
+
+export const fetchReviewEligibility = createAsyncThunk(
+
+    "userProduct/fetchReviewEligibility",
+
+    async (productId, { dispatch, rejectWithValue }) => {
+
+        try {
+
+            if (!productId) {
+                return rejectWithValue("Product ID is required.");
+            }
+
+            const response = await apiRequest(
+                `/user/products/${productId}/review-eligibility/`,
+                {
+                    method: "GET"
+                },
+                dispatch
+            );
+
+            return response;
+
+        } catch (error) {
+
+            return rejectWithValue(
+                error.response?.data?.detail ||
+                error.response?.data?.error ||
+                error.message ||
+                "Failed to check review eligibility."
+            );
+
+        }
+
+    }
+
+);
+
+
+// CREATE PRODUCT REVIEW
+
+export const createProductReview = createAsyncThunk(
+
+    "userProduct/createProductReview",
+
+    async (
+        { productId, rating, review },
+        { dispatch, rejectWithValue }
+    ) => {
+
+        try {
+
+            if (!productId) {
+                return rejectWithValue("Product ID is required.");
+            }
+
+           const response = await apiRequest(
+            `/user/products/${productId}/reviews/`,
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify({
+                    rating,
+                    review
+                })
+            },
+            dispatch
+        );
+
+            return response;
+
+        } catch (error) {
+
+            return rejectWithValue(
+                error.response?.data?.detail ||
+                error.response?.data?.error ||
+                error.response?.data?.message ||
+                error.message ||
+                "Failed to submit review."
+            );
+
+        }
+
+    }
+
+);
+
+
+// UPDATE PRODUCT REVIEW
+
+export const updateProductReview = createAsyncThunk(
+
+    "userProduct/updateProductReview",
+
+    async (
+        { reviewId, rating, review },
+        { dispatch, rejectWithValue }
+    ) => {
+
+        try {
+
+            if (!reviewId) {
+                return rejectWithValue("Review ID is required.");
+            }
+
+           const response = await apiRequest(
+            `/user/products/reviews/${reviewId}/edit/`,
+            {
+                method: "PATCH",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify({
+                    rating,
+                    review
+                })
+            },
+            dispatch
+        );
+            return response;
+
+        } catch (error) {
+
+            return rejectWithValue(
+                error.response?.data?.detail ||
+                error.response?.data?.error ||
+                error.response?.data?.message ||
+                error.message ||
+                "Failed to update review."
+            );
+
+        }
+
+    }
+
+);
+
+
+export const deleteProductReview = createAsyncThunk(
+    "userProduct/deleteProductReview",
+
+    async (reviewId, { dispatch, rejectWithValue }) => {
+
+        try {
+
+            const response = await apiRequest(
+                `/user/products/reviews/${reviewId}/delete/`,
+                {
+                    method: "DELETE"
+                },
+                dispatch
+            );
+
+            return response;
+
+        } catch (error) {
+
+            return rejectWithValue(
+            error.response?.data?.detail ||
+            error.response?.data?.error ||
+            error.response?.data?.message ||
+            error.message ||
+            "Failed to delete review."
+        );
+
+        }
+
+    }
+);
+
+
 const initialState = {
 
     products: [],
@@ -184,6 +496,43 @@ const initialState = {
     newArrivals: [],
     newArrivalsLoading: false,
     newArrivalsError: null,
+
+    // Best Sellers
+    bestSellers: [],
+    bestSellersLoading: false,
+    bestSellersError: null,
+
+
+    // PRODUCT REVIEWS AND RATINGS
+
+    productRating: null,
+    ratingLoading: false,
+    ratingError: null,
+
+    productReviews: [],
+    reviewsCount: 0,
+    reviewsNext: null,
+    reviewsPrevious: null,
+    reviewsLoading: false,
+    reviewsError: null,
+
+    reviewEligibility: null,
+    eligibilityLoading: false,
+    eligibilityError: null,
+
+    reviewSubmitLoading: false,
+    reviewSubmitError: null,
+    reviewSubmitSuccess: null,
+
+    reviewUpdateLoading: false,
+    reviewUpdateError: null,
+    reviewUpdateSuccess: null,
+
+    // DELETE PRODUCT REVIEW
+
+    reviewDeleteLoading: false,
+    reviewDeleteError: null,
+    reviewDeleteSuccess: null,
 
 };
 
@@ -225,7 +574,39 @@ const userProductSlice = createSlice({
 
             state.detailError = null;
 
-        }
+        },
+
+        clearProductReviews: (state) => {
+
+            state.productReviews = [];
+            state.reviewsCount = 0;
+            state.reviewsNext = null;
+            state.reviewsPrevious = null;
+            state.reviewsError = null;
+
+        },
+
+        clearReviewErrors: (state) => {
+
+            state.ratingError = null;
+            state.reviewsError = null;
+            state.eligibilityError = null;
+            state.reviewSubmitError = null;
+            state.reviewUpdateError = null;
+            state.reviewDeleteError = null;
+
+        },
+
+        clearReviewSubmitStatus: (state) => {
+
+            state.reviewSubmitError = null;
+            state.reviewSubmitSuccess = null;
+            state.reviewUpdateError = null;
+            state.reviewUpdateSuccess = null;
+            state.reviewDeleteError = null;
+            state.reviewDeleteSuccess = null;
+
+        },
 
     },
 
@@ -329,6 +710,193 @@ const userProductSlice = createSlice({
             })
 
 
+                        // BEST SELLERS
+
+            .addCase(fetchBestSellers.pending, (state) => {
+
+                state.bestSellersLoading = true;
+                state.bestSellersError = null;
+
+            })
+
+            .addCase(fetchBestSellers.fulfilled, (state, action) => {
+
+                state.bestSellersLoading = false;
+                state.bestSellers = action.payload;
+
+            })
+
+            .addCase(fetchBestSellers.rejected, (state, action) => {
+
+                state.bestSellersLoading = false;
+
+                state.bestSellersError =
+                    action.payload || "Failed to fetch best sellers.";
+
+            })
+
+            // PRODUCT RATING SUMMARY
+
+            .addCase(fetchProductRating.pending, (state) => {
+
+                state.ratingLoading = true;
+                state.ratingError = null;
+
+            })
+
+            .addCase(fetchProductRating.fulfilled, (state, action) => {
+
+                state.ratingLoading = false;
+                state.productRating = action.payload;
+
+            })
+
+            .addCase(fetchProductRating.rejected, (state, action) => {
+
+                state.ratingLoading = false;
+
+                state.ratingError =
+                    action.payload || "Failed to fetch product rating.";
+
+            })
+
+
+            // PRODUCT REVIEWS
+
+            .addCase(fetchProductReviews.pending, (state) => {
+
+                state.reviewsLoading = true;
+                state.reviewsError = null;
+
+            })
+
+            .addCase(fetchProductReviews.fulfilled, (state, action) => {
+
+                state.reviewsLoading = false;
+
+                state.productReviews = action.payload.results || [];
+                state.reviewsCount = action.payload.count || 0;
+                state.reviewsNext = action.payload.next || null;
+                state.reviewsPrevious = action.payload.previous || null;
+
+            })
+
+            .addCase(fetchProductReviews.rejected, (state, action) => {
+
+                state.reviewsLoading = false;
+
+                state.reviewsError =
+                    action.payload || "Failed to fetch product reviews.";
+
+            })
+
+
+            // REVIEW ELIGIBILITY
+
+            .addCase(fetchReviewEligibility.pending, (state) => {
+
+                state.eligibilityLoading = true;
+                state.eligibilityError = null;
+
+            })
+
+            .addCase(fetchReviewEligibility.fulfilled, (state, action) => {
+
+                state.eligibilityLoading = false;
+                state.reviewEligibility = action.payload;
+
+            })
+
+            .addCase(fetchReviewEligibility.rejected, (state, action) => {
+
+                state.eligibilityLoading = false;
+
+                state.eligibilityError =
+                    action.payload || "Failed to check review eligibility.";
+
+            })
+
+
+            // CREATE PRODUCT REVIEW
+
+            .addCase(createProductReview.pending, (state) => {
+
+                state.reviewSubmitLoading = true;
+                state.reviewSubmitError = null;
+                state.reviewSubmitSuccess = null;
+
+            })
+
+            .addCase(createProductReview.fulfilled, (state, action) => {
+
+                state.reviewSubmitLoading = false;
+                state.reviewSubmitSuccess = action.payload.message;
+
+            })
+
+            .addCase(createProductReview.rejected, (state, action) => {
+
+                state.reviewSubmitLoading = false;
+
+                state.reviewSubmitError =
+                    action.payload || "Failed to submit review.";
+
+            })
+
+
+            // UPDATE PRODUCT REVIEW
+
+            .addCase(updateProductReview.pending, (state) => {
+
+                state.reviewUpdateLoading = true;
+                state.reviewUpdateError = null;
+                state.reviewUpdateSuccess = null;
+
+            })
+
+            .addCase(updateProductReview.fulfilled, (state, action) => {
+
+                state.reviewUpdateLoading = false;
+                state.reviewUpdateSuccess = action.payload.message;
+
+            })
+
+            .addCase(updateProductReview.rejected, (state, action) => {
+
+                state.reviewUpdateLoading = false;
+
+                state.reviewUpdateError =
+                    action.payload || "Failed to update review.";
+
+            })
+
+            // DELETE PRODUCT REVIEW
+
+            .addCase(deleteProductReview.pending, (state) => {
+
+                state.reviewDeleteLoading = true;
+                state.reviewDeleteError = null;
+                state.reviewDeleteSuccess = null;
+
+            })
+
+            .addCase(deleteProductReview.fulfilled, (state, action) => {
+
+                state.reviewDeleteLoading = false;
+                state.reviewDeleteSuccess = action.payload.message;
+
+            })
+
+            .addCase(deleteProductReview.rejected, (state, action) => {
+
+                state.reviewDeleteLoading = false;
+
+                state.reviewDeleteError =
+                    action.payload || "Failed to delete review.";
+
+            })
+
+
 
 
 
@@ -342,7 +910,10 @@ export const {
     clearUserProductError,
     clearCategoryProducts,
     clearProductDetail,
-    clearProductDetailError
+    clearProductDetailError,
+    clearProductReviews,
+    clearReviewErrors,
+    clearReviewSubmitStatus
 } = userProductSlice.actions;
 
 

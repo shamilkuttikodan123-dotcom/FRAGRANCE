@@ -1,0 +1,1873 @@
+
+/* =========================================================
+   FRAGRANCE — ORDER DETAILS
+   Luxury Dark Theme | Gold Accent | Responsive | Animated
+========================================================= */
+
+/* =========================================================
+   1. PAGE ROOT
+========================================================= */
+
+.order-details-page {
+    --gold: #d4af37;
+    --gold-light: #f2ca50;
+    --background: #131314;
+    --card: #1c1b1c;
+    --card-light: #242324;
+    --text: #e5e2e3;
+    --muted: #aaa5a0;
+    --border: rgba(255, 255, 255, 0.09);
+
+    width: 100%;
+    min-height: 100vh;
+    padding: 105px 5%;
+    background: var(--background);
+    color: var(--text);
+    font-family: "Plus Jakarta Sans", sans-serif;
+    animation: orderPageFade 0.55s ease both;
+    box-sizing: border-box;
+}
+
+.order-details-page *,
+.order-details-page *::before,
+.order-details-page *::after {
+    box-sizing: border-box;
+}
+
+@keyframes orderPageFade {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes orderCardReveal {
+    from {
+        opacity: 0;
+        transform: translateY(16px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes orderModalReveal {
+    from {
+        opacity: 0;
+        transform: translateY(25px) scale(0.97);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes orderOverlayFade {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes orderSpin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes orderTimelinePulse {
+    0% {
+        box-shadow: 0 0 0 0 rgba(212, 175, 55, 0.35);
+    }
+
+    70% {
+        box-shadow: 0 0 0 7px rgba(212, 175, 55, 0);
+    }
+
+    100% {
+        box-shadow: 0 0 0 0 rgba(212, 175, 55, 0);
+    }
+}
+
+/* =========================================================
+   2. BREADCRUMB
+========================================================= */
+
+.order-detail-breadcrumb {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 25px;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.order-detail-breadcrumb span:not(.breadcrumb-separator) {
+    cursor: pointer;
+    transition: color 0.25s ease;
+}
+
+.order-detail-breadcrumb span:not(.breadcrumb-separator):hover {
+    color: var(--gold-light);
+}
+
+.order-detail-breadcrumb .breadcrumb-separator {
+    color: #625d56;
+}
+
+.order-detail-breadcrumb .breadcrumb-active {
+    color: var(--gold);
+    cursor: default;
+    font-weight: 600;
+}
+
+/* =========================================================
+   3. PAGE HEADER
+========================================================= */
+
+.order-details-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+.order-details-header h1 {
+    margin: 0 0 9px;
+    color: var(--text);
+    font-family: "Playfair Display", serif;
+    font-size: clamp(27px, 3vw, 36px);
+    font-weight: 600;
+    letter-spacing: 0.3px;
+}
+
+.order-details-header p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+/* =========================================================
+   4. COMMON BUTTONS
+========================================================= */
+
+.order-details-page button {
+    font-family: inherit;
+}
+
+.order-back-btn,
+.order-retry-btn,
+.order-invoice-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    min-height: 42px;
+    padding: 11px 19px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition:
+        background 0.25s ease,
+        color 0.25s ease,
+        border-color 0.25s ease,
+        transform 0.25s ease,
+        box-shadow 0.25s ease;
+}
+
+.order-back-btn {
+    color: var(--gold-light);
+    background: transparent;
+    border: 1px solid rgba(212, 175, 55, 0.45);
+}
+
+.order-back-btn:hover {
+    color: #151515;
+    background: var(--gold);
+    border-color: var(--gold);
+    transform: translateY(-2px);
+    box-shadow: 0 5px 18px rgba(212, 175, 55, 0.15);
+}
+
+.order-retry-btn {
+    color: #151515;
+    background: var(--gold);
+    border: 1px solid var(--gold);
+}
+
+.order-retry-btn:hover {
+    background: var(--gold-light);
+    transform: translateY(-2px);
+}
+
+/* =========================================================
+   5. ORDER OVERVIEW CARD
+========================================================= */
+
+.order-overview-card {
+    position: relative;
+    overflow: hidden;
+    padding: 25px;
+    margin-bottom: 35px;
+    background: linear-gradient(135deg, #201f20, #191819);
+    border: 1px solid rgba(212, 175, 55, 0.2);
+    border-radius: 13px;
+    animation: orderCardReveal 0.55s ease both;
+}
+
+.order-overview-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 4px;
+    height: 100%;
+    background: linear-gradient(
+        to bottom,
+        var(--gold-light),
+        var(--gold),
+        transparent
+    );
+}
+
+.order-overview-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    padding-bottom: 22px;
+    border-bottom: 1px solid var(--border);
+}
+
+.order-detail-label {
+    display: block;
+    margin-bottom: 9px;
+    color: #99938c;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.1px;
+}
+
+.order-overview-top h2 {
+    margin: 0;
+    color: var(--gold-light);
+    font-family: "Playfair Display", serif;
+    font-size: 23px;
+    letter-spacing: 0.5px;
+}
+
+.order-overview-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 22px;
+    padding: 24px 0;
+}
+
+.order-overview-grid > div {
+    min-width: 0;
+}
+
+.order-overview-grid strong {
+    display: block;
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.order-overview-grid .order-overview-total {
+    color: var(--gold-light);
+    font-size: 17px;
+}
+
+.order-overview-actions {
+    display: flex;
+    justify-content: flex-end;
+    padding-top: 17px;
+    border-top: 1px solid var(--border);
+}
+
+.order-invoice-btn {
+    color: #151515;
+    background: linear-gradient(135deg, var(--gold-light), var(--gold));
+    border: 1px solid var(--gold);
+}
+
+.order-invoice-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 18px rgba(212, 175, 55, 0.2);
+}
+
+/* =========================================================
+   6. SECTION COMMON STYLES
+========================================================= */
+
+.order-detail-section {
+    width: 100%;
+    margin-bottom: 35px;
+    animation: orderCardReveal 0.6s ease both;
+}
+
+.order-section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 18px;
+}
+
+.order-section-heading h2 {
+    margin: 0 0 7px;
+    color: var(--text);
+    font-family: "Playfair Display", serif;
+    font-size: 22px;
+    font-weight: 600;
+}
+
+.order-section-heading p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+/* =========================================================
+   7. PRODUCT LIST
+========================================================= */
+
+.order-detail-products {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    width: 100%;
+}
+
+.order-detail-product {
+    width: 100%;
+    min-width: 0;
+    padding: 23px;
+    background: linear-gradient(145deg, #201f20, #191819);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    transition:
+        border-color 0.3s ease,
+        transform 0.3s ease,
+        box-shadow 0.3s ease;
+    animation: orderCardReveal 0.5s ease both;
+}
+
+.order-detail-product:hover {
+    border-color: rgba(212, 175, 55, 0.32);
+    box-shadow: 0 9px 28px rgba(0, 0, 0, 0.2);
+    transform: translateY(-2px);
+}
+
+/* =========================================================
+   8. PRODUCT FOUR COLUMN GRID
+========================================================= */
+
+.order-product-card-layout {
+    display: grid;
+    grid-template-columns:
+        minmax(125px, 0.85fr)
+        minmax(220px, 1.8fr)
+        minmax(190px, 1.45fr)
+        minmax(155px, 0.95fr);
+    gap: 22px;
+    align-items: stretch;
+    width: 100%;
+}
+
+.order-product-tracking-column,
+.order-product-info-column,
+.order-product-status-column,
+.order-product-actions-column {
+    min-width: 0;
+}
+
+.order-product-tracking-column > h4,
+.order-product-info-column > h4,
+.order-product-status-column > h4,
+.order-product-actions-column > h4 {
+    margin: 0 0 19px;
+    padding-bottom: 12px;
+    color: var(--gold);
+    border-bottom: 1px solid rgba(212, 175, 55, 0.18);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.9px;
+    text-transform: uppercase;
+}
+
+/* =========================================================
+   9. PRODUCT TRACKING TIMELINE
+========================================================= */
+
+.order-product-tracking-column {
+    position: relative;
+}
+
+.order-timeline {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    width: 100%;
+}
+
+.order-timeline-item {
+    display: flex;
+    align-items: stretch;
+    gap: 12px;
+    min-height: 65px;
+    animation: orderCardReveal 0.4s ease both;
+}
+
+.order-timeline-step {
+    position: relative;
+    display: flex;
+    flex: 0 0 19px;
+    flex-direction: column;
+    align-items: center;
+}
+
+.order-timeline-marker {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 19px;
+    height: 19px;
+    flex-shrink: 0;
+    color: #151515;
+    background: var(--gold);
+    border: 2px solid rgba(242, 202, 80, 0.4);
+    border-radius: 50%;
+    box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.1);
+    animation: orderTimelinePulse 2.5s infinite;
+}
+
+.order-timeline-marker span {
+    font-size: 10px;
+    font-weight: 900;
+}
+
+.order-timeline-line {
+    position: absolute;
+    top: 20px;
+    bottom: -1px;
+    left: 50%;
+    width: 2px;
+    background: linear-gradient(
+        to bottom,
+        rgba(212, 175, 55, 0.8),
+        rgba(212, 175, 55, 0.12)
+    );
+    transform: translateX(-50%);
+}
+
+.order-timeline-content {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+    padding-bottom: 15px;
+}
+
+.order-timeline-content strong {
+    color: var(--text);
+    font-size: 11px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.order-timeline-content span {
+    color: #938d86;
+    font-size: 10px;
+    line-height: 1.5;
+}
+
+.order-timeline-empty {
+    padding: 13px 10px;
+    color: #96908a;
+    background: rgba(255, 255, 255, 0.025);
+    border: 1px dashed rgba(255, 255, 255, 0.12);
+    border-radius: 7px;
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+/* =========================================================
+   10. PRODUCT INFORMATION
+========================================================= */
+
+.order-product-main {
+    display: flex;
+    align-items: flex-start;
+    gap: 15px;
+    min-width: 0;
+}
+
+.order-product-image {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100px;
+    height: 115px;
+    flex: 0 0 100px;
+    overflow: hidden;
+    background: #292729;
+    border: 1px solid rgba(212, 175, 55, 0.16);
+    border-radius: 9px;
+}
+
+.order-product-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    padding: 7px;
+    transition: transform 0.45s ease;
+}
+
+.order-detail-product:hover .order-product-image img {
+    transform: scale(1.07);
+}
+
+.order-product-placeholder {
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    color: var(--gold);
+    background: #292729;
+}
+
+.order-product-placeholder span {
+    font-size: 35px;
+}
+
+.order-product-details {
+    flex: 1;
+    min-width: 0;
+}
+
+.order-product-details h3 {
+    margin: 2px 0 7px;
+    color: var(--text);
+    font-family: "Playfair Display", serif;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+.order-product-details > p {
+    margin: 0 0 8px;
+    color: var(--gold-light);
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.order-product-details > span {
+    display: block;
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.order-product-pricing {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 9px 12px;
+    align-items: center;
+    margin-top: 18px;
+    padding-top: 13px;
+    border-top: 1px solid var(--border);
+}
+
+.order-product-pricing span {
+    color: #99938d;
+    font-size: 10px;
+}
+
+.order-product-pricing strong {
+    color: var(--text);
+    font-size: 11px;
+    font-weight: 700;
+    text-align: right;
+    white-space: nowrap;
+}
+
+.order-product-pricing strong:last-child {
+    color: var(--gold-light);
+    font-size: 13px;
+}
+
+/* =========================================================
+   11. STATUS BADGES
+========================================================= */
+
+.detail-status {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: fit-content;
+    max-width: 100%;
+    padding: 6px 11px;
+    border: 1px solid transparent;
+    border-radius: 30px;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.3px;
+    line-height: 1.3;
+    text-align: center;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    transition:
+        transform 0.25s ease,
+        box-shadow 0.25s ease;
+}
+
+.detail-status:hover {
+    transform: translateY(-1px);
+}
+
+/* GREEN — DELIVERED */
+
+.detail-status-delivered,
+.detail-status-partially-delivered,
+.detail-status-paid {
+    color: #65e6a0;
+    background: rgba(39, 174, 96, 0.13);
+    border-color: rgba(46, 204, 113, 0.32);
+}
+
+/* RED — CANCELLED */
+
+.detail-status-cancelled,
+.detail-status-partially-cancelled,
+.detail-status-failed {
+    color: #ff7777;
+    background: rgba(231, 76, 60, 0.13);
+    border-color: rgba(231, 76, 60, 0.32);
+}
+
+/* PURPLE — RETURNED */
+
+.detail-status-returned,
+.detail-status-partially-returned,
+.detail-status-refunded {
+    color: #d4a0ff;
+    background: rgba(155, 89, 182, 0.15);
+    border-color: rgba(187, 134, 252, 0.34);
+}
+
+/* BLUE — SHIPPED */
+
+.detail-status-shipped {
+    color: #77bdff;
+    background: rgba(52, 152, 219, 0.14);
+    border-color: rgba(52, 152, 219, 0.35);
+}
+
+/* ORANGE — PROCESSING */
+
+.detail-status-processing {
+    color: #ffb36b;
+    background: rgba(230, 126, 34, 0.14);
+    border-color: rgba(230, 126, 34, 0.35);
+}
+
+/* YELLOW — PENDING */
+
+.detail-status-pending {
+    color: #f4d46c;
+    background: rgba(241, 196, 15, 0.13);
+    border-color: rgba(241, 196, 15, 0.35);
+}
+
+/* OTHER STATUS */
+
+.detail-status-requested {
+    color: #f4d46c;
+    background: rgba(241, 196, 15, 0.13);
+    border-color: rgba(241, 196, 15, 0.35);
+}
+
+.detail-status-approved {
+    color: #65e6a0;
+    background: rgba(39, 174, 96, 0.13);
+    border-color: rgba(46, 204, 113, 0.32);
+}
+
+.detail-status-rejected {
+    color: #ff7777;
+    background: rgba(231, 76, 60, 0.13);
+    border-color: rgba(231, 76, 60, 0.32);
+}
+
+/* LIGHT BLUE — PARTIALLY FULFILLED */
+
+.detail-status-partially-fulfilled {
+    color: #93c5fd;
+    background: rgba(147, 197, 253, 0.13);
+    border-color: rgba(147, 197, 253, 0.32);
+}
+/* =========================================================
+   12. PRODUCT STATUS COLUMN
+========================================================= */
+
+.order-product-status-column {
+    display: flex;
+    flex-direction: column;
+}
+
+.order-product-status-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 15px;
+}
+
+.order-product-status-row > span {
+    color: var(--muted);
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1.5;
+}
+
+.order-product-status-row > strong {
+    flex-shrink: 0;
+}
+
+/* =========================================================
+   13. RETURN / CANCELLATION DETAILS
+========================================================= */
+
+.order-product-request-info {
+    margin-top: 12px;
+    padding: 15px 12px;
+    background: rgba(255, 255, 255, 0.025);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 8px;
+}
+
+.order-product-request-info h5 {
+    margin: 0 0 12px;
+    color: var(--gold-light);
+    font-size: 10px;
+    font-weight: 800;
+    line-height: 1.5;
+    letter-spacing: 0.4px;
+}
+
+.order-product-request-info > p {
+    margin: 0;
+    color: #99938d;
+    font-size: 10px;
+    line-height: 1.7;
+}
+
+.product-return-details,
+.product-cancellation-details {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.product-return-details strong,
+.product-cancellation-details strong {
+    color: var(--text);
+    font-size: 11px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.product-return-details span,
+.product-cancellation-details span {
+    color: var(--muted);
+    font-size: 10px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.product-return-details strong {
+    color: #d4a0ff;
+}
+
+.product-cancellation-details strong {
+    color: #ff8585;
+}
+
+/* =========================================================
+   14. PRODUCT ACTIONS COLUMN
+========================================================= */
+
+.order-product-actions-column {
+    display: flex;
+    flex-direction: column;
+}
+.order-product-actions-box {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 12px;
+    min-height: 155px;
+    height: 100%;
+    padding: 15px;
+    background: transparent;
+    border: none;
+    border-radius: 0;
+}
+
+.order-product-actions-box:hover {
+    background: transparent;
+    border-color: transparent;
+}
+
+.order-product-actions-box button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    width: 100%;
+    min-height: 39px;
+    padding: 10px 9px;
+    border-radius: 6px;
+    font-size: 10px;
+    font-weight: 800;
+    cursor: pointer;
+    transition:
+        transform 0.25s ease,
+        background 0.25s ease,
+        box-shadow 0.25s ease,
+        opacity 0.25s ease;
+}
+
+.order-product-actions-box button:hover:not(:disabled) {
+    transform: translateY(-2px);
+}
+
+.order-product-actions-box button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* RETURN BUTTON */
+
+.order-product-return-btn {
+    color: #151515;
+    background: linear-gradient(135deg, #f2ca50, #d4af37);
+    border: 1px solid var(--gold);
+}
+
+.order-product-return-btn:hover:not(:disabled) {
+    box-shadow: 0 5px 14px rgba(212, 175, 55, 0.18);
+}
+
+/* CANCEL BUTTON */
+
+.order-product-cancel-btn {
+    color: #ff8585;
+    background: rgba(231, 76, 60, 0.09);
+    border: 1px solid rgba(231, 76, 60, 0.4);
+}
+
+.order-product-cancel-btn:hover:not(:disabled) {
+    background: rgba(231, 76, 60, 0.19);
+    box-shadow: 0 5px 14px rgba(231, 76, 60, 0.1);
+}
+
+/* VIEW RETURN BUTTON */
+
+.order-view-return-btn {
+    color: #d4a0ff;
+    background: rgba(155, 89, 182, 0.1);
+    border: 1px solid rgba(187, 134, 252, 0.38);
+}
+
+.order-view-return-btn:hover:not(:disabled) {
+    background: rgba(155, 89, 182, 0.2);
+    box-shadow: 0 5px 14px rgba(155, 89, 182, 0.12);
+}
+
+.order-no-actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 90px;
+    color: #99938d;
+    font-size: 11px;
+    line-height: 1.6;
+    text-align: center;
+}
+
+/* =========================================================
+   15. SHIPPING ADDRESS
+========================================================= */
+
+.order-address-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 20px;
+    padding: 24px;
+    background: linear-gradient(145deg, #201f20, #191819);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    transition: border-color 0.3s ease;
+}
+
+.order-address-card:hover {
+    border-color: rgba(212, 175, 55, 0.3);
+}
+
+.order-address-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 47px;
+    height: 47px;
+    flex: 0 0 47px;
+    color: var(--gold-light);
+    background: rgba(212, 175, 55, 0.1);
+    border: 1px solid rgba(212, 175, 55, 0.22);
+    border-radius: 10px;
+    font-size: 23px;
+}
+
+.order-address-content {
+    min-width: 0;
+}
+
+.order-address-content h3 {
+    margin: 0 0 9px;
+    color: var(--text);
+    font-family: "Playfair Display", serif;
+    font-size: 17px;
+}
+
+.order-address-nickname {
+    display: inline-block;
+    margin-bottom: 9px;
+    padding: 4px 9px;
+    color: var(--gold-light);
+    background: rgba(212, 175, 55, 0.09);
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.order-address-content p {
+    margin: 5px 0;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+
+.order-address-empty {
+    padding: 25px;
+    color: var(--muted);
+    background: var(--card);
+    border: 1px dashed var(--border);
+    border-radius: 9px;
+    font-size: 12px;
+    text-align: center;
+}
+
+/* =========================================================
+   16. PAYMENT SUMMARY
+========================================================= */
+.order-payment-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+
+    width: 100%;
+    max-width: 100%;
+    margin-left: 0;
+    padding: 24px;
+    background: linear-gradient(145deg, #201f20, #191819);
+    border: 1px solid rgba(212, 175, 55, 0.2);
+    border-radius: 12px;
+}
+
+
+.order-payment-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 17px;
+}
+
+.order-payment-row span,
+.order-payment-method span {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.order-payment-row strong,
+.order-payment-method strong {
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 700;
+    text-align: right;
+}
+
+
+
+
+.order-payment-row .order-discount-amount {
+    color: #65e6a0;
+}
+
+.order-payment-row .order-wallet-amount {
+    color: #65e6a0;
+}
+
+.order-payment-divider {
+    height: 1px;
+    margin: 20px 0;
+    background: rgba(212, 175, 55, 0.25);
+}
+
+.order-payment-total {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 19px;
+}
+
+.order-payment-total span {
+    color: var(--gold-light);
+    font-size: 13px;
+    font-weight: 800;
+}
+
+.order-payment-total strong {
+    color: var(--gold-light);
+    font-family: "Playfair Display", serif;
+    font-size: 21px;
+    font-weight: 700;
+}
+
+.order-payment-method {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    padding-top: 15px;
+    border-top: 1px solid var(--border);
+}
+
+/* =========================================================
+   17. LOADING SCREEN
+========================================================= */
+
+.order-details-loading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 17px;
+    width: 100%;
+    min-height: 65vh;
+    padding: 30px;
+    color: var(--muted);
+    background: var(--background, #131314);
+}
+
+.order-details-spinner {
+    width: 43px;
+    height: 43px;
+    border: 3px solid rgba(212, 175, 55, 0.15);
+    border-top-color: var(--gold);
+    border-radius: 50%;
+    animation: orderSpin 0.8s linear infinite;
+}
+
+.order-details-loading p {
+    margin: 0;
+    font-size: 13px;
+}
+
+/* =========================================================
+   18. ERROR SCREEN
+========================================================= */
+
+.order-details-error {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 65vh;
+    padding: 35px 20px;
+    color: var(--text);
+    background: #131314;
+    text-align: center;
+}
+
+.order-details-error-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 55px;
+    height: 55px;
+    margin-bottom: 18px;
+    color: #ff8585;
+    background: rgba(231, 76, 60, 0.12);
+    border: 1px solid rgba(231, 76, 60, 0.3);
+    border-radius: 50%;
+    font-size: 25px;
+    font-weight: 800;
+}
+
+.order-details-error h2 {
+    margin: 0 0 10px;
+    font-family: "Playfair Display", serif;
+    font-size: 25px;
+}
+
+.order-details-error p {
+    max-width: 450px;
+    margin: 0;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.order-details-error-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 23px;
+}
+
+/* =========================================================
+   19. MODAL OVERLAY
+========================================================= */
+
+.order-modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+
+    width: 100%;
+    min-height: 100vh;
+    min-height: 100dvh;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 20px 15px;
+
+    background: rgba(0, 0, 0, 0.78);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+
+    animation: orderOverlayFade 0.25s ease both;
+}
+/* =========================================================
+   20. MODAL BOX
+========================================================= */
+
+.order-modal {
+    position: relative;
+    width: 100%;
+    max-width: 490px;
+    max-height: calc(100vh - 50px);
+    overflow-y: auto;
+    padding: 32px;
+    color: var(--text);
+    background: linear-gradient(145deg, #242223, #191819);
+    border: 1px solid rgba(212, 175, 55, 0.27);
+    border-radius: 14px;
+    box-shadow: 0 25px 80px rgba(0, 0, 0, 0.55);
+    animation: orderModalReveal 0.35s ease both;
+}
+
+.order-modal::-webkit-scrollbar {
+    width: 5px;
+}
+
+.order-modal::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.order-modal::-webkit-scrollbar-thumb {
+    background: rgba(212, 175, 55, 0.35);
+    border-radius: 10px;
+}
+
+/* =========================================================
+   21. MODAL CLOSE BUTTON
+========================================================= */
+
+.order-modal-close {
+    position: absolute;
+    top: 15px;
+    right: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    color: var(--muted);
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    font-size: 21px;
+    cursor: pointer;
+    transition:
+        color 0.25s ease,
+        background 0.25s ease,
+        transform 0.25s ease;
+}
+
+.order-modal-close:hover:not(:disabled) {
+    color: #fff;
+    background: rgba(231, 76, 60, 0.2);
+    transform: rotate(90deg);
+}
+
+.order-modal-close:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* =========================================================
+   22. MODAL ICON
+========================================================= */
+
+.order-modal-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 52px;
+    height: 52px;
+    margin-bottom: 18px;
+    border-radius: 50%;
+    font-size: 25px;
+    font-weight: 800;
+}
+
+.order-cancel-icon {
+    color: #ff8585;
+    background: rgba(231, 76, 60, 0.12);
+    border: 1px solid rgba(231, 76, 60, 0.32);
+}
+
+.order-return-icon {
+    color: var(--gold-light);
+    background: rgba(212, 175, 55, 0.12);
+    border: 1px solid rgba(212, 175, 55, 0.3);
+}
+
+/* =========================================================
+   23. MODAL CONTENT
+========================================================= */
+
+.order-modal > h2 {
+    margin: 0 0 12px;
+    color: var(--text);
+    font-family: "Playfair Display", serif;
+    font-size: 24px;
+    font-weight: 600;
+}
+
+.order-modal > p {
+    margin: 0 0 22px;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+.order-modal > p strong {
+    color: var(--gold-light);
+}
+
+.order-modal > small {
+    display: block;
+    margin-top: 18px;
+    color: #89837d;
+    font-size: 10px;
+    line-height: 1.6;
+    text-align: center;
+}
+
+/* =========================================================
+   24. FORM FIELDS
+========================================================= */
+
+.return-form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    margin-bottom: 19px;
+}
+
+.return-form-group label {
+    color: var(--text);
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.return-form-group > p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.return-form-group > p strong {
+    color: var(--gold-light);
+}
+
+.return-form-group > p small {
+    color: #8e8882;
+    font-size: 10px;
+}
+
+.return-form-group textarea,
+.return-form-group select {
+    width: 100%;
+    min-height: 43px;
+    padding: 12px 13px;
+    color: var(--text);
+    background: #171617;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 7px;
+    outline: none;
+    font-family: inherit;
+    font-size: 12px;
+    transition:
+        border-color 0.25s ease,
+        box-shadow 0.25s ease;
+}
+
+.return-form-group textarea {
+    min-height: 105px;
+    resize: vertical;
+    line-height: 1.6;
+}
+
+.return-form-group textarea::placeholder {
+    color: #77716c;
+}
+
+.return-form-group select {
+    cursor: pointer;
+}
+
+.return-form-group select option {
+    color: var(--text);
+    background: #1c1b1c;
+}
+
+.return-form-group textarea:focus,
+.return-form-group select:focus {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.1);
+}
+
+.return-form-group textarea:disabled,
+.return-form-group select:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.return-form-group > small {
+    color: var(--gold-light);
+    font-size: 10px;
+    line-height: 1.5;
+}
+
+/* =========================================================
+   25. RETURN POLICY INFORMATION
+========================================================= */
+
+.order-return-information {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 22px;
+    padding: 15px;
+    background: rgba(212, 175, 55, 0.07);
+    border: 1px solid rgba(212, 175, 55, 0.22);
+    border-radius: 8px;
+}
+
+.order-return-information > span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 23px;
+    height: 23px;
+    flex: 0 0 23px;
+    color: var(--gold-light);
+    background: rgba(212, 175, 55, 0.14);
+    border-radius: 50%;
+    font-size: 13px;
+    font-weight: 800;
+}
+
+.order-return-information > div {
+    min-width: 0;
+}
+
+.order-return-information strong {
+    display: block;
+    margin-bottom: 8px;
+    color: var(--gold-light);
+    font-size: 11px;
+}
+
+.order-return-information p {
+    margin: 0 0 8px;
+    color: #b6afa7;
+    font-size: 10px;
+    line-height: 1.7;
+}
+
+.order-return-information p:last-child {
+    margin-bottom: 0;
+}
+
+/* =========================================================
+   26. MODAL ACTION BUTTONS
+========================================================= */
+
+.order-modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 11px;
+    margin-top: 23px;
+}
+
+.order-modal-actions button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 41px;
+    padding: 10px 16px;
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 10px;
+    font-weight: 800;
+    cursor: pointer;
+    transition:
+        transform 0.25s ease,
+        background 0.25s ease,
+        box-shadow 0.25s ease,
+        opacity 0.25s ease;
+}
+
+.order-modal-actions button:hover:not(:disabled) {
+    transform: translateY(-2px);
+}
+
+.order-modal-actions button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.order-modal-secondary {
+    color: var(--text);
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.order-modal-secondary:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.12);
+}
+
+.order-modal-danger {
+    color: #fff;
+    background: #b83c36;
+    border: 1px solid #b83c36;
+}
+
+.order-modal-danger:hover:not(:disabled) {
+    background: #d44740;
+    box-shadow: 0 5px 14px rgba(231, 76, 60, 0.17);
+}
+
+/* RETURN REQUEST SUBMIT BUTTON */
+
+.order-modal-primary {
+    color: #151515 !important;
+    background: linear-gradient(135deg, #f2ca50, #d4af37) !important;
+    border: 1px solid #d4af37 !important;
+
+    box-shadow: 0 3px 12px rgba(212, 175, 55, 0.15);
+
+    transition: all 0.3s ease;
+}
+
+.order-modal-primary:hover:not(:disabled) {
+    color: #111 !important;
+    background: linear-gradient(135deg, #ffe58a, #e6bd43) !important;
+
+    transform: translateY(-2px);
+
+    box-shadow: 0 6px 18px rgba(212, 175, 55, 0.3);
+}
+
+.order-modal-primary:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    box-shadow: none;
+}
+/* =========================================================
+   27. FOCUS ACCESSIBILITY
+========================================================= */
+
+.order-details-page button:focus-visible,
+.order-modal button:focus-visible,
+.order-detail-breadcrumb span:focus-visible {
+    outline: 2px solid var(--gold-light);
+    outline-offset: 3px;
+}
+
+/* =========================================================
+   28. TABLET RESPONSIVE — 1100px
+========================================================= */
+
+@media (max-width: 1100px) {
+
+    .order-details-page {
+        padding: 30px 4%;
+    }
+
+    .order-product-card-layout {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr);
+        gap: 25px;
+    }
+
+    .order-product-tracking-column,
+    .order-product-info-column,
+    .order-product-status-column,
+    .order-product-actions-column {
+        min-width: 0;
+    }
+
+    .order-product-actions-box {
+        min-height: 120px;
+    }
+
+    .order-product-tracking-column {
+        grid-row: span 1;
+    }
+
+    .order-product-status-row {
+        justify-content: flex-start;
+        gap: 15px;
+    }
+
+    .order-product-request-info {
+        margin-top: 17px;
+    }
+}
+
+/* =========================================================
+   29. SMALL TABLET — 768px
+========================================================= */
+
+@media (max-width: 768px) {
+
+    .order-details-page {
+        padding: 25px 4%;
+    }
+
+    .order-details-header {
+        align-items: flex-start;
+    }
+
+    .order-details-header h1 {
+        font-size: 28px;
+    }
+
+    .order-overview-card {
+        padding: 20px;
+    }
+
+    .order-overview-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 22px 15px;
+    }
+
+    .order-product-card-layout {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+        gap: 24px 20px;
+    }
+
+    .order-product-info-column .order-product-main {
+        align-items: flex-start;
+    }
+
+    .order-product-image {
+        width: 85px;
+        height: 100px;
+        flex-basis: 85px;
+    }
+
+    .order-product-actions-box {
+        min-height: 120px;
+    }
+
+    .order-payment-card {
+        max-width: 100%;
+    }
+}
+
+/* =========================================================
+   30. MOBILE — 600px
+========================================================= */
+
+@media (max-width: 600px) {
+
+    .order-details-page {
+        padding: 20px 15px;
+    }
+
+    .order-detail-breadcrumb {
+        gap: 7px;
+        margin-bottom: 20px;
+        font-size: 10px;
+    }
+
+    .order-details-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 17px;
+        margin-bottom: 24px;
+    }
+
+    .order-details-header h1 {
+        font-size: 26px;
+    }
+
+    .order-details-header p {
+        font-size: 11px;
+    }
+
+    .order-back-btn {
+        min-height: 39px;
+        padding: 10px 14px;
+        font-size: 10px;
+    }
+
+    .order-overview-card {
+        padding: 18px;
+        margin-bottom: 28px;
+    }
+
+    .order-overview-top {
+        align-items: flex-start;
+        flex-wrap: wrap;
+        gap: 13px;
+    }
+
+    .order-overview-top h2 {
+        font-size: 19px;
+    }
+
+    .order-overview-grid {
+        gap: 20px 12px;
+    }
+
+    .order-overview-grid strong {
+        font-size: 11px;
+    }
+
+    .order-overview-actions {
+        justify-content: flex-start;
+    }
+
+    .order-section-heading h2 {
+        font-size: 19px;
+    }
+
+    .order-section-heading p {
+        font-size: 10px;
+    }
+
+    .order-detail-product {
+        padding: 17px;
+    }
+
+    .order-product-card-layout {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 23px;
+    }
+
+    .order-product-tracking-column > h4,
+    .order-product-info-column > h4,
+    .order-product-status-column > h4,
+    .order-product-actions-column > h4 {
+        margin-bottom: 14px;
+    }
+
+    .order-product-tracking-column {
+        padding-bottom: 5px;
+    }
+
+    .order-timeline-item {
+        min-height: 58px;
+    }
+
+    .order-product-main {
+        gap: 13px;
+    }
+
+    .order-product-image {
+        width: 90px;
+        height: 105px;
+        flex-basis: 90px;
+    }
+
+    .order-product-details h3 {
+        font-size: 15px;
+    }
+
+    .order-product-status-row {
+        justify-content: space-between;
+    }
+
+    .order-product-request-info {
+        margin-top: 16px;
+    }
+
+    .order-product-actions-box {
+        min-height: auto;
+        padding: 13px;
+    }
+
+    .order-product-actions-box button {
+        min-height: 42px;
+        font-size: 11px;
+    }
+
+    .order-address-card {
+        gap: 13px;
+        padding: 18px;
+    }
+
+    .order-address-icon {
+        width: 40px;
+        height: 40px;
+        flex-basis: 40px;
+    }
+
+    .order-payment-card {
+        padding: 19px;
+    }
+
+    .order-payment-row span,
+    .order-payment-method span {
+        font-size: 11px;
+    }
+
+    .order-payment-row strong,
+    .order-payment-method strong {
+        font-size: 11px;
+    }
+
+    .order-payment-total strong {
+        font-size: 19px;
+    }
+
+    .order-modal {
+        padding: 27px 20px;
+    }
+
+    .order-modal > h2 {
+        font-size: 21px;
+    }
+}
+
+/* =========================================================
+   31. EXTRA SMALL MOBILE — 380px
+========================================================= */
+
+@media (max-width: 380px) {
+
+    .order-details-page {
+        padding: 17px 11px;
+    }
+
+    .order-overview-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 15px;
+    }
+
+    .order-overview-top {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .order-product-main {
+        flex-direction: column;
+    }
+
+    .order-product-image {
+        width: 100%;
+        height: 150px;
+        flex-basis: 150px;
+    }
+
+    .order-product-pricing {
+        gap: 8px;
+    }
+
+    .order-modal-actions {
+        flex-direction: column-reverse;
+    }
+
+    .order-modal-actions button {
+        width: 100%;
+    }
+
+    .order-payment-row,
+    .order-payment-total,
+    .order-payment-method {
+        gap: 8px;
+    }
+}
+
+/* =========================================================
+   32. REDUCED MOTION ACCESSIBILITY
+========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .order-details-page *,
+    .order-details-page *::before,
+    .order-details-page *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}

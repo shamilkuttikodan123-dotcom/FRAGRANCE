@@ -68,8 +68,7 @@ export const fetchProductDetails = createAsyncThunk(
                 true
             );
 
-            // Backend response: { message, data: product }
-            // apiRequest returns the parsed response body.
+          
             return response.data;
 
         } catch (error) {

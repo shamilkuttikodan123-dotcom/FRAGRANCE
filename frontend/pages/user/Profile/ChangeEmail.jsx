@@ -4,7 +4,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { replace, useNavigate } from "react-router-dom";
 import { sendEmailChangeOTP,clearEmailOtpError } from "../../../features/user/profileSlice";
 import "./ChangeEmail.css";
-
+import { X } from "lucide-react";
 const ChangeEmail = () => {
 
     const dispatch = useDispatch();
@@ -80,6 +80,15 @@ const ChangeEmail = () => {
         <div className="change-email-overlay">
 
             <div className="change-email-card">
+
+                <button
+                    type="button"
+                    className="change-email-close"
+                    onClick={() => navigate(-1)}
+                    aria-label="Go back"
+                >
+                    <X size={20} />
+                </button>
 
                 <h2 className="change-email-heading">
                     Change Email Address

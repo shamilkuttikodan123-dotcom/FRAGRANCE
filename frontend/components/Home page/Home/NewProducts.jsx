@@ -2,9 +2,8 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
-import { Heart } from "lucide-react";
-
-
+import { Heart, Star, ShoppingCart } from "lucide-react";
+import { createPortal } from "react-dom";
 
 import { fetchNewArrivals } from "../../../features/user/userProductSlice";
 import {
@@ -14,9 +13,10 @@ import {
 } from "../../../features/user/wishlistSlice";
 
 import {
-    addToCart
+    addToCart,
+    fetchCart
 } from "../../../features/user/cartSlice";
-
+import { useToast } from "../common/ToastContext";
 import "./NewProducts.css";
 
 
@@ -26,7 +26,8 @@ function NewProducts() {
     const navigate = useNavigate();
 
     const { isAuthenticated } = useSelector((state) => state.auth);
-
+    const { showToast } = useToast();
+    
     // REDUX STATES
 
     const {
@@ -40,12 +41,21 @@ function NewProducts() {
         (state) => state.wishlist
     );
 
+        const {
+        cart,
+        loading: cartLoading
+    } = useSelector((state) => state.cartItem);
+
 
     // LOCAL STATES
 
     const [addingProductId, setAddingProductId] = useState(null);
 
     const [processingWishlistId, setProcessingWishlistId] = useState(null);
+
+
+    const [showCartConfirm, setShowCartConfirm] = useState(false);
+    const [selectedCartProduct, setSelectedCartProduct] = useState(null);
 
 
     // FETCH NEW ARRIVALS
@@ -64,6 +74,14 @@ function NewProducts() {
         dispatch(fetchWishlist());
 
     }, [dispatch]);
+
+    // FETCH CART
+
+    useEffect(() => {
+        if (isAuthenticated) {
+            dispatch(fetchCart());
+        }
+    }, [dispatch, isAuthenticated]);
 
 
     // FORMAT PRODUCTS
@@ -139,7 +157,11 @@ function NewProducts() {
 
                 inStock,
 
-                maxPurchaseQuantity: product.max_purchase_quantity
+                maxPurchaseQuantity: product.max_purchase_quantity,
+
+                                // REVIEW AND RATING
+                averageRating: product.average_rating,
+                totalReviews: product.total_reviews,
 
             };
 
@@ -175,25 +197,60 @@ function NewProducts() {
 
     // ADD TO CART
 
-    const handleAddToCart = async (product) => {
+    const handleAddToCart = (product) => {
 
         if (!product.variant) {
-
-            alert("Product variant not available.");
-
+            showToast("Product variant not available.", "warning");
             return;
-
         }
-
 
         if (!product.inStock) {
-
-            alert("This product is out of stock.");
-
+            showToast("This product is out of stock.", "warning");
             return;
-
         }
 
+        const existingCartItem = cart?.items?.find(
+            (item) =>
+                Number(item.product) === Number(product.id) &&
+                Number(item.product_size) === Number(product.variant.id)
+        );
+
+        if (existingCartItem) {
+
+            const currentQuantity = Number(existingCartItem.quantity);
+
+            const maxQuantity = Math.min(
+                Number(product.variant.stock_quantity),
+                Number(
+                    product.maxPurchaseQuantity ||
+                    product.variant.stock_quantity
+                )
+            );
+
+            if (currentQuantity + 1 > maxQuantity) {
+                showToast(
+                    `Maximum purchase quantity is ${maxQuantity}.`,
+                    "warning"
+                );
+                return;
+            }
+
+            setSelectedCartProduct({
+                ...product,
+                currentQuantity
+            });
+
+            setShowCartConfirm(true);
+            return;
+        }
+
+        performAddToCart(product);
+    };
+
+
+    // PERFORM ADD TO CART
+
+    const performAddToCart = async (product) => {
 
         try {
 
@@ -207,24 +264,46 @@ function NewProducts() {
                 })
             ).unwrap();
 
-
-            alert("Product added to cart successfully!");
-
+            showToast(
+                "Product added to cart successfully!",
+                "success"
+            );
 
         } catch (error) {
 
-            alert(
+            showToast(
                 typeof error === "string"
                     ? error
-                    : error?.message || "Unable to add product to cart."
+                    : error?.message || "Unable to add product to cart.",
+                "error"
             );
 
         } finally {
-
             setAddingProductId(null);
-
         }
+    };
 
+
+    // CONFIRM QUANTITY INCREASE
+
+    const handleConfirmCartIncrease = async () => {
+
+        if (!selectedCartProduct) return;
+
+        setShowCartConfirm(false);
+
+        await performAddToCart(selectedCartProduct);
+
+        setSelectedCartProduct(null);
+    };
+
+
+    // CANCEL QUANTITY INCREASE
+
+    const handleCancelCartIncrease = () => {
+
+        setShowCartConfirm(false);
+        setSelectedCartProduct(null);
     };
 
 
@@ -257,11 +336,12 @@ function NewProducts() {
 
         } catch (error) {
 
-            alert(
-                typeof error === "string"
-                    ? error
-                    : error?.message || "Unable to update wishlist."
-            );
+           showToast(
+            typeof error === "string"
+                ? error
+                : error?.message || "Unable to update wishlist.",
+            "error"
+        );
 
         } finally {
 
@@ -504,6 +584,34 @@ function NewProducts() {
                                 {product.name}
                             </h3>
 
+                                                {/* PRODUCT RATING */}
+                    <div className="new-product-rating">
+
+                        <div className="new-product-rating-stars">
+                            {[1, 2, 3, 4, 5].map((star) => (
+                                <Star
+                                    key={star}
+                                    size={15}
+                                    fill={
+                                        star <= Math.round(product.averageRating || 0)
+                                            ? "#D4AF37"
+                                            : "none"
+                                    }
+                                    color="#D4AF37"
+                                />
+                            ))}
+                        </div>
+
+                        <span className="new-product-rating-number">
+                            {Number(product.averageRating || 0).toFixed(1)}
+                        </span>
+
+                        <span className="new-product-rating-count">
+                            ({product.totalReviews || 0} reviews)
+                        </span>
+
+                    </div>
+
 
                             {/* SIZE */}
 
@@ -553,7 +661,8 @@ function NewProducts() {
                                 disabled={
                                     !product.inStock ||
                                     !product.variant ||
-                                    addingProductId === product.id
+                                    addingProductId === product.id||
+                                    cartLoading
                                 }
                                 onClick={() =>{
                                     if (!isAuthenticated) {
@@ -603,6 +712,82 @@ function NewProducts() {
                     Updating new arrivals...
                 </div>
 
+            )}
+
+
+            {/* CART CONFIRMATION MODAL */}
+
+            {showCartConfirm && selectedCartProduct && createPortal(
+                <div className="cart-confirm-overlay">
+
+                    <div className="cart-confirm-modal">
+
+                        <div className="cart-confirm-icon">
+                            <span>
+                                <ShoppingCart size={20} />
+                            </span>
+                        </div>
+
+                        <span className="cart-confirm-subtitle">
+                            FRAGRANCE COLLECTION
+                        </span>
+
+                        <h2>Increase Quantity</h2>
+
+                        <p className="cart-confirm-description">
+                            This product is already in your shopping bag.
+                        </p>
+
+                        <div className="cart-confirm-product">
+                            <h3>{selectedCartProduct.name}</h3>
+                            <span>{selectedCartProduct.size} ml</span>
+                        </div>
+
+                        <div className="cart-confirm-quantity">
+                            <span>Current Quantity</span>
+                            <strong>{selectedCartProduct.currentQuantity}</strong>
+                        </div>
+
+                        <div className="cart-confirm-quantity">
+                            <span>Additional Quantity</span>
+                            <strong>+1</strong>
+                        </div>
+
+                        <p className="cart-confirm-question">
+                            Do you want to increase the quantity?
+                        </p>
+
+                        <div className="cart-confirm-actions">
+
+                            <button
+                                type="button"
+                                className="cart-confirm-cancel"
+                                onClick={handleCancelCartIncrease}
+                            >
+                                CANCEL
+                            </button>
+
+                            <button
+                                type="button"
+                                className="cart-confirm-yes"
+                                disabled={addingProductId === selectedCartProduct.id}
+                                onClick={handleConfirmCartIncrease}
+                            >
+                                {addingProductId === selectedCartProduct.id
+                                    ? "ADDING..."
+                                    : "YES, INCREASE"}
+                            </button>
+
+                        </div>
+
+                        <span className="cart-confirm-footer">
+                            ELEVATE YOUR EVERYDAY EXPERIENCE
+                        </span>
+
+                    </div>
+
+                </div>,
+                document.body
             )}
 
 

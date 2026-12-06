@@ -5,9 +5,9 @@ function DeleteAddressModal({ address, onClose, onConfirm, loading }) {
 
     if (!address) return null;
 
-    return (
+    return  (
         <div
-            className="address-modal-overlay"
+            className="delete-modal-overlay"
             onClick={onClose}
         >
             <div
@@ -66,6 +66,7 @@ function DeleteAddressModal({ address, onClose, onConfirm, loading }) {
 
             </div>
         </div>
+    
     );
 }
 

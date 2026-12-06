@@ -10,7 +10,7 @@ import {
 import { addToCart } from "../../../features/user/cartSlice";
 import { useToast } from "../../../components/Home page/common/ToastContext";
 import "./Wishlist.css";
-
+import { Heart } from "lucide-react";
 
 function Wishlist() {
 
@@ -111,6 +111,8 @@ function Wishlist() {
 
                 category: product.category_name,
 
+                isProductUnavailable: product.is_product_unavailable,
+
                 categoryId: product.category,
 
                 image: primaryImage?.image_url || "",
@@ -149,7 +151,6 @@ function Wishlist() {
     };
 
 
-    // ADD TO CART
 // ADD TO CART
 
 const handleAddToCart = async (product) => {
@@ -178,8 +179,6 @@ const handleAddToCart = async (product) => {
         setAddingProductId(product.id);
 
         // Add to cart
-        // Backend automatically removes from wishlist
-        // cartSlice automatically refreshes wishlist
 
         await dispatch(
             addToCart({
@@ -239,7 +238,7 @@ const handleAddToCart = async (product) => {
         } catch (error) {
 
 
-                    showToast(errorMessage, "error");
+            showToast(errorMessage, "error");
 
 
         } finally {
@@ -283,53 +282,63 @@ const handleAddToCart = async (product) => {
     }
 
 
-    // EMPTY WISHLIST
 
-    if (!formattedProducts.length) {
+        // EMPTY WISHLIST
 
-        return (
+        if (!formattedProducts.length) {
 
-            <section className="category-products">
+            return (
 
-                <div className="category-breadcrumb">
+                <section className="category-products">
 
-                    <span onClick={() => navigate("/")}>
-                        Home
-                    </span>
+                    {/* BREADCRUMB */}
 
-                    <span className="breadcrumb-separator">
-                        /
-                    </span>
+                    <div className="category-breadcrumb">
 
-                    <span className="breadcrumb-active">
-                        Wishlist
-                    </span>
+                        <span onClick={() => navigate("/")}>
+                            Home
+                        </span>
 
-                </div>
+                        <span className="breadcrumb-separator">
+                            /
+                        </span>
 
+                        <span className="breadcrumb-active">
+                            Wishlist
+                        </span>
 
-                <div className="category-message">
+                    </div>
 
-                    <h2>Your Wishlist is Empty</h2>
+                    {/* EMPTY WISHLIST */}
 
-                    <p>
-                        You haven't added any products to your wishlist yet.
-                    </p>
+                    <div className="empty-wishlist">
 
-                    <button
-                        type="button"
-                        onClick={() => navigate("/")}
-                    >
-                        CONTINUE SHOPPING
-                    </button>
+                        <div className="empty-wishlist-icon">
+                            <Heart size={38} strokeWidth={1.5} />
+                        </div>
 
-                </div>
+                        <h2>Your Wishlist is Empty</h2>
 
-            </section>
+                        <p>
+                            You haven't added any products to your wishlist yet.
+                            Explore our collection and save your favorite scents.
+                        </p>
 
-        );
+                        <button
+                            type="button"
+                            className="continue-shopping-btn"
+                            onClick={() => navigate("/")}
+                        >
+                            Continue Shopping
+                        </button>
 
-    }
+                    </div>
+
+                </section>
+
+            );
+
+        }
 
 
     return (
@@ -407,13 +416,15 @@ const handleAddToCart = async (product) => {
 
                             {/* OUT OF STOCK */}
 
-                            {!product.inStock && (
-
-                                <span className="out-of-stock">
-                                    OUT OF STOCK
-                                </span>
-
-                            )}
+                        {product.isProductUnavailable ? (
+                            <span className="out-of-stock">
+                                UNAVAILABLE
+                            </span>
+                        ) : !product.inStock && (
+                            <span className="out-of-stock">
+                                OUT OF STOCK
+                            </span>
+                        )}
 
                         </div>
 
@@ -490,6 +501,7 @@ const handleAddToCart = async (product) => {
                                 type="button"
                                 className="add-to-cart"
                                 disabled={
+                                    product.isProductUnavailable ||
                                     !product.inStock ||
                                     addingProductId === product.id
                                 }

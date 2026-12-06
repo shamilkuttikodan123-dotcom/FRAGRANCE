@@ -2,9 +2,7 @@
 /* =========================================
    CHANGE EMAIL PAGE
 ========================================= */
-
 .change-email-overlay {
-    min-height: 100vh;
     min-height: 100dvh;
     width: 100%;
 
@@ -12,14 +10,14 @@
     justify-content: center;
     align-items: center;
 
-    padding: 30px 20px;
+    padding: 116px 20px 30px;
+    margin: 0;
 
     background: #131314;
     color: #e5e2e3;
 
     box-sizing: border-box;
 }
-
 /* =========================================
    CHANGE EMAIL CARD
 ========================================= */
@@ -38,7 +36,10 @@
     box-shadow: 0 12px 35px rgba(0, 0, 0, 0.35);
 
     box-sizing: border-box;
+
+    
 }
+
 
 /* =========================================
    HEADING
@@ -83,6 +84,8 @@
 
     display: flex;
     flex-direction: column;
+
+    gap: 20px;
 }
 
 /* =========================================
@@ -337,4 +340,41 @@
     .change-email-overlay .change-email-button {
         transition: none;
     }
+}
+
+
+
+
+
+
+.change-email-card {
+    position: relative;
+}
+
+.change-email-close {
+    position: absolute;
+    top: 15px;
+    left: 15px;
+
+    width: 34px;
+    height: 34px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: transparent;
+    color: #e5e2e3;
+
+    border: 1px solid #353333;
+    border-radius: 50%;
+
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.change-email-close:hover {
+    color: #D4AF37;
+    border-color: #D4AF37;
+    background: rgba(212, 175, 55, 0.08);
 }
