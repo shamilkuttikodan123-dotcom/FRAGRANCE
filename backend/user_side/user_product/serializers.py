@@ -44,6 +44,15 @@ class UserProductSerializer(serializers.ModelSerializer):
         read_only=True
     )
 
+    average_rating = serializers.FloatField(
+    read_only=True,
+    allow_null=True
+    )
+
+    total_reviews = serializers.IntegerField(
+        read_only=True
+    )
+
     class Meta:
         model = Product
 
@@ -60,6 +69,8 @@ class UserProductSerializer(serializers.ModelSerializer):
             'status',
             'images',
             'sizes',
+            'average_rating',
+            'total_reviews',
             'created_at',
         ]
 
@@ -85,6 +96,15 @@ class UserProductDetailSerializer(serializers.ModelSerializer):
         read_only=True
     )
 
+    average_rating = serializers.FloatField(
+    read_only=True,
+    allow_null=True
+    )
+
+    total_reviews = serializers.IntegerField(
+        read_only=True
+    )
+
     class Meta:
         model = Product
 
@@ -101,5 +121,7 @@ class UserProductDetailSerializer(serializers.ModelSerializer):
             'status',
             'images',
             'sizes',
+            'average_rating',
+            'total_reviews',
             'created_at',
         ]

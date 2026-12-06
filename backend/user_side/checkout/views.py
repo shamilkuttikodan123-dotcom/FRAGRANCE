@@ -9,29 +9,32 @@ from rest_framework.response import Response
 from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
 
-from .models import Order, OrderAddress, OrderItem, Payment,OrderStatusHistory
-
+from .models import (
+    Order,
+    OrderAddress,
+    OrderItem,
+    OrderStatusHistory
+)
 from .serializers import (
     CheckoutSerializer,
     PlaceOrderSerializer
 )
-
+from rest_framework import serializers
+from collections import defaultdict
 from user_side.cart.models import Cart
 from user_side.Address_book.models import Address
 
 from admin_side.products.models import Product, ProductSize
-
+from user_side.authentication.permission import IsCustomUser
 
 logger = logging.getLogger(__name__)
 
 
-# =========================================
 # CHECKOUT DETAILS API
-# =========================================
 
 class CheckoutDetailsAPIView(APIView):
 
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsCustomUser]
 
     def get(self, request):
 
@@ -77,10 +80,6 @@ class CheckoutDetailsAPIView(APIView):
 
         except Exception:
 
-            logger.exception(
-                'Checkout details loading failed.'
-            )
-
             return Response(
                 {
                     'success': False,
@@ -90,19 +89,15 @@ class CheckoutDetailsAPIView(APIView):
             )
 
 
-# =========================================
 # PLACE COD ORDER API
-# =========================================
 
 class PlaceOrderAPIView(APIView):
 
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsCustomUser]
 
     def post(self, request):
 
-        # ---------------------------------
         # 1. Validate Request Data
-        # ---------------------------------
 
         serializer = PlaceOrderSerializer(
             data=request.data,
@@ -125,17 +120,13 @@ class PlaceOrderAPIView(APIView):
 
         payment_method = validated_data['payment_method']
 
-        # ---------------------------------
         # 2. Atomic Order Creation
-        # ---------------------------------
 
         try:
 
             with transaction.atomic():
 
-                # ---------------------------------
                 # 3. Lock User Cart
-                # ---------------------------------
 
                 cart = Cart.objects.select_for_update().filter(
                     user=request.user
@@ -143,20 +134,16 @@ class PlaceOrderAPIView(APIView):
 
                 if not cart:
 
-                    return Response(
-                        {
-                            'success': False,
-                            'message': 'Your cart is empty.'
-                        },
-                        status=status.HTTP_400_BAD_REQUEST
-                    )
+                    raise serializers.ValidationError({
+                        'cart': 'Your cart is empty.'
+                    })
 
-                # ---------------------------------
                 # 4. Lock Cart Items
-                # ---------------------------------
 
                 cart_items = list(
-                    cart.items.select_for_update().select_related(
+                    cart.items.select_for_update(
+                        of=('self',)
+                    ).select_related(
                         'product',
                         'product_size',
                         'product__category'
@@ -165,17 +152,11 @@ class PlaceOrderAPIView(APIView):
 
                 if not cart_items:
 
-                    return Response(
-                        {
-                            'success': False,
-                            'message': 'Your cart is empty.'
-                        },
-                        status=status.HTTP_400_BAD_REQUEST
-                    )
+                    raise serializers.ValidationError({
+                        'cart': 'Your cart is empty.'
+                    })
 
-                # ---------------------------------
                 # 5. Lock Products and Product Sizes
-                # ---------------------------------
 
                 product_ids = {
                     item.product_id
@@ -191,65 +172,74 @@ class PlaceOrderAPIView(APIView):
 
                 locked_products = Product.objects.select_for_update().filter(
                     id__in=product_ids
-                ).in_bulk()
+                ).order_by('id').in_bulk()
 
                 locked_sizes = ProductSize.objects.select_for_update().filter(
                     id__in=size_ids
-                ).in_bulk()
+                ).order_by('id').in_bulk()
+
+                # 6. Validate Cart Items
+
+                stock_errors = []
+
+                valid_items = []
 
                 # ---------------------------------
-                # 6. Validate Stock Again
+                # First: Validate Each Cart Item
                 # ---------------------------------
-
-                # First: Calculate total quantity for each ProductSize
-
-                size_stock_deductions = defaultdict(int)
-
-                product_stock_deductions = defaultdict(int)
-
-                for item in cart_items:
-
-                    if item.product_size_id:
-                        size_stock_deductions[item.product_size_id] += item.quantity
-
-                    if item.product_id:
-                        product_stock_deductions[item.product_id] += item.quantity
-
-
-                # Second: Validate each cart item
 
                 for item in cart_items:
 
                     product = locked_products.get(item.product_id)
 
-                    product_size = locked_sizes.get(item.product_size_id)
+                    product_size = locked_sizes.get(
+                        item.product_size_id
+                    )
+
+                    product_name = (
+                        product.product_name
+                        if product
+                        else 'Unavailable product'
+                    )
 
                     # Product or size deleted
                     if not product or not product_size:
 
-                        return Response(
-                            {
-                                'success': False,
-                                'message': (
-                                    'A product in your cart is unavailable. '
-                                    'Please update your cart.'
-                                )
-                            },
-                            status=status.HTTP_400_BAD_REQUEST
-                        )
+                        stock_errors.append({
+                            'product_id': item.product_id,
+                            'product_size_id': item.product_size_id,
+                            'product_name': product_name,
+                            'message': (
+                                'This product or selected size is no longer available. '
+                                'Please remove it from your cart.'
+                            )
+                        })
+
+                        continue
+
+                    # Size must belong to selected product
+                    if product_size.product_id != product.id:
+
+                        stock_errors.append({
+                            'product_id': product.id,
+                            'product_size_id': product_size.id,
+                            'product_name': product_name,
+                            'message': 'Invalid size selected for this product.'
+                        })
+
+                        continue
 
                     # Product inactive
                     if not product.is_active:
 
-                        return Response(
-                            {
-                                'success': False,
-                                'message': (
-                                    f'{product.product_name} is unavailable.'
-                                )
-                            },
-                            status=status.HTTP_400_BAD_REQUEST
-                        )
+                        stock_errors.append({
+                            'product_id': product.id,
+                            'product_size_id': product_size.id,
+                            'product_name': product_name,
+                            'message': f'{product_name} is currently unavailable.'
+                        })
+
+                        continue
 
                     # Category inactive
                     if (
@@ -257,119 +247,183 @@ class PlaceOrderAPIView(APIView):
                         or product.category.status != 'Active'
                     ):
 
-                        return Response(
-                            {
-                                'success': False,
-                                'message': (
-                                    f'{product.product_name} category '
-                                    'is unavailable.'
-                                )
-                            },
-                            status=status.HTTP_400_BAD_REQUEST
-                        )
+                        stock_errors.append({
+                            'product_id': product.id,
+                            'product_size_id': product_size.id,
+                            'product_name': product_name,
+                            'message': (
+                                f'{product_name} category is currently unavailable.'
+                            )
+                        })
+
+                        continue
 
                     # Product size inactive
                     if not product_size.is_active:
 
-                        return Response(
-                            {
-                                'success': False,
-                                'message': (
-                                    f'{product.product_name} selected '
-                                    'size is unavailable.'
-                                )
-                            },
-                            status=status.HTTP_400_BAD_REQUEST
-                        )
+                        stock_errors.append({
+                            'product_id': product.id,
+                            'product_size_id': product_size.id,
+                            'product_name': product_name,
+                            'message': (
+                                'The selected size is currently unavailable.'
+                            )
+                        })
 
-                    # Quantity must be positive
+                        continue
+
+                    # Quantity validation
                     if item.quantity <= 0:
 
-                        return Response(
-                            {
-                                'success': False,
-                                'message': 'Invalid product quantity.'
-                            },
-                            status=status.HTTP_400_BAD_REQUEST
-                        )
+                        stock_errors.append({
+                            'product_id': product.id,
+                            'product_size_id': product_size.id,
+                            'product_name': product_name,
+                            'message': 'Invalid product quantity.'
+                        })
 
+                        continue
 
-                # Third: Validate combined quantity for each ProductSize
+                    # Add only valid items
+                    valid_items.append(item)
+
+                # ---------------------------------
+                # Second: Stop if Basic Errors Exist
+                # ---------------------------------
+
+                if stock_errors:
+
+                    raise serializers.ValidationError({
+                        'stock_errors': stock_errors
+                    })
+
+                # ---------------------------------
+                # Third: Calculate Combined Quantities
+                # ---------------------------------
+
+                size_stock_deductions = defaultdict(int)
+
+                product_stock_deductions = defaultdict(int)
+
+                for item in valid_items:
+
+                    size_stock_deductions[item.product_size_id] += (
+                        item.quantity
+                    )
+
+                    product_stock_deductions[item.product_id] += (
+                        item.quantity
+                    )
+
+                # ---------------------------------
+                # Fourth: Validate Combined Variant Stock
+                # ---------------------------------
+
+                products_with_variant_errors = set()
 
                 for size_id, total_quantity in size_stock_deductions.items():
 
-                    product_size = locked_sizes[size_id]
+                    product_size = locked_sizes.get(size_id)
+
+                    if not product_size:
+                        continue
+
+                    product = locked_products.get(
+                        product_size.product_id
+                    )
+
+                    if not product:
+                        continue
 
                     if total_quantity > product_size.stock_quantity:
 
-                        return Response(
-                            {
-                                'success': False,
-                                'message': (
-                                    f'Insufficient stock available for '
-                                    f'{product_size.size} size. '
-                                    f'Available stock: {product_size.stock_quantity}.'
-                                )
-                            },
-                            status=status.HTTP_400_BAD_REQUEST
-                        )
+                        products_with_variant_errors.add(product.id)
 
-
-                # Fourth: Validate maximum purchase quantity per product
-
-                for product_id, total_quantity in product_stock_deductions.items():
-
-                    product = locked_products[product_id]
-
-                    if product.max_purchase_quantity is not None:
-
-                        if total_quantity > product.max_purchase_quantity:
-
-                            return Response(
-                                {
-                                    'success': False,
-                                    'message': (
-                                        f'Maximum purchase quantity for '
-                                        f'{product.product_name} is '
-                                        f'{product.max_purchase_quantity}.'
-                                    )
-                                },
-                                status=status.HTTP_400_BAD_REQUEST
+                        stock_errors.append({
+                            'product_id': product.id,
+                            'product_size_id': product_size.id,
+                            'product_name': product.product_name,
+                            'message': (
+                                f'Insufficient stock for {product_size.size} size. '
+                                f'Available stock: {product_size.stock_quantity}.'
                             )
+                        })
 
-
-                # Fifth: Validate total product stock
+                # ---------------------------------
+                # Fifth: Validate Maximum Purchase Quantity
+                # ---------------------------------
 
                 for product_id, total_quantity in product_stock_deductions.items():
 
-                    product = locked_products[product_id]
+                    product = locked_products.get(product_id)
+
+                    if not product:
+                        continue
+
+                    max_quantity = product.max_purchase_quantity
+
+                    if (
+                        max_quantity is not None
+                        and total_quantity > max_quantity
+                    ):
+
+                        stock_errors.append({
+                            'product_id': product.id,
+                            'product_size_id': None,
+                            'product_name': product.product_name,
+                            'message': (
+                                f'Maximum purchase quantity for '
+                                f'{product.product_name} is {max_quantity}.'
+                            )
+                        })
+
+                # ---------------------------------
+                # Sixth: Validate Total Product Stock
+                # ---------------------------------
+
+                for product_id, total_quantity in product_stock_deductions.items():
+
+                    product = locked_products.get(product_id)
+
+                    if not product:
+                        continue
+
+                    if product_id in products_with_variant_errors:
+                        continue
 
                     if total_quantity > product.product_total_quantity:
 
-                        return Response(
-                            {
-                                'success': False,
-                                'message': (
-                                    f'Insufficient stock available for '
-                                    f'{product.product_name}. '
-                                    f'Available stock: {product.product_total_quantity}.'
-                                )
-                            },
-                            status=status.HTTP_400_BAD_REQUEST
-                        )
+                        stock_errors.append({
+                            'product_id': product.id,
+                            'product_size_id': None,
+                            'product_name': product.product_name,
+                            'message': (
+                                f'Insufficient stock for {product.product_name}. '
+                                f'Available stock: {product.product_total_quantity}.'
+                            )
+                        })
+
+                # ---------------------------------
+                # Seventh: Return All Stock Errors
+                # ---------------------------------
+
+                if stock_errors:
+
+                    raise serializers.ValidationError({
+                        'stock_errors': stock_errors
+                    })
+
                 # ---------------------------------
                 # 7. Prepare Order Address Snapshot
                 # ---------------------------------
 
                 if shipping_address_data:
 
-                    # Case 1:
                     # New address OR edited saved address.
-                    #
-                    # Use the submitted checkout address.
                     # Do NOT update Address Book.
 
                     address_data = {
+
                         'full_name': shipping_address_data['full_name'],
 
                         'address_nickname': (
@@ -396,27 +450,22 @@ class PlaceOrderAPIView(APIView):
 
                 else:
 
-                    # Case 2:
                     # User selected a saved Address Book address.
-                    #
-                    # Copy the saved address into OrderAddress.
+                    # Lock and copy the saved address.
 
-                    address = Address.objects.filter(
+                    address = Address.objects.select_for_update().filter(
                         id=address_id,
                         user=request.user
                     ).first()
 
                     if not address:
 
-                        return Response(
-                            {
-                                'success': False,
-                                'message': 'Invalid delivery address.'
-                            },
-                            status=status.HTTP_400_BAD_REQUEST
-                        )
+                        raise serializers.ValidationError({
+                            'address_id': 'Invalid delivery address.'
+                        })
 
                     address_data = {
+
                         'full_name': address.full_name,
 
                         'address_nickname': address.address_nickname,
@@ -442,8 +491,8 @@ class PlaceOrderAPIView(APIView):
 
                 order_items_data = []
 
-
-                for item in cart_items:
+                # Use only validated items
+                for item in valid_items:
 
                     product = locked_products[item.product_id]
 
@@ -513,13 +562,15 @@ class PlaceOrderAPIView(APIView):
 
                         'quantity': item.quantity,
 
+                        'original_unit_price': (
+                            original_price.quantize(Decimal('0.01'))
+                        ),
+
                         'unit_price': unit_price,
 
                         'subtotal': item_total
 
                     })
-
-    
 
                 # ---------------------------------
                 # 9. Calculate Final Amount
@@ -546,13 +597,9 @@ class PlaceOrderAPIView(APIView):
 
                 if total_amount <= 0:
 
-                    return Response(
-                        {
-                            'success': False,
-                            'message': 'Invalid order amount.'
-                        },
-                        status=status.HTTP_400_BAD_REQUEST
-                    )
+                    raise serializers.ValidationError({
+                        'total_amount': 'Invalid order amount.'
+                    })
 
                 # ---------------------------------
                 # 10. Create Order
@@ -580,39 +627,11 @@ class PlaceOrderAPIView(APIView):
 
                 )
 
+            
+    
 
                 # ---------------------------------
-                # 11. Create Initial Order Status History
-                # ---------------------------------
-
-                OrderStatusHistory.objects.create(
-
-                    order=order,
-
-                    status=order.order_status,
-
-                    notes='Order placed successfully.'
-
-                )
-
-                # ---------------------------------
-                # 11. Create Payment Record
-                # ---------------------------------
-
-                Payment.objects.create(
-
-                    order=order,
-
-                    payment_method=payment_method,
-
-                    amount=total_amount,
-
-                    payment_status='Pending'
-
-                )
-
-                # ---------------------------------
-                # 12. Create Order Address Snapshot
+                # 13. Create Order Address Snapshot
                 # ---------------------------------
 
                 OrderAddress.objects.create(
@@ -635,13 +654,15 @@ class PlaceOrderAPIView(APIView):
 
                 )
 
+        
+                
                 # ---------------------------------
-                # 13. Create Order Items
+                # 14. Create Order Items + Initial Product History
                 # ---------------------------------
 
                 for item_data in order_items_data:
 
-                    OrderItem.objects.create(
+                    order_item = OrderItem.objects.create(
 
                         order=order,
 
@@ -651,21 +672,34 @@ class PlaceOrderAPIView(APIView):
 
                         product_name=item_data['product_name'],
 
-                        product_size_value=(
-                            item_data['product_size_value']
-                        ),
+                        product_size_value=item_data['product_size_value'],
 
                         quantity=item_data['quantity'],
+
+                        original_unit_price=item_data['original_unit_price'],
 
                         unit_price=item_data['unit_price'],
 
                         subtotal=item_data['subtotal'],
-                        status='Active'
 
+                        status='Pending',
+
+                        payment_status='Pending'
                     )
 
+                    # Create initial history for this individual product
+                    OrderStatusHistory.objects.create(
+
+                        order_item=order_item,
+
+                        status='Pending',
+
+                        notes='Order placed successfully.'
+                    )
+
+
                 # ---------------------------------
-                # 14. Reduce Product Size Stock
+                # 15. Reduce Product Size Stock
                 # ---------------------------------
 
                 for size_id, quantity in size_stock_deductions.items():
@@ -679,7 +713,7 @@ class PlaceOrderAPIView(APIView):
                     )
 
                 # ---------------------------------
-                # 15. Reduce Total Product Stock
+                # 16. Reduce Total Product Stock
                 # ---------------------------------
 
                 for product_id, quantity in product_stock_deductions.items():
@@ -705,13 +739,13 @@ class PlaceOrderAPIView(APIView):
                     )
 
                 # ---------------------------------
-                # 16. Clear Cart
+                # 17. Clear Cart
                 # ---------------------------------
 
                 cart.items.all().delete()
 
                 # ---------------------------------
-                # 17. Success Response
+                # 18. Success Response
                 # ---------------------------------
 
                 return Response(
@@ -757,17 +791,17 @@ class PlaceOrderAPIView(APIView):
                     status=status.HTTP_201_CREATED
                 )
 
-        except Exception:
+        except serializers.ValidationError:
+            raise
 
-            logger.exception(
-                'Order placement failed for user %s.',
-                request.user.id
-            )
+        except Exception:
 
             return Response(
                 {
                     'success': False,
-                    'message': 'Unable to place your order. Please try again.'
+                    'message': (
+                        'Unable to place your order. Please try again.'
+                    )
                 },
                 status=status.HTTP_500_INTERNAL_SERVER_ERROR
             )

@@ -1,14 +1,17 @@
 
+from decimal import Decimal
+
 from django.db import transaction
 from django.db.models import Q
 from django.shortcuts import get_object_or_404
+from django.utils import timezone
 
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.pagination import PageNumberPagination
-from rest_framework.exceptions import ValidationError, PermissionDenied
+from rest_framework.exceptions import ValidationError
 
 from user_side.checkout.models import (
     Order,
@@ -16,79 +19,70 @@ from user_side.checkout.models import (
     OrderStatusHistory,
     OrderCancellation,
 )
-from decimal import Decimal
-from admin_side.products.models  import  Product,ProductSize
+
+from admin_side.products.models import Product, ProductSize
+
 from .serializers import (
     AdminOrderListSerializer,
     AdminOrderDetailSerializer,
-    AdminOrderStatusUpdateSerializer,
+    AdminOrderItemStatusUpdateSerializer,
     AdminOrderCancellationCreateSerializer,
 )
+from .services import update_order_payment_status,update_order_status
+from admin_side.admin_auth.permission import IsCustomAdmin
+from django.db.models import Q, Count
 
 
-# =========================================
-# 1. ADMIN PERMISSION
-# =========================================
-
-class IsAdminUserPermission(IsAuthenticated):
-
-    def has_permission(self, request, view):
-
-        if not super().has_permission(request, view):
-            return False
-
-        user = request.user
-
-        return (
-            user.is_staff
-            or user.role == 'admin'
-        )
-
-
-# =========================================
-# 2. ORDER PAGINATION
-# =========================================
+# 1. ORDER PAGINATION
 
 class AdminOrderPagination(PageNumberPagination):
 
-    page_size = 10
-
+    page_size = 5
     page_size_query_param = 'page_size'
-
     max_page_size = 50
 
 
-# =========================================
-# 3. ADMIN ORDER LIST API
-# =========================================
+# 2. ADMIN ORDER LIST API
 
 class AdminOrderListAPIView(APIView):
 
-    permission_classes = [IsAdminUserPermission]
+    permission_classes = [IsCustomAdmin]
 
     def get(self, request):
+
+
+
+
+        # COMPLETE ORDER STATISTICS
+
+        stats = OrderItem.objects.aggregate(
+        total_orders=Count('id'),
+        pending=Count('id', filter=Q(status='Pending')),
+        processing=Count('id', filter=Q(status='Processing')),
+        shipped=Count('id', filter=Q(status='Shipped')),
+        delivered=Count('id', filter=Q(status='Delivered')),
+        cancelled=Count('id', filter=Q(status='Cancelled')),
+        returned=Count('id', filter=Q(status='Returned')),
+    )
 
         orders = Order.objects.select_related(
             'user'
         ).all()
-
-        # -------------------------------------
-        # CLEAR SEARCH / FILTER / SORT
-        # -------------------------------------
 
         clear = request.query_params.get(
             'clear',
             ''
         ).lower()
 
+        # CLEAR FILTERS
+
         if clear == 'true':
+
             orders = orders.order_by('-created_at')
 
         else:
 
-            # ---------------------------------
             # SEARCH
-            # ---------------------------------
 
             search = request.query_params.get(
                 'search',
@@ -98,14 +92,12 @@ class AdminOrderListAPIView(APIView):
             if search:
 
                 orders = orders.filter(
-                    Q(order_number__icontains=search)
-                    | Q(user__full_name__icontains=search)
-                    | Q(user__email__icontains=search)
+                    Q(order_number__istartswith=search)
+                    | Q(user__full_name__istartswith=search)
+                    | Q(user__email__istartswith=search)
                 )
 
-            # ---------------------------------
-            # FILTER BY ORDER STATUS
-            # ---------------------------------
+            # ORDER STATUS FILTER
 
             order_status = request.query_params.get(
                 'order_status'
@@ -113,27 +105,52 @@ class AdminOrderListAPIView(APIView):
 
             if order_status:
 
+                valid_order_statuses = [
+                    choice[0]
+                    for choice in Order.ORDER_STATUS_CHOICES
+                ]
+
+                if order_status not in valid_order_statuses:
+
+                    return Response(
+                        {
+                            'success': False,
+                            'message': 'Invalid order status.'
+                        },
+                        status=status.HTTP_400_BAD_REQUEST
+                    )
+
                 orders = orders.filter(
                     order_status=order_status
                 )
 
-            # ---------------------------------
-            # FILTER BY PAYMENT STATUS
-            # ---------------------------------
-
+            # PAYMENT STATUS FILTER
             payment_status = request.query_params.get(
                 'payment_status'
             )
 
             if payment_status:
 
+                valid_payment_statuses = [
+                    choice[0]
+                    for choice in Order.PAYMENT_STATUS_CHOICES
+                ]
+
+                if payment_status not in valid_payment_statuses:
+
+                    return Response(
+                        {
+                            'success': False,
+                            'message': 'Invalid payment status.'
+                        },
+                        status=status.HTTP_400_BAD_REQUEST
+                    )
+
                 orders = orders.filter(
                     payment_status=payment_status
                 )
 
-            # ---------------------------------
             # SORTING
-            # ---------------------------------
 
             sort_by = request.query_params.get(
                 'sort_by',
@@ -143,12 +160,6 @@ class AdminOrderListAPIView(APIView):
             allowed_sort_fields = [
                 'created_at',
                 '-created_at',
-                'total_amount',
-                '-total_amount',
-                'order_number',
-                '-order_number',
-                'order_status',
-                '-order_status',
             ]
 
             if sort_by not in allowed_sort_fields:
@@ -163,9 +174,7 @@ class AdminOrderListAPIView(APIView):
 
             orders = orders.order_by(sort_by)
 
-        # -------------------------------------
         # PAGINATION
-        # -------------------------------------
 
         paginator = AdminOrderPagination()
 
@@ -183,18 +192,17 @@ class AdminOrderListAPIView(APIView):
             {
                 'success': True,
                 'message': 'Orders retrieved successfully.',
-                'orders': serializer.data
+                'orders': serializer.data,
+                'stats': stats
             }
         )
 
 
-# =========================================
-# 4. ADMIN ORDER DETAIL API
-# =========================================
+# 3. ADMIN ORDER DETAIL API
 
 class AdminOrderDetailAPIView(APIView):
 
-    permission_classes = [IsAdminUserPermission]
+    permission_classes = [IsCustomAdmin]
 
     def get(self, request, order_id):
 
@@ -203,12 +211,12 @@ class AdminOrderDetailAPIView(APIView):
                 'user',
                 'shipping_address'
             ).prefetch_related(
-                'items',
-                'payments',
-                'status_history',
+                'items__status_history',
                 'cancellations',
+                'return_requests__order_item',
+
             ),
-            id=order_id
+            order_number=order_id
         )
 
         serializer = AdminOrderDetailSerializer(order)
@@ -223,268 +231,271 @@ class AdminOrderDetailAPIView(APIView):
         )
 
 
-# =========================================
-# 5. ADMIN ORDER STATUS UPDATE API
-# =========================================
+# 6. ADMIN INDIVIDUAL ITEM STATUS UPDATE API
 
-class AdminOrderStatusUpdateAPIView(APIView):
+class AdminOrderItemStatusUpdateAPIView(APIView):
 
-    permission_classes = [IsAdminUserPermission]
+    permission_classes = [IsCustomAdmin]
 
     def patch(self, request, order_id):
 
         with transaction.atomic():
 
+            # LOCK ORDER
+
             order = get_object_or_404(
                 Order.objects.select_for_update(),
-                id=order_id
+                order_number=order_id
             )
 
-            serializer = AdminOrderStatusUpdateSerializer(
-                order,
+            # VALIDATE REQUEST
+
+            serializer = AdminOrderItemStatusUpdateSerializer(
                 data=request.data,
-                partial=True
+                context={
+                    'order': order
+                }
             )
 
             serializer.is_valid(
                 raise_exception=True
             )
 
-            serializer.save()
+            validated_item = serializer.validated_data['order_item']
+            new_status = serializer.validated_data['status']
+
+            # LOCK ORDER ITEM
+
+            order_item = get_object_or_404(
+                OrderItem.objects.select_for_update(),
+                id=validated_item.id,
+                order=order
+            )
+
+            old_status = order_item.status
+
+            # UPDATE ITEM STATUS
+
+            order_item.status = new_status
+
+            update_fields = ['status']
+
+
+            # SET DELIVERY DATE AND ITEM PAYMENT
+
+            if new_status == 'Delivered':
+
+                order_item.delivered_at = timezone.now()
+
+                # Delivered item becomes Paid
+                order_item.payment_status = 'Paid'
+
+                update_fields.extend([
+                    'delivered_at',
+                    'payment_status'
+                ])
+
+            order_item.save(
+                update_fields=update_fields
+            )
+
+
+
+            # CREATE PRODUCT STATUS HISTORY
+
+            OrderStatusHistory.objects.create(
+                order_item=order_item,
+                status=new_status,
+                notes=(
+                    f'Product status changed from '
+                    f'{old_status} to {new_status} by Admin.'
+                )
+            )
+
+            # AUTOMATICALLY UPDATE ORDER PAYMENT
+
+            updated_payment_status = update_order_payment_status(
+                order
+            )
+
+
+            # AUTOMATICALLY UPDATE MAIN ORDER
+
+            updated_order_status = update_order_status(
+                order
+                
+            )
 
         return Response(
             {
                 'success': True,
-                'message': 'Order status updated successfully.',
-                'order_status': order.order_status
+                'message': 'Product status updated successfully.',
+                'order_item_id': order_item.id,
+                'product_name': order_item.product_name,
+                'item_status': order_item.status,
+                'delivered_at': order_item.delivered_at,
+                'order_status': updated_order_status,
+                'item_payment_status': order_item.payment_status,
+                'order_payment_status': updated_payment_status,
             },
             status=status.HTTP_200_OK
         )
 
 
-# =========================================
-# 6. ADMIN ORDER CANCELLATION API
-# =========================================
+# 7. ADMIN INDIVIDUAL PRODUCT CANCELLATION API
 
 class AdminOrderCancellationAPIView(APIView):
 
-    permission_classes = [IsAdminUserPermission]
+    permission_classes = [IsCustomAdmin]
 
     def post(self, request, order_id):
 
-        # -------------------------------------
-        # VALIDATE REQUEST DATA
-        # -------------------------------------
-
-        serializer = AdminOrderCancellationCreateSerializer(
-            data=request.data
-        )
-
-        serializer.is_valid(
-            raise_exception=True
-        )
-
-        order_item_id = serializer.validated_data.get(
-            'order_item_id'
-        )
-
-        reason = serializer.validated_data['reason'].strip()
-
-        if not reason:
-
-            raise ValidationError(
-                {
-                    'reason': 'Cancellation reason is required.'
-                }
-            )
-
         with transaction.atomic():
 
-            # ---------------------------------
             # LOCK ORDER
-            # ---------------------------------
 
             order = get_object_or_404(
                 Order.objects.select_for_update(),
-                id=order_id
+                order_number=order_id
             )
 
-            # ---------------------------------
-            # CHECK ORDER STATUS
-            # ---------------------------------
+            # VALIDATE REQUEST
 
-            if order.order_status not in [
-                'Pending',
-                'Processing'
-            ]:
-
-                raise ValidationError(
-                    {
-                        'detail': (
-                            'Only Pending or Processing orders '
-                            'can be cancelled.'
-                        )
-                    }
-                )
-
-            # ---------------------------------
-            # GET ACTIVE ORDER ITEMS
-            # ---------------------------------
-
-            order_items = list(
-                OrderItem.objects.select_for_update().filter(
-                    order=order,
-                    status='Active'
-                )
+            serializer = AdminOrderCancellationCreateSerializer(
+                data=request.data,
+                context={
+                    'order': order
+                }
             )
 
-            if not order_items:
+            serializer.is_valid(
+                raise_exception=True
+            )
 
-                raise ValidationError(
-                    {
-                        'detail': 'No active items available for cancellation.'
-                    }
-                )
+            validated_item = serializer.validated_data['order_item']
+            reason = serializer.validated_data['reason']
 
-            # ---------------------------------
-            # FULL ORDER / SINGLE ITEM
-            # ---------------------------------
+            # LOCK ORDER ITEM
 
-            if order_item_id is not None:
+            order_item = get_object_or_404(
+                OrderItem.objects.select_for_update(),
+                id=validated_item.id,
+                order=order,
+                status__in=[
+                    'Pending',
+                    'Processing',
+                ]
+            )
 
-                # SINGLE ITEM CANCELLATION
+            # CHECK DUPLICATE CANCELLATION
 
-                order_item = next(
-                    (
-                        item for item in order_items
-                        if item.id == order_item_id
-                    ),
-                    None
-                )
+            if OrderCancellation.objects.filter(
+                order=order,
+                order_item=order_item
+            ).exists():
 
-                if order_item is None:
-
-                    raise ValidationError(
-                        {
-                            'order_item_id': (
-                                'Invalid item or item already cancelled.'
-                            )
-                        }
+                raise ValidationError({
+                    'order_item_id': (
+                        'This product has already been cancelled.'
                     )
+                })
 
-                items_to_cancel = [order_item]
+            # VALIDATE ORIGINAL PRICE
 
-            else:
+            if order_item.original_unit_price is None:
 
-                # FULL ORDER CANCELLATION
+                raise ValidationError({
+                    'detail': (
+                        'Original product price is unavailable '
+                        'for this order item.'
+                    )
+                })
 
-                items_to_cancel = order_items
+            # CALCULATE CANCELLED AMOUNT
 
-            # -------------------------------------
-            # DEDUCT CANCELLED PRODUCT PRICE
-            # -------------------------------------
+            original_item_total = (
+                order_item.original_unit_price
+                * order_item.quantity
+            ).quantize(Decimal('0.01'))
 
-            cancelled_amount = sum(
-                (item.subtotal for item in items_to_cancel),
-                Decimal('0.00')
+            cancelled_discount = (
+                original_item_total
+                - order_item.subtotal
+            ).quantize(Decimal('0.01'))
+
+            # ---------------------------------
+            # UPDATE ORDER AMOUNTS
+            # ---------------------------------
+
+            order.subtotal_amount = max(
+                Decimal('0.00'),
+                order.subtotal_amount - original_item_total
             )
 
-            order.subtotal_amount -= cancelled_amount
-            order.total_amount -= cancelled_amount
+            order.discount_amount = max(
+                Decimal('0.00'),
+                order.discount_amount - cancelled_discount
+            )
+
+            order.total_amount = (
+                order.subtotal_amount
+                - order.discount_amount
+                + order.shipping_fee
+                - order.wallet_deduction
+            ).quantize(Decimal('0.01'))
+
+            # Prevent negative payable amount.
+            order.total_amount = max(
+                Decimal('0.00'),
+                order.total_amount
+            )
 
             order.save(
                 update_fields=[
                     'subtotal_amount',
+                    'discount_amount',
                     'total_amount',
                     'updated_at'
                 ]
             )
 
+            # LOCK PRODUCT SIZE
 
+            product_size = None
 
-            # ---------------------------------
-            # LOCK PRODUCT SIZE RECORDS
-            # ---------------------------------
+            if order_item.product_size_id:
 
-            size_ids = {
-                item.product_size_id
-                for item in items_to_cancel
-                if item.product_size_id
-            }
+                product_size = ProductSize.objects.select_for_update().filter(
+                    id=order_item.product_size_id
+                ).first()
 
-            locked_sizes = {
-                size.id: size
-                for size in ProductSize.objects.select_for_update().filter(
-                    id__in=size_ids
-                )
-            }
+            # LOCK PRODUCT
 
-            # ---------------------------------
-            # LOCK PRODUCT RECORDS
-            # ---------------------------------
+            product = None
 
-            product_ids = {
-                item.product_id
-                for item in items_to_cancel
-                if item.product_id
-            }
+            if order_item.product_id:
 
-            locked_products = {
-                product.id: product
-                for product in Product.objects.select_for_update().filter(
-                    id__in=product_ids
-                )
-            }
+                product = Product.objects.select_for_update().filter(
+                    id=order_item.product_id
+                ).first()
 
-            # ---------------------------------
-            # RESTORE STOCK
-            # ---------------------------------
+            # RESTORE PRODUCT SIZE STOCK
 
-            product_stock_changes = {}
+            if product_size:
 
-            for item in items_to_cancel:
+                product_size.stock_quantity += order_item.quantity
 
-                quantity = item.quantity
-
-                # Restore ProductSize stock
-
-                product_size = locked_sizes.get(
-                    item.product_size_id
+                product_size.save(
+                    update_fields=[
+                        'stock_quantity'
+                    ]
                 )
 
-                if product_size:
+            # RESTORE PRODUCT TOTAL STOCK
 
-                    product_size.stock_quantity += quantity
+            if product:
 
-                    product_size.save(
-                        update_fields=['stock_quantity']
-                    )
-
-                # Restore Product total stock
-
-                product = locked_products.get(
-                    item.product_id
-                )
-
-                if product:
-
-                    product.product_total_quantity += quantity
-
-                    product_stock_changes[product.id] = product
-
-                # Mark item as cancelled
-
-                item.status = 'Cancelled'
-
-                item.save(
-                    update_fields=['status']
-                )
-
-            # ---------------------------------
-            # UPDATE PRODUCT STATUS
-            # ---------------------------------
-
-            for product in product_stock_changes.values():
+                product.product_total_quantity += order_item.quantity
 
                 product.status = (
                     'In Stock'
@@ -499,73 +510,62 @@ class AdminOrderCancellationAPIView(APIView):
                     ]
                 )
 
-            # ---------------------------------
+            # MARK ITEM AS CANCELLED
+
+            old_status = order_item.status
+
+            order_item.status = 'Cancelled'
+
+            order_item.save(
+                update_fields=[
+                    'status'
+                ]
+            )
+
+            # CREATE PRODUCT CANCELLATION HISTORY
+
+            OrderStatusHistory.objects.create(
+                order_item=order_item,
+                status='Cancelled',
+                notes=(
+                    f'Product status changed from '
+                    f'{old_status} to Cancelled by Admin.'
+                )
+            )
+
             # CREATE CANCELLATION RECORD
-            # ---------------------------------
 
-            if order_item_id is None:
-
-                # Full order cancellation
-
-                OrderCancellation.objects.create(
-                    order=order,
-                    order_item=None,
-                    cancelled_by='Admin',
-                    reason=reason
-                )
-
-            else:
-
-                # Single product cancellation
-
-                OrderCancellation.objects.create(
-                    order=order,
-                    order_item=items_to_cancel[0],
-                    cancelled_by='Admin',
-                    reason=reason
-                )
-
-            # ---------------------------------
-            # CHECK REMAINING ACTIVE ITEMS
-            # ---------------------------------
-
-            remaining_items = OrderItem.objects.filter(
+            OrderCancellation.objects.create(
                 order=order,
-                status='Active'
-            ).exists()
+                order_item=order_item,
+                cancelled_by='Admin',
+                reason=reason
+            )
 
-            if not remaining_items:
+            # AUTOMATICALLY UPDATE MAIN ORDER
 
-                old_status = order.order_status
+            updated_order_status = update_order_status(
+                order
+            )
 
-                order.order_status = 'Cancelled'
 
-                order.save(
-                    update_fields=[
-                        'order_status',
-                        'updated_at'
-                    ]
-                )
 
-                OrderStatusHistory.objects.create(
-                    order=order,
-                    status='Cancelled',
-                    notes=(
-                        f'Order cancelled by Admin. Reason: {reason}'
-                    )
-                )
+            # AUTOMATICALLY UPDATE ORDER PAYMENT
 
-           
+            updated_payment_status = update_order_payment_status(
+                order
+            )
+
+
         return Response(
             {
                 'success': True,
-                'message': (
-                    'Order cancelled successfully.'
-                    if order.order_status == 'Cancelled'
-                    else 'Order item cancelled successfully.'
-                ),
-                'order_status': order.order_status,
+                'message': 'Product cancelled successfully.',
+                'order_item_id': order_item.id,
+                'item_status': order_item.status,
+                'order_status': updated_order_status,
                 'total_amount': order.total_amount,
+                'order_payment_status': updated_payment_status,
             },
             status=status.HTTP_200_OK
         )

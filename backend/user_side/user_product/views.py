@@ -6,6 +6,42 @@ from rest_framework.pagination import PageNumberPagination
 from django.shortcuts import get_object_or_404
 from admin_side.products.models import Product, ProductSize
 from .serializers import UserProductSerializer,UserProductDetailSerializer
+from django.db.models import Q, F, Prefetch, Sum
+from django.db.models import (
+    Q, F, Prefetch, Sum,
+    Avg, Count, OuterRef, Subquery,
+    FloatField, IntegerField, Value
+)
+from django.db.models.functions import Coalesce
+from user_side.reviews.models import ProductReview
+
+
+def add_review_summary(queryset):
+
+    review_summary = ProductReview.objects.filter(
+        product_id=OuterRef('pk'),
+        is_blocked=False
+
+    ).order_by().values(
+        'product_id'
+    ).annotate(
+        average_rating=Avg('rating'),
+        total_reviews=Count('id')
+    )
+
+    return queryset.annotate(
+        average_rating=Subquery(
+            review_summary.values('average_rating')[:1],
+            output_field=FloatField()
+        ),
+        total_reviews=Coalesce(
+            Subquery(
+                review_summary.values('total_reviews')[:1],
+                output_field=IntegerField()
+            ),
+            Value(0)
+        )
+    )
 
 
 class ProductPagination(PageNumberPagination):
@@ -86,6 +122,9 @@ class UserProductListView(APIView):
             )
         ).distinct()
 
+        # Add average rating and total reviews
+        products = add_review_summary(products)
+
         # 7. Pagination
         paginator = ProductPagination()
 
@@ -117,21 +156,22 @@ class UserProductDetailView(APIView):
 
         # 1. Get selected active product
         product = get_object_or_404(
-            Product.objects.filter(
-                is_active=True,
-                category__status='Active'
-            ).prefetch_related(
-                'images',
-                Prefetch(
-                    'sizes',
-                    queryset=ProductSize.objects.filter(
-                        is_active=True
+            add_review_summary(
+                Product.objects.filter(
+                    is_active=True,
+                    category__status='Active'
+                ).prefetch_related(
+                    'images',
+                    Prefetch(
+                        'sizes',
+                        queryset=ProductSize.objects.filter(
+                            is_active=True
+                        )
                     )
                 )
             ),
             id=product_id
-        )
-
+)
         # 2. Serialize product details
         serializer = UserProductDetailSerializer(product)
 
@@ -159,6 +199,10 @@ class UserProductDetailView(APIView):
             )
         ).distinct().order_by(
             '-created_at'
+        )
+
+        related_products = add_review_summary(
+            related_products
         )[:4]
 
         # 4. Serialize related products
@@ -181,7 +225,30 @@ class NewArrivalsView(APIView):
 
     def get(self, request):
 
-        # 1. Get only active and available products
+        # 1. Get product IDs already displayed in Best Sellers
+        best_seller_ids = Product.objects.filter(
+            is_active=True,
+            category__status='Active',
+            order_items__status__in=[
+                'Pending',
+                'Processing',
+                'Shipped',
+                'Delivered'
+            ]
+        ).annotate(
+            total_sold=Sum('order_items__quantity')
+        ).filter(
+            total_sold__gt=0
+        ).order_by(
+            '-total_sold',
+            '-created_at'
+        ).distinct().values_list(
+            'id',
+            flat=True
+        )[:4]
+
+
+        # 2. Get active and available products
         products = Product.objects.filter(
             is_active=True,
             category__status='Active',
@@ -190,9 +257,12 @@ class NewArrivalsView(APIView):
             sizes__is_active=True,
             sizes__is_primary=True,
             sizes__stock_quantity__gt=0
+        ).exclude(
+            id__in=best_seller_ids
         )
 
-        # 2. Fetch related category, images and sizes
+
+        # 3. Fetch related category, images and sizes
         products = products.select_related(
             'category'
         ).prefetch_related(
@@ -205,20 +275,89 @@ class NewArrivalsView(APIView):
             )
         )
 
-        # 3. Latest products first
+
+        # 4. Latest products first
         products = products.order_by(
             '-created_at'
-        ).distinct()[:4]
+        ).distinct()
 
-        # 4. Serialize products
+        products = add_review_summary(products)[:4]
+
+
+        # 5. Serialize products
         serializer = UserProductSerializer(
             products,
             many=True
         )
 
-        # 5. Return response
+
+        # 6. Return response
         return Response({
             'success': True,
             'message': 'New arrivals fetched successfully',
             'products': serializer.data
         })
+
+
+class BestSellersView(APIView):
+
+    permission_classes = [AllowAny]
+
+    def get(self, request):
+
+        # 1. Get active products with eligible order items
+        products = Product.objects.filter(
+            is_active=True,
+            category__status='Active',
+            order_items__status__in=[
+                'Pending',
+                'Processing',
+                'Shipped',
+                'Delivered'
+            ]
+        )
+
+        # 2. Calculate total quantity sold
+        products = products.annotate(
+            total_sold=Sum('order_items__quantity')
+        ).filter(
+            total_sold__gt=0
+        )
+
+        # 3. Fetch related category, images and active sizes
+        products = products.select_related(
+            'category'
+        ).prefetch_related(
+            'images',
+            Prefetch(
+                'sizes',
+                queryset=ProductSize.objects.filter(
+                    is_active=True
+                )
+            )
+        )
+
+        # 4. Highest selling products first
+        products = products.order_by(
+            '-total_sold',
+            '-created_at'
+        ).distinct()
+
+        products = add_review_summary(products)[:4]
+
+        # 5. Serialize products
+        serializer = UserProductSerializer(
+            products,
+            many=True
+        )
+
+        # 6. Return response
+        return Response({
+            'success': True,
+            'message': 'Best sellers fetched successfully',
+            'products': serializer.data
+        })
+
+
+
+

@@ -58,13 +58,19 @@ INSTALLED_APPS = [
     'user_side.cart',
     'user_side.wishlist',
     'user_side.checkout',
+    'user_side.orders',
+    'user_side.reviews',
 
 
     'admin_side.admin_auth',
     'admin_side.customers',
     'admin_side.category',
     'admin_side.products',
-    'admin_side.order_management'
+    'admin_side.order_management',
+    'admin_side.returns',
+    'admin_side.review_management',
+
+
 
 ]
 

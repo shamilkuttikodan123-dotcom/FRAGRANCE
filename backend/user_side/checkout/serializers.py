@@ -8,10 +8,9 @@ from user_side.Address_book.models import Address
 
 from admin_side.products.models import Product, ProductSize
 from collections import defaultdict
+import re
 
-# =========================================
 # ADDRESS SERIALIZER - SAVED ADDRESSES
-# =========================================
 
 class CheckoutAddressSerializer(serializers.ModelSerializer):
 
@@ -31,50 +30,166 @@ class CheckoutAddressSerializer(serializers.ModelSerializer):
         ]
 
 
-# =========================================
 # SHIPPING ADDRESS INPUT SERIALIZER
-# =========================================
 
 class ShippingAddressInputSerializer(serializers.Serializer):
 
-    full_name = serializers.CharField(
-        max_length=150
-    )
+    full_name = serializers.CharField(max_length=150)
 
     address_nickname = serializers.CharField(
-        max_length=100,
-        required=False,
-        allow_blank=True,
-        allow_null=True
-    )
-
-    phone_number = serializers.CharField(
-        max_length=20
-    )
-
-    street_address = serializers.CharField(
-        max_length=255
-    )
-
-    city = serializers.CharField(
         max_length=100
     )
 
-    postal_code = serializers.CharField(
-        max_length=20
-    )
+    phone_number = serializers.CharField(max_length=20)
+
+    street_address = serializers.CharField(max_length=255)
+
+    city = serializers.CharField(max_length=100)
+
+    postal_code = serializers.CharField(max_length=20)
 
     country = serializers.CharField(
         max_length=100,
-        required=False,
         default='India'
     )
 
+   
 
-# =========================================
+    def validate_full_name(self, value):
+
+        value = value.strip()
+
+        if not value:
+            raise serializers.ValidationError(
+                "Full name is required."
+            )
+
+        if not re.fullmatch(r'[A-Za-z ]+', value):
+            raise serializers.ValidationError(
+                "Full name must contain only letters and spaces."
+            )
+
+        if len(value) < 3:
+            raise serializers.ValidationError(
+                "Full name must contain at least 3 characters."
+            )
+
+        return value
+
+  
+
+    def validate_address_nickname(self, value):
+
+        value = value.strip()
+
+        if not value:
+            raise serializers.ValidationError(
+                "Address nickname is required."
+            )
+
+        if not re.fullmatch(r'[A-Za-z ]+', value):
+            raise serializers.ValidationError(
+                "Address nickname must contain only letters and spaces."
+            )
+
+        if len(value) < 3:
+            raise serializers.ValidationError(
+                "Address nickname must contain at least 3 characters."
+            )
+
+        return value
+
+    
+
+    def validate_street_address(self, value):
+
+        value = value.strip()
+
+        if not value:
+            raise serializers.ValidationError(
+                "Street address is required."
+            )
+
+        if not re.fullmatch(r'[A-Za-z0-9 ,./#-]+', value):
+            raise serializers.ValidationError(
+                "Street address contains invalid characters."
+            )
+
+        if len(value) < 5:
+            raise serializers.ValidationError(
+                "Please enter a valid street address."
+            )
+
+        return value
+
+
+    def validate_city(self, value):
+
+        value = value.strip()
+
+        if not value:
+            raise serializers.ValidationError(
+                "City is required."
+            )
+
+        if not re.fullmatch(r'[A-Za-z ]+', value):
+            raise serializers.ValidationError(
+                "City must contain only letters and spaces."
+            )
+
+        return value
+
+
+
+    def validate_postal_code(self, value):
+
+        value = value.strip()
+
+        if not value:
+            raise serializers.ValidationError(
+                "Postal code is required."
+            )
+
+        if not re.fullmatch(r'[0-9]{3,10}', value):
+            raise serializers.ValidationError(
+                "Please enter a valid postal code."
+            )
+
+        return value
+
+
+
+    def validate_country(self, value):
+
+        value = value.strip()
+
+        if not value:
+            raise serializers.ValidationError(
+                "Country is required."
+            )
+
+        if not re.fullmatch(r'[A-Za-z ]+', value):
+            raise serializers.ValidationError(
+                "Country must contain only letters and spaces."
+            )
+
+        return value
+
+
+
+    def validate_phone_number(self, value):
+
+        value = value.strip()
+
+        if not re.fullmatch(r'[0-9]{10}', value):
+            raise serializers.ValidationError(
+                "Phone number must contain exactly 10 digits."
+            )
+
+        return value
+
+    
 # CHECKOUT PRODUCT SERIALIZER
-# =========================================
-
 class CheckoutProductSerializer(serializers.ModelSerializer):
 
     product_image = serializers.SerializerMethodField()
@@ -100,9 +215,7 @@ class CheckoutProductSerializer(serializers.ModelSerializer):
         return image.image_url if image else None
 
 
-# =========================================
 # CHECKOUT CART ITEM SERIALIZER
-# =========================================
 
 class CheckoutCartItemSerializer(serializers.ModelSerializer):
 
@@ -143,9 +256,7 @@ class CheckoutCartItemSerializer(serializers.ModelSerializer):
             'is_out_of_stock',
         ]
 
-    # -------------------------------------
-    # Product Size
-    # -------------------------------------
+  
 
     def get_product_size(self, obj):
 
@@ -154,9 +265,7 @@ class CheckoutCartItemSerializer(serializers.ModelSerializer):
 
         return obj.product_size.size
 
-    # -------------------------------------
     # Original Price
-    # -------------------------------------
 
     def get_original_price(self, obj):
 
@@ -165,9 +274,7 @@ class CheckoutCartItemSerializer(serializers.ModelSerializer):
 
         return obj.product_size.price
 
-    # -------------------------------------
     # Discounted Unit Price
-    # -------------------------------------
 
     def get_unit_price(self, obj):
 
@@ -191,9 +298,7 @@ class CheckoutCartItemSerializer(serializers.ModelSerializer):
 
         return original_price.quantize(Decimal('0.01'))
 
-    # -------------------------------------
     # Discount Amount
-    # -------------------------------------
 
     def get_discount_amount(self, obj):
 
@@ -205,9 +310,7 @@ class CheckoutCartItemSerializer(serializers.ModelSerializer):
             (original_price - discounted_price) * obj.quantity
         ).quantize(Decimal('0.01'))
 
-    # -------------------------------------
     # Original Item Subtotal
-    # -------------------------------------
 
     def get_item_subtotal(self, obj):
 
@@ -217,9 +320,7 @@ class CheckoutCartItemSerializer(serializers.ModelSerializer):
             original_price * obj.quantity
         ).quantize(Decimal('0.01'))
 
-    # -------------------------------------
     # Final Item Total
-    # -------------------------------------
 
     def get_item_total(self, obj):
 
@@ -227,9 +328,7 @@ class CheckoutCartItemSerializer(serializers.ModelSerializer):
             self.get_unit_price(obj) * obj.quantity
         ).quantize(Decimal('0.01'))
 
-    # -------------------------------------
     # Available Stock
-    # -------------------------------------
 
     def get_available_quantity(self, obj):
 
@@ -239,20 +338,20 @@ class CheckoutCartItemSerializer(serializers.ModelSerializer):
         if not product or not product_size:
             return 0
 
-        stock = product_size.stock_quantity
-
-        if product.max_purchase_quantity is None:
-            return stock
-
-        return min(
-            stock,
-            product.max_purchase_quantity
+        available = min(
+            product_size.stock_quantity,
+            product.product_total_quantity
         )
 
-    # -------------------------------------
-    # Out Of Stock Check
-    # -------------------------------------
+        if product.max_purchase_quantity is not None:
+            available = min(
+                available,
+                product.max_purchase_quantity
+            )
 
+        return max(available, 0)
+
+    # Out Of Stock Check
     def get_is_out_of_stock(self, obj):
 
         product = obj.product
@@ -260,6 +359,14 @@ class CheckoutCartItemSerializer(serializers.ModelSerializer):
 
         # Product or size deleted
         if not product or not product_size:
+            return True
+
+        # Selected size must belong to selected product
+        if product_size.product_id != product.id:
+            return True
+
+        # Invalid quantity
+        if obj.quantity <= 0:
             return True
 
         # Product inactive
@@ -277,20 +384,22 @@ class CheckoutCartItemSerializer(serializers.ModelSerializer):
         if not product_size.is_active:
             return True
 
-        # No stock
+        # No variant stock
         if product_size.stock_quantity <= 0:
             return True
 
-        # Requested quantity exceeds available stock
+        # No total product stock
+        if product.product_total_quantity <= 0:
+            return True
+
+        # Requested quantity exceeds available quantity
         if obj.quantity > self.get_available_quantity(obj):
             return True
 
         return False
 
 
-# =========================================
 # CHECKOUT DETAILS SERIALIZER
-# =========================================
 
 class CheckoutSerializer(serializers.Serializer):
 
@@ -372,13 +481,50 @@ class CheckoutSerializer(serializers.Serializer):
 
     def get_has_unavailable_items(self, obj):
 
+        cart_items = list(self.get_cart_items(obj))
+
         serializer = CheckoutCartItemSerializer()
 
-        return any(
+        # Check individual item availability
+        if any(
             serializer.get_is_out_of_stock(item)
-            for item in self.get_cart_items(obj)
-        )
+            for item in cart_items
+        ):
+            return True
 
+        # Check combined product quantity
+        product_quantities = defaultdict(int)
+
+        for item in cart_items:
+
+            product_quantities[item.product_id] += item.quantity
+
+        for product_id, total_quantity in product_quantities.items():
+
+            product = next(
+                (
+                    item.product
+                    for item in cart_items
+                    if item.product_id == product_id
+                ),
+                None
+            )
+
+            if not product:
+                return True
+
+            max_quantity = product.max_purchase_quantity
+
+            if (
+                max_quantity is not None
+                and total_quantity > max_quantity
+            ):
+                return True
+
+            if total_quantity > product.product_total_quantity:
+                return True
+
+        return False
     # -------------------------------------
     # Get Available Cart Items
     # -------------------------------------
@@ -476,12 +622,15 @@ class PlaceOrderSerializer(serializers.Serializer):
         choices=['COD']
     )
 
+    # -------------------------------------
+    # Main Validation
+    # -------------------------------------
+
     def validate(self, attrs):
 
         request = self.context.get('request')
 
         address_id = attrs.get('address_id')
-
         shipping_address = attrs.get('shipping_address')
 
         # ---------------------------------
@@ -496,16 +645,13 @@ class PlaceOrderSerializer(serializers.Serializer):
                 )
             })
 
-        if address_id:
+        # Check whether saved address belongs to user
+        if address_id and not shipping_address:
 
-            try:
-
-                Address.objects.get(
-                    id=address_id,
-                    user=request.user
-                )
-
-            except Address.DoesNotExist:
+            if not Address.objects.filter(
+                id=address_id,
+                user=request.user
+            ).exists():
 
                 raise serializers.ValidationError({
                     'address_id': 'Invalid delivery address.'
@@ -527,176 +673,14 @@ class PlaceOrderSerializer(serializers.Serializer):
                 'cart': 'Your cart is empty.'
             })
 
-        cart_items = list(
-            cart.items.select_related(
-                'product',
-                'product_size',
-                'product__category'
-            )
-        )
+        # ---------------------------------
+        # 3. Check Cart Items
+        # ---------------------------------
 
-        if not cart_items:
+        if not cart.items.exists():
 
             raise serializers.ValidationError({
                 'cart': 'Your cart is empty.'
-            })
-
-        errors = []
-
-        # ---------------------------------
-        # 3. Validate Each Cart Item
-        # ---------------------------------
-
-        for item in cart_items:
-
-            product = item.product
-
-            product_size = item.product_size
-
-            # Product or size deleted
-            if not product or not product_size:
-
-                errors.append(
-                    'A product in your cart is no longer available. '
-                    'Please remove it and try again.'
-                )
-
-                continue
-
-            # Product inactive
-            if not product.is_active:
-
-                errors.append(
-                    f'{product.product_name} is unavailable.'
-                )
-
-                continue
-
-            # Category unavailable
-            if (
-                not product.category
-                or product.category.status != 'Active'
-            ):
-
-                errors.append(
-                    f'{product.product_name} category is unavailable.'
-                )
-
-                continue
-
-            # Product size inactive
-            if not product_size.is_active:
-
-                errors.append(
-                    f'{product.product_name} selected size is unavailable.'
-                )
-
-                continue
-
-            # Quantity must be positive
-            if item.quantity <= 0:
-
-                errors.append(
-                    f'Invalid quantity for {product.product_name}.'
-                )
-
-                continue
-
-            # Product size must belong to selected product
-            if product_size.product_id != product.id:
-
-                errors.append(
-                    f'Invalid size selected for {product.product_name}.'
-                )
-
-                continue
-
-        if errors:
-
-            raise serializers.ValidationError({
-                'stock_errors': errors
-            })
-
-        # ---------------------------------
-        # 4. Calculate Combined Quantities
-        # ---------------------------------
-
-        size_stock_deductions = defaultdict(int)
-
-        product_stock_deductions = defaultdict(int)
-
-        for item in cart_items:
-
-            size_stock_deductions[item.product_size_id] += (
-                item.quantity
-            )
-
-            product_stock_deductions[item.product_id] += (
-                item.quantity
-            )
-
-        # ---------------------------------
-        # 5. Validate Combined Variant Stock
-        # ---------------------------------
-
-        for size_id, total_quantity in size_stock_deductions.items():
-
-            product_size = ProductSize.objects.get(
-                id=size_id
-            )
-
-            if total_quantity > product_size.stock_quantity:
-
-                errors.append(
-                    f'Insufficient stock for {product_size.size} size. '
-                    f'Available stock: {product_size.stock_quantity}.'
-                )
-
-        # ---------------------------------
-        # 6. Validate Maximum Purchase Quantity
-        # ---------------------------------
-
-        for product_id, total_quantity in product_stock_deductions.items():
-
-            product = Product.objects.get(
-                id=product_id
-            )
-
-            if product.max_purchase_quantity is not None:
-
-                if total_quantity > product.max_purchase_quantity:
-
-                    errors.append(
-                        f'Maximum purchase quantity for '
-                        f'{product.product_name} is '
-                        f'{product.max_purchase_quantity}.'
-                    )
-
-        # ---------------------------------
-        # 7. Validate Total Product Stock
-        # ---------------------------------
-
-        for product_id, total_quantity in product_stock_deductions.items():
-
-            product = Product.objects.get(
-                id=product_id
-            )
-
-            if total_quantity > product.product_total_quantity:
-
-                errors.append(
-                    f'Insufficient stock for {product.product_name}. '
-                    f'Available stock: {product.product_total_quantity}.'
-                )
-
-        # ---------------------------------
-        # 8. Return Validation Errors
-        # ---------------------------------
-
-        if errors:
-
-            raise serializers.ValidationError({
-                'stock_errors': errors
             })
 
         return attrs

@@ -4,7 +4,7 @@ from django.urls import path
 from .views import (
     AdminOrderListAPIView,
     AdminOrderDetailAPIView,
-    AdminOrderStatusUpdateAPIView,
+    AdminOrderItemStatusUpdateAPIView,
     AdminOrderCancellationAPIView,
 )
 
@@ -20,23 +20,23 @@ urlpatterns = [
 
     # Order details
     path(
-        'orders/<int:order_id>/',
+        'orders/<str:order_id>/',
         AdminOrderDetailAPIView.as_view(),
         name='admin-order-detail'
     ),
 
-    # Update order status
+    # Update individual product status
     path(
-        'orders/<int:order_id>/update-status/',
-        AdminOrderStatusUpdateAPIView.as_view(),
-        name='admin-order-status-update'
+        'orders/<str:order_id>/update-item-status/',
+        AdminOrderItemStatusUpdateAPIView.as_view(),
+        name='admin-order-item-status-update'
     ),
 
-    # Cancel order / individual item
+    # Cancel individual product
     path(
-        'orders/<int:order_id>/cancel/',
+        'orders/<str:order_id>/cancel-item/',
         AdminOrderCancellationAPIView.as_view(),
-        name='admin-order-cancel'
+        name='admin-order-item-cancel'
     ),
 
 ]

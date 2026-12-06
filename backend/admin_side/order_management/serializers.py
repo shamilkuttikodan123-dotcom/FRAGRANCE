@@ -1,6 +1,5 @@
 
 from django.contrib.auth import get_user_model
-from django.db import transaction
 
 from rest_framework import serializers
 
@@ -8,18 +7,16 @@ from user_side.checkout.models import (
     Order,
     OrderAddress,
     OrderItem,
-    Payment,
     OrderStatusHistory,
     OrderCancellation,
+    ReturnRequest,
 )
 
 
 User = get_user_model()
 
 
-# =========================================
 # 1. ADMIN CUSTOMER SERIALIZER
-# =========================================
 
 class AdminOrderUserSerializer(serializers.ModelSerializer):
 
@@ -36,9 +33,7 @@ class AdminOrderUserSerializer(serializers.ModelSerializer):
         read_only_fields = fields
 
 
-# =========================================
 # 2. ADMIN ORDER ADDRESS SERIALIZER
-# =========================================
 
 class AdminOrderAddressSerializer(serializers.ModelSerializer):
 
@@ -59,57 +54,7 @@ class AdminOrderAddressSerializer(serializers.ModelSerializer):
         read_only_fields = fields
 
 
-# =========================================
-# 3. ADMIN ORDER ITEM SERIALIZER
-# =========================================
-
-class AdminOrderItemSerializer(serializers.ModelSerializer):
-
-    class Meta:
-        model = OrderItem
-
-        fields = [
-            'id',
-            'product',
-            'product_name',
-            'product_size',
-            'product_size_value',
-            'quantity',
-            'unit_price',
-            'subtotal',
-            'status',
-            'created_at',
-        ]
-
-        read_only_fields = fields
-
-
-# =========================================
-# 4. ADMIN PAYMENT SERIALIZER
-# =========================================
-
-class AdminPaymentSerializer(serializers.ModelSerializer):
-
-    class Meta:
-        model = Payment
-
-        fields = [
-            'id',
-            'payment_method',
-            'transaction_id',
-            'amount',
-            'payment_status',
-            'payment_date',
-            'created_at',
-            'updated_at',
-        ]
-
-        read_only_fields = fields
-
-
-# =========================================
-# 5. ADMIN ORDER STATUS HISTORY SERIALIZER
-# =========================================
+# 3. ADMIN ORDER STATUS HISTORY SERIALIZER
 
 class AdminOrderStatusHistorySerializer(serializers.ModelSerializer):
 
@@ -126,9 +71,40 @@ class AdminOrderStatusHistorySerializer(serializers.ModelSerializer):
         read_only_fields = fields
 
 
-# =========================================
-# 6. ADMIN ORDER CANCELLATION SERIALIZER
-# =========================================
+# 4. ADMIN ORDER ITEM SERIALIZER
+
+class AdminOrderItemSerializer(serializers.ModelSerializer):
+
+    status_history = AdminOrderStatusHistorySerializer(
+        many=True,
+        read_only=True
+    )
+
+    class Meta:
+        model = OrderItem
+
+        fields = [
+            'id',
+            'product',
+            'product_name',
+            'product_size',
+            'product_size_value',
+            'original_unit_price',
+            'quantity',
+            'unit_price',
+            'subtotal',
+            'status',
+            'status_history',
+            'payment_status',
+            'delivered_at',
+            'created_at',
+        ]
+
+        read_only_fields = fields
+
+
+
+# 5. ADMIN ORDER CANCELLATION SERIALIZER
 
 class AdminOrderCancellationSerializer(serializers.ModelSerializer):
 
@@ -156,15 +132,43 @@ class AdminOrderCancellationSerializer(serializers.ModelSerializer):
         return None
 
 
-# =========================================
-# 7. ADMIN ORDER LIST SERIALIZER
-# =========================================
+
+
+
+
+
+# ADMIN ORDER RETURN REQUEST SERIALIZER
+
+class AdminOrderReturnRequestSerializer(serializers.ModelSerializer):
+
+    product_name = serializers.CharField(
+        source='order_item.product_name',
+        read_only=True
+    )
+
+    class Meta:
+        model = ReturnRequest
+
+        fields = [
+            'id',
+            'order_item',
+            'product_name',
+            'user',
+            'reason',
+            'additional_comments',
+            'quantity',
+            'return_status',
+            'requested_at',
+            'approved_at',
+        ]
+
+        read_only_fields = fields
+
+# 6. ADMIN ORDER LIST SERIALIZER
 
 class AdminOrderListSerializer(serializers.ModelSerializer):
 
-    user = AdminOrderUserSerializer(
-        read_only=True
-    )
+    user = AdminOrderUserSerializer(read_only=True)
 
     class Meta:
         model = Order
@@ -183,15 +187,11 @@ class AdminOrderListSerializer(serializers.ModelSerializer):
         read_only_fields = fields
 
 
-# =========================================
-# 8. ADMIN ORDER DETAIL SERIALIZER
-# =========================================
+# 7. ADMIN ORDER DETAIL SERIALIZER
 
 class AdminOrderDetailSerializer(serializers.ModelSerializer):
 
-    user = AdminOrderUserSerializer(
-        read_only=True
-    )
+    user = AdminOrderUserSerializer(read_only=True)
 
     shipping_address = AdminOrderAddressSerializer(
         read_only=True
@@ -202,12 +202,7 @@ class AdminOrderDetailSerializer(serializers.ModelSerializer):
         read_only=True
     )
 
-    payments = AdminPaymentSerializer(
-        many=True,
-        read_only=True
-    )
-
-    status_history = AdminOrderStatusHistorySerializer(
+    return_requests = AdminOrderReturnRequestSerializer(
         many=True,
         read_only=True
     )
@@ -223,135 +218,144 @@ class AdminOrderDetailSerializer(serializers.ModelSerializer):
         fields = [
             'id',
             'order_number',
-
-            # Customer details
             'user',
-
-            # Amount details
             'subtotal_amount',
             'shipping_fee',
             'discount_amount',
             'wallet_deduction',
             'total_amount',
-
-            # Payment details
             'payment_method',
             'payment_status',
-
-            # Order status
             'order_status',
-
-            # Shipping address
             'shipping_address',
-
-            # Related information
             'items',
-            'payments',
-            'status_history',
             'cancellations',
-
-            # Timestamps
+            'return_requests',
             'created_at',
             'updated_at',
         ]
 
         read_only_fields = fields
 
-# =========================================
-# 9. ADMIN ORDER STATUS UPDATE SERIALIZER
-# =========================================
 
-class AdminOrderStatusUpdateSerializer(serializers.ModelSerializer):
+# 8. ADMIN INDIVIDUAL ITEM STATUS UPDATE
 
-    class Meta:
-        model = Order
-        fields = ['order_status']
+class AdminOrderItemStatusUpdateSerializer(serializers.Serializer):
 
-    def validate_order_status(self, value):
+    order_item_id = serializers.IntegerField(
+        required=True
+    )
 
-        instance = self.instance
+    status = serializers.ChoiceField(
+        choices=OrderItem.ITEM_STATUS_CHOICES,
+        required=True
+    )
 
-        # Cancellation must use the dedicated cancellation API
-        if value == 'Cancelled':
-            raise serializers.ValidationError(
-                'Use the order cancellation option to cancel an order.'
-            )
+    def validate(self, attrs):
 
-        # Only allow the immediate next status
-        next_status = {
-            'Pending': 'Processing',
-            'Processing': 'Shipped',
-            'Shipped': 'Delivered',
-        }
+        order = self.context['order']
 
-        expected_status = next_status.get(instance.order_status)
+        order_item_id = attrs['order_item_id']
+        new_status = attrs['status']
 
-        if expected_status is None:
-            raise serializers.ValidationError(
-                'This order cannot be moved to another status.'
-            )
+        order_item = OrderItem.objects.filter(
+            id=order_item_id,
+            order=order
+        ).first()
 
-        if value != expected_status:
-            raise serializers.ValidationError(
-                f'Next allowed status is {expected_status}.'
-            )
+        if not order_item:
 
-        return value
+            raise serializers.ValidationError({
+                'order_item_id': 'Invalid product for this order.'
+            })
 
-    @transaction.atomic
-    def update(self, instance, validated_data):
-
-        new_status = validated_data['order_status']
-        old_status = instance.order_status
+        old_status = order_item.status
 
         if old_status == new_status:
-            return instance
 
-        instance.order_status = new_status
+            raise serializers.ValidationError({
+                'status': 'This product already has this status.'
+            })
 
-        update_fields = [
-            'order_status',
-            'updated_at',
-        ]
+        allowed_transitions = {
+            'Pending': ['Processing'],
+            'Processing': ['Shipped'],
+            'Shipped': ['Delivered'],
+            'Delivered': [],
+            'Cancelled': [],
+            'Returned': [],
+        }
 
-        # COD order delivered → payment becomes Paid
-        if (
-            new_status == 'Delivered'
-            and instance.payment_method == 'COD'
-        ):
-            instance.payment_status = 'Paid'
-            update_fields.append('payment_status')
-
-            Payment.objects.filter(
-                order=instance,
-                payment_method='COD'
-            ).update(
-                payment_status='Paid',
-                amount=instance.total_amount
-            )
-
-        instance.save(update_fields=update_fields)
-
-        # History only when the actual order status changes
-        OrderStatusHistory.objects.create(
-            order=instance,
-            status=new_status,
-            notes=f'Status changed from {old_status} to {new_status}.'
+        allowed_next_statuses = allowed_transitions.get(
+            old_status,
+            []
         )
 
-        return instance
+        if new_status not in allowed_next_statuses:
+
+            raise serializers.ValidationError({
+                'status': (
+                    f'Cannot change product status from '
+                    f'{old_status} to {new_status}.'
+                )
+            })
+
+        attrs['order_item'] = order_item
+
+        return attrs
+
+
 # =========================================
-# 10. ADMIN ORDER CANCELLATION INPUT SERIALIZER
+# 9. ADMIN INDIVIDUAL PRODUCT CANCELLATION
 # =========================================
 
 class AdminOrderCancellationCreateSerializer(serializers.Serializer):
 
     order_item_id = serializers.IntegerField(
-        required=False,
-        allow_null=True
+        required=True
     )
 
     reason = serializers.CharField(
         required=True,
-        allow_blank=False
+        allow_blank=False,
+        trim_whitespace=True
     )
+
+    def validate(self, attrs):
+
+        order = self.context['order']
+
+        order_item = OrderItem.objects.filter(
+            id=attrs['order_item_id'],
+            order=order,
+            status__in=[
+                'Pending',
+                'Processing',
+            ]
+        ).first()
+
+        if not order_item:
+
+            raise serializers.ValidationError({
+                'order_item_id': (
+                    'This product is not eligible for cancellation. '
+                    'Only Pending or Processing products can be cancelled.'
+                )
+            })
+
+        already_cancelled = OrderCancellation.objects.filter(
+            order=order,
+            order_item=order_item
+        ).exists()
+
+        if already_cancelled:
+
+            raise serializers.ValidationError({
+                'order_item_id': (
+                    'This product has already been cancelled.'
+                )
+            })
+
+        attrs['order_item'] = order_item
+
+        return attrs
