@@ -11,7 +11,7 @@ import Wishlist from '../pages/user/Wishlist/Wishlist'
 
 import AddressBook from '../pages/user/Address/AddressBook'
 import CoupensReferrals from '../pages/user/CoupenReferral/CoupensReferrals'
-import MyWallet from '../pages/user/Wallet/MyWallet'
+import MyWallet from '../pages/user/Wallet/Wallet'
 import Signout from '../pages/user/Signout/Signout'
 
 import MyProfile from '../pages/user/Profile/MyProfile'
@@ -41,6 +41,7 @@ import ProductInfo from '../pages/user/Category/ProductInfo'
 
 import Checkout from '../pages/user/checkout/Checkout'
 import OrderSuccess from '../pages/user/checkout/OrderSuccess'
+import RetryPayment from '../pages/user/checkout/RetryPayment'
 
 
 
@@ -88,6 +89,10 @@ function UserRoutes() {
             <Route path="/cart" element={<Cart />} />
             <Route path='/checkout' element={<Checkout/>}/>
             <Route path='/checkout/order-success' element={<OrderSuccess/>}/>
+            <Route
+                path="/checkout/retry-payment"
+                element={<RetryPayment />}
+            />
 
 
             <Route path="/wallet" element={<MyWallet />} />

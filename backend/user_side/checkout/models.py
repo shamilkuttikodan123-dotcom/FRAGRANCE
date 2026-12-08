@@ -3,7 +3,7 @@ from django.db import models
 from django.conf import settings
 from django.utils import timezone
 import uuid
-
+from admin_side.coupons.models import Coupon
 
 # ORDER NUMBER GENERATOR
 
@@ -12,6 +12,41 @@ def generate_order_number():
     unique_id = uuid.uuid4().hex[:12].upper()
 
     return f"FRG-{date}-{unique_id}"
+
+
+
+
+class AppliedCoupon(models.Model):
+
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='applied_coupon'
+    )
+
+    coupon = models.ForeignKey(
+        Coupon,
+        on_delete=models.PROTECT,
+        related_name='applied_coupons'
+    )
+
+    created_at = models.DateTimeField(
+        auto_now_add=True
+    )
+
+    updated_at = models.DateTimeField(
+        auto_now=True
+    )
+
+    class Meta:
+        db_table = 'applied_coupons'
+
+    def __str__(self):
+        return f"{self.user} - {self.coupon.coupon_code}"
+
+
+
+
 
 
 # ORDER MODEL
@@ -34,7 +69,8 @@ class Order(models.Model):
 
     PAYMENT_METHOD_CHOICES = [
         ('COD', 'Cash on Delivery'),
-        ('ONLINE', 'Online Payment'),
+        ('RAZORPAY', 'razorpay'),
+         ('WALLET', 'Wallet'),
     ]
 
     PAYMENT_STATUS_CHOICES = [
@@ -42,12 +78,18 @@ class Order(models.Model):
             ('Paid', 'Paid'),
             ('Failed', 'Failed'),
             ('Refunded', 'Refunded'),
+            ('Partially Refunded', 'Partially Refunded'),
         ]
     
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.PROTECT,
         related_name='orders'
+    )
+
+    idempotency_key = models.UUIDField(
+        null=True,
+        blank=True
     )
 
     order_number = models.CharField(
@@ -70,6 +112,48 @@ class Order(models.Model):
 
     payment_status = models.CharField( max_length=30, choices=PAYMENT_STATUS_CHOICES,  default='Pending' )
 
+    coupon = models.ForeignKey(
+    Coupon,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name='orders'
+    )
+
+    coupon_discount_amount = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        default=0
+    )
+
+    razorpay_order_id = models.CharField(
+        max_length=100,
+        null=True,
+        blank=True,
+        unique=True
+    )
+
+    razorpay_payment_id = models.CharField(
+        max_length=100,
+        null=True,
+        blank=True,
+        unique=True
+    )
+
+
+    class ReservationStatus(models.TextChoices):
+        NONE = 'none', 'Not Reserved'
+        RESERVED = 'reserved', 'Reserved'
+        COMMITTED = 'committed', 'Committed'
+        RELEASED = 'released', 'Released'
+
+
+    reservation_status = models.CharField(
+        max_length=20,
+        choices=ReservationStatus.choices,
+        default=ReservationStatus.NONE
+    )
+
     order_status = models.CharField(max_length=30, choices=ORDER_STATUS_CHOICES, default='Pending')
 
     created_at = models.DateTimeField(auto_now_add=True)
@@ -79,6 +163,13 @@ class Order(models.Model):
     class Meta:
         db_table = 'orders'
         ordering = ['-created_at']
+        constraints = [
+            models.UniqueConstraint(
+                fields=["user", "idempotency_key"],
+                condition=models.Q(idempotency_key__isnull=False),
+                name="unique_user_order_idempotency_key"
+            ),
+        ]
 
     def __str__(self):
         return self.order_number
@@ -185,6 +276,11 @@ class OrderItem(models.Model):
     payment_status = models.CharField( max_length=30, choices=ITEM_PAYMENT_STATUS_CHOICES,default='Pending' )
 
     subtotal = models.DecimalField( max_digits=10, decimal_places=2)
+    coupon_discount_amount = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        default=0
+    )
 
     delivered_at = models.DateTimeField(null=True, blank=True  )
 
@@ -288,6 +384,11 @@ class ReturnRequest(models.Model):
         default='Requested'
     )
 
+    refund_amount = models.DecimalField(
+        max_digits=12,
+        decimal_places=2
+    )
+
     quantity = models.PositiveIntegerField()
 
     requested_at = models.DateTimeField(auto_now_add=True)
@@ -304,6 +405,16 @@ class ReturnRequest(models.Model):
     class Meta:
         db_table = 'returns'
         ordering = ['-requested_at']
+
+        constraints = [
+            models.CheckConstraint(
+                condition=(
+                    ~models.Q(return_status='Approved') |
+                    models.Q(refund_amount__gt=0)
+                ),
+                name='approved_return_refund_positive'
+            )
+        ]
 
     def __str__(self):
         return f"{self.order.order_number} - {self.return_status}"
@@ -352,3 +463,197 @@ class OrderCancellation(models.Model):
 
     def __str__(self):
         return f"{self.order.order_number} - {self.cancelled_by}"
+
+
+
+
+class Wallet(models.Model):
+
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='wallet'
+    )
+
+    balance = models.DecimalField(
+        max_digits=12,
+        decimal_places=2,
+        default=0
+    )
+
+    is_active = models.BooleanField(default=True)
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = 'wallets'
+
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(balance__gte=0),
+                name='wallet_balance_nonnegative'
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.user} - ₹{self.balance}"
+
+
+
+
+
+
+
+
+
+class WalletTransaction(models.Model):
+
+    class TransactionType(models.TextChoices):
+        CREDIT = 'CREDIT', 'Credit'
+        DEBIT = 'DEBIT', 'Debit'
+
+    class TransactionReason(models.TextChoices):
+        DEPOSIT = 'DEPOSIT', 'Wallet Deposit'
+        ORDER_PAYMENT = 'ORDER_PAYMENT', 'Order Payment'
+        CANCELLATION_REFUND = 'CANCELLATION_REFUND', 'Cancellation Refund'
+        RETURN_REFUND = 'RETURN_REFUND', 'Return Refund'
+        REFERRAL_REWARD = 'REFERRAL_REWARD', 'Referral Reward'
+
+
+    class TransactionStatus(models.TextChoices):
+        PENDING = 'PENDING', 'Pending'
+        SUCCESS = 'SUCCESS', 'Success'
+        FAILED = 'FAILED', 'Failed'
+
+
+
+    wallet = models.ForeignKey(
+        Wallet,
+        on_delete=models.PROTECT,
+        related_name='transactions'
+    )
+
+    transaction_type = models.CharField(
+        max_length=10,
+        choices=TransactionType.choices
+    )
+
+
+    
+    status = models.CharField(
+        max_length=10,
+        choices=TransactionStatus.choices,
+        default=TransactionStatus.PENDING
+    )
+
+    idempotency_key = models.UUIDField(
+        default=uuid.uuid4,
+        unique=True,
+        editable=False
+    )
+
+    related_order_item = models.ForeignKey(
+        OrderItem,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name='wallet_transactions'
+    )
+
+
+    related_cancellation = models.ForeignKey(
+        OrderCancellation,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='wallet_transactions'
+    )
+
+    reason = models.CharField(
+        max_length=30,
+        choices=TransactionReason.choices
+    )
+
+    amount = models.DecimalField(
+        max_digits=12,
+        decimal_places=2
+    )
+
+    description = models.CharField(
+        max_length=255,
+        blank=True
+    )
+
+    reference = models.UUIDField(
+        default=uuid.uuid4,
+        unique=True,
+        editable=False
+    )
+
+    related_order = models.ForeignKey(
+        Order,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='wallet_transactions'
+    )
+
+    related_return = models.ForeignKey(
+        ReturnRequest,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='wallet_transactions'
+    )
+
+    razorpay_order_id = models.CharField(
+        max_length=100,
+        null=True,
+        blank=True,
+        unique=True
+    )
+
+    razorpay_payment_id = models.CharField(
+        max_length=100,
+        null=True,
+        blank=True,
+        unique=True
+    )
+
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = 'wallet_transactions'
+        ordering = ['-created_at']
+
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(amount__gt=0),
+                name='wallet_transaction_amount_positive'
+            ),
+
+            models.UniqueConstraint(
+                fields=['related_order_item'],
+                condition=models.Q(
+                    transaction_type='CREDIT',
+                    status='SUCCESS',
+                    related_order_item__isnull=False
+                ),
+                name='unique_successful_order_item_refund'
+            ),
+
+            models.UniqueConstraint(
+                fields=['related_order'],
+                condition=models.Q(
+                    transaction_type='DEBIT',
+                    reason='ORDER_PAYMENT',
+                    status='SUCCESS',
+                    related_order__isnull=False
+                ),
+                name='unique_successful_wallet_order_payment'
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.transaction_type} - ₹{self.amount}"

@@ -9,6 +9,9 @@ import cartReducer from '../features/user/cartSlice'
 import wishlistReducer from '../features/user/wishlistSlice'
 import checkoutReducer from '../features/user/checkoutSlice'
 import orderReducer from '../features/user/orderSlice'
+import walletReducer from '../features/user/walletSlice'
+import userCouponReducer from "../features/user/couponSlice";
+import userReferralReducer from "../features/user/referralSlice";
 //admin
 import adminAuthReducer from '../features/adminfeatures/adminAuthSlice'
 import customerReducer from '../features/adminfeatures/customerSlice'
@@ -17,6 +20,8 @@ import productReducer from '../features/adminfeatures/productSlice'
 import adminOrderReducer  from '../features/adminfeatures/adminOrderSlice'
 import adminReturnsReducer from '../features/adminfeatures/adminReturnSlice'
 import adminReviewReducer from '../features/adminfeatures/adminReviewSlice'
+import adminCouponReducer from '../features/adminfeatures/couponSlice'
+import adminReferralsReducer from "../features/adminfeatures/referralSlice";
 const store =configureStore({
     reducer:{
         banner:bannerreducer,
@@ -36,6 +41,11 @@ const store =configureStore({
         orders: orderReducer,
         adminReturns: adminReturnsReducer,
         adminReview:adminReviewReducer,
+        wallet: walletReducer,
+        adminCoupons: adminCouponReducer,
+        userCoupons: userCouponReducer,
+        adminReferrals: adminReferralsReducer,
+        userReferral: userReferralReducer,
 
 
     }

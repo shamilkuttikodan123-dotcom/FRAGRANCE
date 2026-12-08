@@ -1254,3 +1254,92 @@ padding: 112px 24px 76px;
     font-weight: 600;
     cursor: default;
 }
+
+.checkout-coupon-section {
+    margin: 18px 0;
+    padding: 15px 0;
+    border-top: 1px solid rgba(212, 175, 55, 0.2);
+    border-bottom: 1px solid rgba(212, 175, 55, 0.2);
+}
+
+.checkout-coupon-input {
+    display: flex;
+    gap: 8px;
+}
+
+.checkout-coupon-input input {
+    flex: 1;
+    min-width: 0;
+    padding: 11px;
+    background: #242324;
+    color: #e5e2e3;
+    border: 1px solid #555;
+    border-radius: 5px;
+    outline: none;
+}
+
+.checkout-coupon-input input:focus {
+    border-color: #d4af37;
+}
+
+.checkout-coupon-input button,
+.checkout-applied-coupon button {
+    padding: 10px 15px;
+    background: #d4af37;
+    color: #171617;
+    border: none;
+    border-radius: 5px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.checkout-coupon-input button:disabled,
+.checkout-applied-coupon button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.checkout-view-coupons-btn {
+    margin-top: 12px;
+    padding: 0;
+    background: transparent;
+    border: none;
+    color: #d4af37;
+    cursor: pointer;
+    font-size: 13px;
+}
+
+.checkout-applied-coupon {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.checkout-applied-coupon div {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.checkout-applied-coupon span {
+    color: #aaa;
+    font-size: 12px;
+}
+
+.checkout-applied-coupon strong {
+    color: #d4af37;
+    letter-spacing: 1px;
+}
+
+.checkout-applied-coupon button {
+    background: transparent;
+    color: #e58b8b;
+    border: 1px solid #e58b8b;
+}
+
+.checkout-coupon-error {
+    color: #e58b8b;
+    font-size: 12px;
+    margin-top: 10px;
+}

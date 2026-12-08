@@ -108,6 +108,8 @@ def update_order_payment_status(order):
 
     Rules:
     - Cancelled items are ignored.
+    - All remaining items Refunded -> Refunded
+    - Some remaining items Refunded -> Partially Refunded
     - All remaining items Paid -> Paid
     - Any remaining item not Paid -> Pending
     - All items Cancelled -> Pending
@@ -120,6 +122,18 @@ def update_order_payment_status(order):
     # All products cancelled
     if not active_items.exists():
         new_payment_status = 'Pending'
+
+    # All remaining products refunded
+    elif not active_items.exclude(
+        payment_status='Refunded'
+    ).exists():
+        new_payment_status = 'Refunded'
+
+    # Some remaining products refunded
+    elif active_items.filter(
+        payment_status='Refunded'
+    ).exists():
+        new_payment_status = 'Partially Refunded'
 
     # At least one remaining product is not Paid
     elif active_items.exclude(

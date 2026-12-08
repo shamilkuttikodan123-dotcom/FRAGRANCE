@@ -18,6 +18,10 @@ function OrderSuccess() {
         response ||
         {};
 
+
+        console.log("ORDER SUCCESS DATA:", order);
+        console.log("PAYMENT METHOD:", order?.payment_method);
+
     const orderNumber = order?.order_number || "Your order is confirmed";
     const orderId = order?.id;
     const totalAmount = order?.total_amount ?? order?.total ?? null;

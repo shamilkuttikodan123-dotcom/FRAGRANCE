@@ -11,7 +11,7 @@ function Signup() {
     const navigate=useNavigate()
     const [showPassword, setShowPassword] = useState(false);
     const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-    const { register,handleSubmit, watch,formState: { errors }} = useForm();
+    const { register,handleSubmit, watch,getValues,formState: { errors }} = useForm();
     const {loading,error} =useSelector((state)=>state.auth)
     const dispatch=useDispatch()
 
@@ -25,7 +25,8 @@ function Signup() {
             email: data.email,
             phone_number: data.phoneNumber,
             password: data.password,
-            confirm_password: data.confirmPassword
+            confirm_password: data.confirmPassword,
+            referred_by_code: data.referredByCode?.trim().toUpperCase() || ""
         };
         try {
             await dispatch(signupUser(userData)).unwrap();
@@ -39,15 +40,28 @@ function Signup() {
         }
     };
 
-    const handleGoogleSuccess = async (credentialResponse) => {
-        try {
-            const credential = credentialResponse.credential;
-            await dispatch(googleSignupUser(credential)).unwrap();
-            navigate('/');
-        } catch (err) {
-            console.log("Google Signup Failed:", err);
-        }
-    };
+const handleGoogleSuccess = async (credentialResponse) => {
+    try {
+        const credential = credentialResponse.credential;
+
+        const referred_by_code =
+            getValues("referredByCode")?.trim().toUpperCase() || "";
+
+        await dispatch(
+            googleSignupUser({
+                credential,
+                referred_by_code
+            })
+        ).unwrap();
+
+        navigate("/");
+
+    } catch (err) {
+        console.log("Google Signup Failed:", err);
+    }
+};
+
+
     const handleGoogleError = () => {
         console.log("Google Login Failed");
     };
@@ -200,6 +214,26 @@ function Signup() {
                     {errors.confirmPassword && (
                         <p className="error">{errors.confirmPassword.message}</p>
                     )}
+
+
+
+                        <div className="form-group">
+                            <label>Referral Code (Optional)</label>
+
+                            <input
+                                type="text"
+                                placeholder="Enter referral code"
+                                {...register("referredByCode")}
+                            />
+
+                            {error?.referred_by_code && (
+                                <p className="error">
+                                    {error.referred_by_code[0]}
+                                </p>
+                            )}
+                        </div>
+
+
                 </div>
 
                         <button type="submit" disabled={loading}>

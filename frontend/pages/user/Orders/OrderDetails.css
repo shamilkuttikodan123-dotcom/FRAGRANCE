@@ -1871,3 +1871,24 @@
         transition-duration: 0.01ms !important;
     }
 }
+
+
+
+
+
+
+.order-retry-payment-btn {
+    padding: 11px 20px;
+    background: #D4AF37;
+    color: #131314;
+    border: 1px solid #D4AF37;
+    border-radius: 6px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.25s ease;
+}
+
+.order-retry-payment-btn:hover {
+    background: #f2ca50;
+    border-color: #f2ca50;
+}

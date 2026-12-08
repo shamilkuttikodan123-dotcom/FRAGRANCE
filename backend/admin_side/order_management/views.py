@@ -2,7 +2,7 @@
 from decimal import Decimal
 
 from django.db import transaction
-from django.db.models import Q
+from django.db.models import Q, Count
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 
@@ -21,7 +21,7 @@ from user_side.checkout.models import (
 )
 
 from admin_side.products.models import Product, ProductSize
-
+from user_side.wallet.services import refund_to_wallet
 from .serializers import (
     AdminOrderListSerializer,
     AdminOrderDetailSerializer,
@@ -30,7 +30,6 @@ from .serializers import (
 )
 from .services import update_order_payment_status,update_order_status
 from admin_side.admin_auth.permission import IsCustomAdmin
-from django.db.models import Q, Count
 
 
 # 1. ORDER PAGINATION
@@ -352,42 +351,43 @@ class AdminOrderCancellationAPIView(APIView):
 
         with transaction.atomic():
 
-            # LOCK ORDER
+            # ---------------------------------
+            # 1. LOCK ORDER
+            # ---------------------------------
 
             order = get_object_or_404(
                 Order.objects.select_for_update(),
                 order_number=order_id
             )
 
-            # VALIDATE REQUEST
+            # ---------------------------------
+            # 2. VALIDATE REQUEST
+            # ---------------------------------
 
             serializer = AdminOrderCancellationCreateSerializer(
                 data=request.data,
-                context={
-                    'order': order
-                }
+                context={"order": order}
             )
 
-            serializer.is_valid(
-                raise_exception=True
-            )
+            serializer.is_valid(raise_exception=True)
 
-            validated_item = serializer.validated_data['order_item']
-            reason = serializer.validated_data['reason']
+            validated_item = serializer.validated_data["order_item"]
+            reason = serializer.validated_data["reason"]
 
-            # LOCK ORDER ITEM
+            # ---------------------------------
+            # 3. LOCK ORDER ITEM
+            # ---------------------------------
 
             order_item = get_object_or_404(
                 OrderItem.objects.select_for_update(),
                 id=validated_item.id,
                 order=order,
-                status__in=[
-                    'Pending',
-                    'Processing',
-                ]
+                status__in=["Pending", "Processing"]
             )
 
-            # CHECK DUPLICATE CANCELLATION
+            # ---------------------------------
+            # 4. CHECK DUPLICATE CANCELLATION
+            # ---------------------------------
 
             if OrderCancellation.objects.filter(
                 order=order,
@@ -395,73 +395,64 @@ class AdminOrderCancellationAPIView(APIView):
             ).exists():
 
                 raise ValidationError({
-                    'order_item_id': (
-                        'This product has already been cancelled.'
+                    "order_item_id": (
+                        "This product has already been cancelled."
                     )
                 })
 
-            # VALIDATE ORIGINAL PRICE
+            # ---------------------------------
+            # 5. VALIDATE ORIGINAL PRICE
+            # ---------------------------------
 
             if order_item.original_unit_price is None:
 
                 raise ValidationError({
-                    'detail': (
-                        'Original product price is unavailable '
-                        'for this order item.'
-                    )
+                    "detail": "Original product price is unavailable."
                 })
 
-            # CALCULATE CANCELLED AMOUNT
+            # ---------------------------------
+            # 6. CALCULATE ITEM AMOUNTS
+            # ---------------------------------
 
             original_item_total = (
                 order_item.original_unit_price
                 * order_item.quantity
-            ).quantize(Decimal('0.01'))
+            ).quantize(Decimal("0.01"))
 
             cancelled_discount = (
-                original_item_total
-                - order_item.subtotal
-            ).quantize(Decimal('0.01'))
+                original_item_total - order_item.subtotal
+            ).quantize(Decimal("0.01"))
+
+            item_coupon_discount = (
+                order_item.coupon_discount_amount
+            ).quantize(Decimal("0.01"))
+
+            if cancelled_discount < Decimal("0.00"):
+
+                raise ValidationError({
+                    "detail": "Invalid product discount calculation."
+                })
+
+            if (
+                item_coupon_discount < Decimal("0.00")
+                or item_coupon_discount > order_item.subtotal
+            ):
+
+                raise ValidationError({
+                    "detail": "Invalid item coupon discount allocation."
+                })
+
+            # Actual amount paid for this item after coupon.
+            refund_amount = (
+                order_item.subtotal - item_coupon_discount
+            ).quantize(Decimal("0.01"))
 
             # ---------------------------------
-            # UPDATE ORDER AMOUNTS
+            # 7. RESTORE PRODUCT STOCK
             # ---------------------------------
-
-            order.subtotal_amount = max(
-                Decimal('0.00'),
-                order.subtotal_amount - original_item_total
-            )
-
-            order.discount_amount = max(
-                Decimal('0.00'),
-                order.discount_amount - cancelled_discount
-            )
-
-            order.total_amount = (
-                order.subtotal_amount
-                - order.discount_amount
-                + order.shipping_fee
-                - order.wallet_deduction
-            ).quantize(Decimal('0.01'))
-
-            # Prevent negative payable amount.
-            order.total_amount = max(
-                Decimal('0.00'),
-                order.total_amount
-            )
-
-            order.save(
-                update_fields=[
-                    'subtotal_amount',
-                    'discount_amount',
-                    'total_amount',
-                    'updated_at'
-                ]
-            )
-
-            # LOCK PRODUCT SIZE
 
             product_size = None
+            product = None
 
             if order_item.product_size_id:
 
@@ -469,103 +460,189 @@ class AdminOrderCancellationAPIView(APIView):
                     id=order_item.product_size_id
                 ).first()
 
-            # LOCK PRODUCT
-
-            product = None
-
             if order_item.product_id:
 
                 product = Product.objects.select_for_update().filter(
                     id=order_item.product_id
                 ).first()
 
-            # RESTORE PRODUCT SIZE STOCK
-
             if product_size:
 
                 product_size.stock_quantity += order_item.quantity
 
                 product_size.save(
-                    update_fields=[
-                        'stock_quantity'
-                    ]
+                    update_fields=["stock_quantity"]
                 )
-
-            # RESTORE PRODUCT TOTAL STOCK
 
             if product:
 
                 product.product_total_quantity += order_item.quantity
 
                 product.status = (
-                    'In Stock'
+                    "In Stock"
                     if product.product_total_quantity > 0
-                    else 'Out of Stock'
+                    else "Out of Stock"
                 )
 
                 product.save(
                     update_fields=[
-                        'product_total_quantity',
-                        'status'
+                        "product_total_quantity",
+                        "status"
                     ]
                 )
 
-            # MARK ITEM AS CANCELLED
+            # ---------------------------------
+            # 8. MARK ITEM CANCELLED
+            # ---------------------------------
 
             old_status = order_item.status
 
-            order_item.status = 'Cancelled'
+            order_item.status = "Cancelled"
 
             order_item.save(
-                update_fields=[
-                    'status'
-                ]
+                update_fields=["status"]
             )
 
-            # CREATE PRODUCT CANCELLATION HISTORY
+            # ---------------------------------
+            # 9. CREATE CANCELLATION RECORD
+            # ---------------------------------
 
-            OrderStatusHistory.objects.create(
-                order_item=order_item,
-                status='Cancelled',
-                notes=(
-                    f'Product status changed from '
-                    f'{old_status} to Cancelled by Admin.'
-                )
-            )
-
-            # CREATE CANCELLATION RECORD
-
-            OrderCancellation.objects.create(
+            cancellation = OrderCancellation.objects.create(
                 order=order,
                 order_item=order_item,
-                cancelled_by='Admin',
+                cancelled_by="Admin",
                 reason=reason
             )
 
-            # AUTOMATICALLY UPDATE MAIN ORDER
+            # ---------------------------------
+            # 10. CREATE STATUS HISTORY
+            # ---------------------------------
 
-            updated_order_status = update_order_status(
-                order
+            OrderStatusHistory.objects.create(
+                order_item=order_item,
+                status="Cancelled",
+                notes=(
+                    f"Product status changed from "
+                    f"{old_status} to Cancelled by Admin."
+                )
             )
 
+            # ---------------------------------
+            # 11. WALLET REFUND
+            # ---------------------------------
 
+            refund_result = refund_to_wallet(
+                order_item_id=order_item.id,
+                amount=refund_amount,
+                reason="CANCELLATION_REFUND",
+                related_cancellation=cancellation,
+                description=(
+                    f"Cancellation refund for order {order.order_number}"
+                )
+            )
 
-            # AUTOMATICALLY UPDATE ORDER PAYMENT
+            # ---------------------------------
+            # 12. UPDATE ORDER AMOUNTS
+            # ---------------------------------
+
+            # Remove cancelled item's original amount.
+            order.subtotal_amount = max(
+                Decimal("0.00"),
+                order.subtotal_amount - original_item_total
+            )
+
+            # Remove cancelled item's product offer discount.
+            order.discount_amount = max(
+                Decimal("0.00"),
+                order.discount_amount - cancelled_discount
+            )
+
+            # Remove cancelled item's allocated coupon share.
+            order.coupon_discount_amount = max(
+                Decimal("0.00"),
+                order.coupon_discount_amount - item_coupon_discount
+            )
+
+            # For wallet orders, adjust the amount retained
+            # in the original wallet deduction.
+            if (
+                order.payment_method == "WALLET"
+                and refund_result.get("success")
+                and not refund_result.get("already_refunded")
+            ):
+
+                order.wallet_deduction = max(
+                    Decimal("0.00"),
+                    order.wallet_deduction - refund_amount
+                )
+
+            # Recalculate remaining order payable amount.
+            order.total_amount = (
+                order.subtotal_amount
+                - order.discount_amount
+                - order.coupon_discount_amount
+                + order.shipping_fee
+                - order.wallet_deduction
+            )
+
+            order.total_amount = max(
+                Decimal("0.00"),
+                order.total_amount
+            ).quantize(Decimal("0.01"))
+
+            order.save(
+                update_fields=[
+                    "subtotal_amount",
+                    "discount_amount",
+                    "coupon_discount_amount",
+                    "wallet_deduction",
+                    "total_amount",
+                    "updated_at"
+                ]
+            )
+
+            # ---------------------------------
+            # 13. UPDATE ORDER PAYMENT STATUS
+            # ---------------------------------
 
             updated_payment_status = update_order_payment_status(
                 order
             )
 
+            # ---------------------------------
+            # 14. UPDATE MAIN ORDER STATUS
+            # ---------------------------------
+
+            updated_order_status = update_order_status(
+                order
+            )
+
+        # ---------------------------------
+        # 15. RESPONSE
+        # ---------------------------------
 
         return Response(
             {
-                'success': True,
-                'message': 'Product cancelled successfully.',
-                'order_item_id': order_item.id,
-                'item_status': order_item.status,
-                'order_status': updated_order_status,
-                'total_amount': order.total_amount,
-                'order_payment_status': updated_payment_status,
+                "success": True,
+                "message": "Product cancelled successfully.",
+
+                "order_item_id": order_item.id,
+                "product_name": order_item.product_name,
+
+                "item_status": order_item.status,
+                "item_payment_status": order_item.payment_status,
+
+                "refund": refund_result,
+                "refund_amount": refund_amount,
+
+                "order_status": updated_order_status,
+                "order_payment_status": updated_payment_status,
+
+                "subtotal_amount": order.subtotal_amount,
+                "discount_amount": order.discount_amount,
+                "coupon_discount_amount": order.coupon_discount_amount,
+                "wallet_deduction": order.wallet_deduction,
+                "total_amount": order.total_amount,
             },
             status=status.HTTP_200_OK
         )

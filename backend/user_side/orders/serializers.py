@@ -4,7 +4,8 @@ from datetime import timedelta
 from django.utils import timezone
 
 from rest_framework import serializers
-
+from decimal import Decimal
+from datetime import timedelta
 from user_side.checkout.models import (
     Order,
     OrderAddress,
@@ -195,6 +196,8 @@ class UserOrderListSerializer(serializers.ModelSerializer):
             'discount_amount',
             'shipping_fee',
             'total_amount',
+            'coupon',
+            'coupon_discount_amount',
             'items_count',
             'items',
             'created_at',
@@ -248,6 +251,8 @@ class UserOrderDetailSerializer(serializers.ModelSerializer):
             # Payment
             'payment_method',
             'payment_status',
+            'reservation_status',
+            'razorpay_order_id',
 
             # Automatically calculated order status
             'order_status',
@@ -263,6 +268,9 @@ class UserOrderDetailSerializer(serializers.ModelSerializer):
 
             # Return details
             'return_requests',
+
+            'coupon',
+            'coupon_discount_amount',
 
             # Dates
             'created_at',
@@ -434,30 +442,30 @@ class UserReturnRequestCreateSerializer(serializers.Serializer):
 
         return attrs
 
+    
     def create(self, validated_data):
 
         order = self.context['order']
-
         order_item = validated_data['order_item']
+
+        refund_amount = (
+            order_item.subtotal
+            - order_item.coupon_discount_amount
+        ).quantize(Decimal('0.01'))
 
         return ReturnRequest.objects.create(
             order=order,
             order_item=order_item,
             user=self.context['request'].user,
-
-            # Return the complete product quantity
             quantity=order_item.quantity,
-
             reason=validated_data['reason'],
-
             additional_comments=validated_data.get(
                 'additional_comments',
                 ''
             ),
-
+            refund_amount=refund_amount,
             return_status='Requested'
         )
-
 
 # 10. USER RETURN DETAIL SERIALIZER
 

@@ -12,11 +12,39 @@ import {
     clearOrderError,
     clearOrderMessage,
 } from "../../../features/user/orderSlice";
+import {
+    retryRazorpayPayment,
+    verifyRazorpayPayment,
+    updateFailedRazorpayPayment,
+} from "../../../features/user/checkoutSlice";
 import { ArrowRight } from "lucide-react";
 import { useToast } from "../../../components/Home page/common/ToastContext";
+import { fetchCart } from "../../../features/user/cartSlice";
 import "./OrderDetails.css";
 
 
+
+
+
+const loadRazorpayScript = () => {
+    return new Promise((resolve) => {
+
+        if (window.Razorpay) {
+            resolve(true);
+            return;
+        }
+
+        const script = document.createElement("script");
+
+        script.src = "https://checkout.razorpay.com/v1/checkout.js";
+
+        script.onload = () => resolve(true);
+
+        script.onerror = () => resolve(false);
+
+        document.body.appendChild(script);
+    });
+};
 // =========================================
 // 1. FORMAT PRICE
 // =========================================
@@ -265,6 +293,11 @@ const OrderDetails = () => {
         error,
     } = useSelector((state) => state.orders);
 
+    const {
+        retryingRazorpayPayment,
+        verifyingRazorpayPayment,
+    } = useSelector((state) => state.checkout);
+
     // -------------------------------------
     // LOCAL STATE
     // -------------------------------------
@@ -280,6 +313,9 @@ const OrderDetails = () => {
     const [returnReason, setReturnReason] = useState("");
 
     const [returnComments, setReturnComments] = useState("");
+
+
+    
 
 
 
@@ -332,6 +368,9 @@ const OrderDetails = () => {
         }
 
     };
+
+
+
 
 
 
@@ -495,6 +534,184 @@ const handleOpenReturn = (item) => {
     }
 
 };
+
+
+
+
+
+
+
+    const canRetryPayment =
+        selectedOrder?.payment_method === "RAZORPAY" &&
+        ["Pending", "Failed"].includes(selectedOrder?.payment_status) &&
+        String(selectedOrder?.reservation_status || "").toLowerCase() === "reserved" &&
+        selectedOrder?.items?.some(
+            (item) => item.status === "Pending"
+        );
+
+    const handleRetryPayment = async () => {
+
+        if (retryingRazorpayPayment || verifyingRazorpayPayment) {
+            return;
+        }
+
+        if (!canRetryPayment) {
+            showToast(
+                "Payment retry is no longer available for this order.",
+                "error"
+            );
+            return;
+        }
+
+        try {
+
+            // 1. Load Razorpay script
+
+            const scriptLoaded = await loadRazorpayScript();
+
+            if (!scriptLoaded) {
+                throw new Error("Unable to load Razorpay. Please try again.");
+            }
+
+            // 2. Get Razorpay order for this exact order
+
+            const razorpayOrder = await dispatch(
+                retryRazorpayPayment(selectedOrder.id)
+            ).unwrap();
+
+            // 3. Open Razorpay popup
+
+            const paymentResponse = await new Promise((resolve, reject) => {
+
+                const options = {
+
+                    key: razorpayOrder.razorpay_key_id,
+
+                    amount: razorpayOrder.amount,
+
+                    currency: razorpayOrder.currency || "INR",
+
+                    name: "FRAGRANCE",
+
+                    description: "Retry Payment",
+
+                    order_id: razorpayOrder.razorpay_order_id,
+
+                    prefill: {
+                        name: razorpayOrder.shipping_address?.full_name || "",
+                        contact: razorpayOrder.shipping_address?.phone_number || "",
+                    },
+
+                    theme: {
+                        color: "#D4AF37",
+                    },
+
+                    handler: function (response) {
+                        resolve(response);
+                    },
+
+                    modal: {
+                        ondismiss: function () {
+                            reject(
+                                new Error("Payment window was closed. You can retry again.")
+                            );
+                        },
+                    },
+                };
+
+                const razorpay = new window.Razorpay(options);
+
+                razorpay.on("payment.failed", async function (response) {
+
+                    try {
+
+                        const paymentId =
+                            response.error?.metadata?.payment_id;
+
+                        if (paymentId) {
+
+                            await dispatch(
+                                updateFailedRazorpayPayment({
+
+                                    order_id: selectedOrder.id,
+
+                                    razorpay_order_id:
+                                        razorpayOrder.razorpay_order_id,
+
+                                    razorpay_payment_id: paymentId,
+
+                                })
+                            ).unwrap();
+                        }
+
+                    } catch (error) {
+                        console.error("Payment failure update error:", error);
+                    }
+
+                    reject(
+                        new Error(
+                            response.error?.description ||
+                            "Payment failed. Please try again."
+                        )
+                    );
+                });
+
+                razorpay.open();
+            });
+
+            // 4. Verify payment
+
+            await dispatch(
+                verifyRazorpayPayment({
+
+                    order_id: selectedOrder.id,
+
+                    razorpay_order_id:
+                        paymentResponse.razorpay_order_id,
+
+                    razorpay_payment_id:
+                        paymentResponse.razorpay_payment_id,
+
+                    razorpay_signature:
+                        paymentResponse.razorpay_signature,
+
+                })
+            ).unwrap();
+
+            // 5. Refresh cart
+
+            await dispatch(fetchCart());
+
+            // 6. Refresh the same order details page
+
+            await dispatch(fetchOrderDetails(orderId)).unwrap();
+
+            showToast(
+                "Payment completed successfully!",
+                "success"
+            );
+
+        } catch (error) {
+
+            console.error("Retry payment error:", error);
+
+            const errorMessage =
+                typeof error === "string"
+                    ? error
+                    : error?.message ||
+                    "Payment could not be completed. Please try again.";
+
+            showToast(errorMessage, "error");
+
+            // Refresh the same order details
+
+            try {
+                await dispatch(fetchOrderDetails(orderId)).unwrap();
+            } catch (refreshError) {
+                console.error("Order refresh error:", refreshError);
+            }
+        }
+    };
 
     // =====================================
     // NAVIGATE TO INVOICE
@@ -711,7 +928,23 @@ const handleOpenReturn = (item) => {
 
                 <div className="order-overview-actions">
 
+                    {canRetryPayment && (
+                        <button
+                            type="button"
+                            className="order-retry-payment-btn"
+                            onClick={handleRetryPayment}
+                            disabled={retryingRazorpayPayment || verifyingRazorpayPayment}
+                        >
+                            {retryingRazorpayPayment
+                                ? "Preparing Payment..."
+                                : verifyingRazorpayPayment
+                                    ? "Verifying Payment..."
+                                    : "Retry Payment"}
+                        </button>
+                    )}
+
                     <button
+                        type="button"
                         className="order-invoice-btn"
                         onClick={handleViewInvoice}
                     >
@@ -719,8 +952,11 @@ const handleOpenReturn = (item) => {
                         View Invoice
                     </button>
 
-
                 </div>
+
+
+
+                
 
 
             </section>
@@ -1159,6 +1395,21 @@ const handleOpenReturn = (item) => {
 
                     </div>
 
+                    {Number(selectedOrder.coupon_discount_amount || 0) > 0 && (
+                        <div className="order-payment-row">
+                            <span>
+                                Coupon Discount
+                                {selectedOrder.coupon?.coupon_code
+                                    ? ` (${selectedOrder.coupon.coupon_code})`
+                                    : ""}
+                            </span>
+
+                            <strong className="order-discount-amount">
+                                - {formatPrice(selectedOrder.coupon_discount_amount)}
+                            </strong>
+                        </div>
+                    )}
+
 
                     <div className="order-payment-row">
 
@@ -1187,7 +1438,7 @@ const handleOpenReturn = (item) => {
 
                     <div className="order-payment-total">
 
-                        <span>Total Paid</span>
+                        <span>Total Amount</span>
 
                         <strong>
                             {formatPrice(selectedOrder.total_amount)}

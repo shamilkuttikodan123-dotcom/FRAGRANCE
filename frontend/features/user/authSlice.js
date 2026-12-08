@@ -33,39 +33,47 @@ export const signupUser = createAsyncThunk(
 );
 
 
-export const googleSignupUser=createAsyncThunk(
+export const googleSignupUser = createAsyncThunk(
     "signup/googleSignupUser",
-    async (credential,thunkAPI)=>{
-        try{
-            const response=await fetch(`${USER_URL}/google/`,{
-                method:'POST',
-                headers:{
-                    'content-type':'application/json'
+    async ({ credential, referred_by_code }, thunkAPI) => {
+        try {
+            const response = await fetch(`${USER_URL}/google/`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
                 },
-                body:JSON.stringify({credential:credential})
-            })
-            const data =await response.json()
-            if(!response.ok){
-                return thunkAPI.rejectWithValue(data)
+                body: JSON.stringify({
+                    credential,
+                    referred_by_code
+                })
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                return thunkAPI.rejectWithValue(data);
             }
+
             if (!data.access || !data.refresh || !data.user) {
                 return thunkAPI.rejectWithValue({
-                    message: 'Invalid authentication response.'
+                    message: "Invalid authentication response."
                 });
             }
 
-            // Save Google login session
-            localStorage.setItem('access', data.access);
-            localStorage.setItem('refresh', data.refresh);
-            localStorage.setItem('user', JSON.stringify(data.user));
+            localStorage.setItem("access", data.access);
+            localStorage.setItem("refresh", data.refresh);
+            localStorage.setItem("user", JSON.stringify(data.user));
 
-            return data
-        }catch(error){
-            return thunkAPI.rejectWithValue({message:'Something went wrong. Please try again.'})
+            return data;
 
+        } catch (error) {
+            return thunkAPI.rejectWithValue({
+                message: "Something went wrong. Please try again."
+            });
         }
     }
-)
+);
+
 
 //verify otp
 export const verifyOTP = createAsyncThunk(
@@ -135,6 +143,11 @@ export const resendOTP = createAsyncThunk(
         }
     }
 );
+
+
+
+
+
 
 
 
@@ -354,6 +367,7 @@ const authSlice = createSlice({
         resendForgotPasswordLoading: false,
         resendForgotPasswordError: null,
 
+
     },
 
     reducers: {
@@ -469,6 +483,7 @@ const authSlice = createSlice({
             state.resendLoading = false;
             state.resendError = action.payload;
             })
+
 
         .addCase(loginUser.pending, (state) => {
             state.loading = true;

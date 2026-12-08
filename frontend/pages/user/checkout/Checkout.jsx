@@ -1,14 +1,29 @@
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 
 import {
     fetchCheckoutDetails,
     placeOrder,
+    payWithWallet,
+    createRazorpayOrder,
+    verifyRazorpayPayment,
     clearCheckoutError,
+    updateFailedRazorpayPayment,
     clearPlaceOrderError,
+    applyCoupon,
+    removeAppliedCoupon,
+    clearCouponApplyError,
+    clearCouponRemoveError,
+    
 } from "../../../features/user/checkoutSlice";
+import AvailableCouponsModal from "./AvailableCouponsModal";
+import {
+    fetchUserCoupons,
+    clearCouponError,
+} from "../../../features/user/couponSlice";
+import { fetchWallet } from "../../../features/user/walletSlice";
 import { fetchCart } from "../../../features/user/cartSlice";
 import { addAddress } from "../../../features/user/addressSlice";
 import CheckoutAddressModal from "./CheckoutAddressModal";
@@ -29,6 +44,56 @@ const emptyAddress = {
     country: "India",
 };
 
+
+// =========================================
+// GENERATE IDEMPOTENCY KEY
+// =========================================
+
+const generateIdempotencyKey = () => {
+
+    if (window.crypto?.randomUUID) {
+        return window.crypto.randomUUID();
+    }
+
+    // Fallback UUID generator
+    return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(
+        /[xy]/g,
+        (character) => {
+            const random = Math.floor(Math.random() * 16);
+
+            const value =
+                character === "x"
+                    ? random
+                    : (random & 0x3) | 0x8;
+
+            return value.toString(16);
+        }
+    );
+};
+
+const loadRazorpayScript = () => {
+
+    return new Promise((resolve) => {
+
+        if (window.Razorpay) {
+            resolve(true);
+            return;
+        }
+
+        const script = document.createElement("script");
+
+        script.src = "https://checkout.razorpay.com/v1/checkout.js";
+
+        script.onload = () => resolve(true);
+
+        script.onerror = () => resolve(false);
+
+        document.body.appendChild(script);
+
+    });
+
+};
+
 // =========================================
 // CHECKOUT COMPONENT
 // =========================================
@@ -46,10 +111,33 @@ function Checkout() {
         checkout,
         loading,
         placingOrder,
+        creatingRazorpayOrder,
+        verifyingRazorpayPayment,
+        payingWithWallet,
+        walletPaymentError,
         error,
         placeOrderError,
+        razorpayOrderError,
+        razorpayVerificationError,
+        applyingCoupon,
+        couponApplyError,
+        removingCoupon,
+        couponRemoveError,
     } = useSelector((state) => state.checkout);
 
+
+    const {
+    coupons,
+    loading: couponsLoading,
+    error: couponsError,
+} = useSelector((state) => state.userCoupons);
+
+
+    const {
+    wallet,
+    loading: walletLoading,
+    error: walletError,
+} = useSelector((state) => state.wallet);
     // =========================================
     // LOCAL STATE
     // =========================================
@@ -70,6 +158,27 @@ function Checkout() {
     // Order Confirmation Modal
     const [showOrderConfirmModal, setShowOrderConfirmModal] = useState(false);
 
+
+    const [paymentMethod, setPaymentMethod] = useState("COD");
+    const [razorpayMessage, setRazorpayMessage] = useState("");
+
+    const [couponCode, setCouponCode] = useState("");
+
+    const [showCouponsModal, setShowCouponsModal] = useState(false);
+
+    const [copiedCode, setCopiedCode] = useState("");
+
+
+    // =========================================
+    // IDEMPOTENCY KEYS
+    // =========================================
+
+    const idempotencyKeysRef = useRef({
+        COD: null,
+        RAZORPAY: null,
+        WALLET: null,
+    });
+
     // =========================================
     // CHECKOUT DATA
     // =========================================
@@ -80,6 +189,16 @@ function Checkout() {
 
     const hasUnavailableItems =
         checkout?.has_unavailable_items ?? false;
+
+
+    const appliedCouponCode =
+    checkout?.applied_coupon_code || "";
+
+    const couponDiscount = Number(
+        checkout?.coupon_discount_amount ??
+        checkout?.coupon_discount ??
+        0
+    );
 
     // =========================================
     // FETCH CHECKOUT DETAILS
@@ -102,6 +221,7 @@ function Checkout() {
     useEffect(() => {
 
         dispatch(fetchCheckoutDetails());
+        dispatch(fetchWallet());
 
     }, [dispatch]);
 
@@ -176,6 +296,22 @@ function Checkout() {
         }).format(Number(price || 0));
 
     };
+
+
+    const walletBalance = Number(wallet?.balance || 0);
+
+    const orderTotal = Number(checkout?.total_amount || 0);
+
+    const walletDeduction =
+        paymentMethod === "WALLET" && wallet?.is_active
+            ? Math.min(walletBalance, orderTotal)
+            : 0;
+
+    const amountPayable = orderTotal - walletDeduction;
+
+    const hasSufficientWalletBalance =
+        wallet?.is_active &&
+        walletBalance >= orderTotal;
 
     // =========================================
     // HANDLE SAVED ADDRESS SELECTION
@@ -396,7 +532,16 @@ function Checkout() {
 
 const handlePlaceOrder = () => {
 
-    if (placingOrder) return;
+       
+
+    if (
+        placingOrder ||
+        payingWithWallet ||
+        creatingRazorpayOrder ||
+        verifyingRazorpayPayment
+    ) {
+        return;
+    }
 
     if (items.length === 0) return;
 
@@ -408,9 +553,194 @@ const handlePlaceOrder = () => {
         return;
     }
 
-    // Show confirmation popup
     setShowOrderConfirmModal(true);
+};
 
+
+
+
+
+
+
+
+
+
+// =========================================
+// OPEN RAZORPAY PAYMENT POPUP
+// =========================================
+
+const openRazorpayCheckout = (razorpayOrder, orderData,dispatch) => {
+
+    return new Promise((resolve, reject) => {
+
+        const razorpayOrderId = razorpayOrder.razorpay_order_id;
+
+        const razorpayKey = razorpayOrder.razorpay_key_id;
+
+        if (!razorpayOrderId || !razorpayKey) {
+
+            reject(
+                new Error("Razorpay order details are missing.")
+            );
+
+            return;
+
+        }
+
+        const options = {
+
+            key: razorpayKey,
+
+            amount: razorpayOrder.amount,
+
+            currency: razorpayOrder.currency || "INR",
+
+            name: "FRAGRANCE",
+
+            description: "Purchase Payment",
+
+            order_id: razorpayOrderId,
+
+            prefill: {
+                name: orderData.shipping_address.full_name,
+                contact: orderData.shipping_address.phone_number,
+            },
+
+            theme: {
+                color: "#D4AF37",
+            },
+
+            handler: function (response) {
+
+                resolve(response);
+
+            },
+
+            modal: {
+
+                ondismiss: function () {
+
+                    reject(
+                        new Error(
+                            "Payment window was closed. Please retry your payment."
+                        )
+                    );
+
+                },
+
+            },
+
+        };
+
+        const razorpay = new window.Razorpay(options);
+
+        
+razorpay.on("payment.failed", async function (response) {
+
+    try {
+
+
+
+        const paymentId = response.error?.metadata?.payment_id;
+
+
+        const failedOrderId = orderData.order_id;
+
+        const failedRazorpayOrderId = razorpayOrderId;
+
+        if (paymentId && failedOrderId && failedRazorpayOrderId) {
+
+            await dispatch(
+                updateFailedRazorpayPayment({
+                    order_id: failedOrderId,
+                    razorpay_order_id: failedRazorpayOrderId,
+                    razorpay_payment_id: paymentId
+                })
+            ).unwrap();
+
+
+        }
+
+    } catch (error) {
+
+        console.error(
+            "Failed payment status update error:",
+            error
+        );
+
+    }
+
+    reject(
+        new Error(
+            response.error?.description ||
+            "Payment failed. Please try again."
+        )
+    );
+
+});
+
+
+        razorpay.open();
+
+    });
+
+};
+
+
+
+const handleOpenCoupons = () => {
+    dispatch(clearCouponError());
+    setShowCouponsModal(true);
+    dispatch(fetchUserCoupons());
+};
+
+const handleApplyCoupon = async (code = couponCode) => {
+    const trimmedCode = code.trim();
+
+    if (!trimmedCode || applyingCoupon || removingCoupon) {
+        return;
+    }
+
+    try {
+        await dispatch(applyCoupon(trimmedCode)).unwrap();
+
+        setCouponCode("");
+        setShowCouponsModal(false);
+
+        dispatch(clearCouponApplyError());
+    } catch (error) {
+        console.error("Coupon apply error:", error);
+    }
+};
+
+const handleRemoveCoupon = async () => {
+    if (removingCoupon || applyingCoupon) {
+        return;
+    }
+
+    try {
+        await dispatch(removeAppliedCoupon()).unwrap();
+
+        setCouponCode("");
+        dispatch(clearCouponRemoveError());
+    } catch (error) {
+        console.error("Coupon remove error:", error);
+    }
+};
+
+const handleCopyCoupon = async (code) => {
+    try {
+        await navigator.clipboard.writeText(code);
+        setCopiedCode(code);
+
+        setCouponCode(code);
+
+        setTimeout(() => {
+            setCopiedCode("");
+        }, 2000);
+    } catch (error) {
+        console.error("Unable to copy coupon:", error);
+    }
 };
 
 
@@ -420,10 +750,35 @@ const handlePlaceOrder = () => {
 
 const handleConfirmOrder = async () => {
 
-    if (placingOrder) return;
+    if (
+        placingOrder ||
+        creatingRazorpayOrder ||
+        verifyingRazorpayPayment
+    ) {
+        return;
+    }
+
+
+
+    // Get existing key or generate a new key for this attempt
+
+    let idempotencyKey =
+        idempotencyKeysRef.current[paymentMethod];
+
+    if (!idempotencyKey) {
+
+        idempotencyKey = generateIdempotencyKey();
+
+        idempotencyKeysRef.current[paymentMethod] =
+            idempotencyKey;
+
+    }
 
     const orderData = {
-        payment_method: "COD",
+
+        idempotencyKey,
+
+        payment_method: paymentMethod,
 
         shipping_address: {
             full_name: addressForm.full_name.trim(),
@@ -437,40 +792,230 @@ const handleConfirmOrder = async () => {
             street_address:
                 addressForm.street_address.trim(),
 
-            city: addressForm.city.trim(),
+            city:
+                addressForm.city.trim(),
 
             postal_code:
                 addressForm.postal_code.trim(),
 
-            country: addressForm.country.trim(),
+            country:
+                addressForm.country.trim(),
         },
+
     };
 
-    try {
+    setRazorpayMessage("");
 
-        const result = await dispatch(
-            placeOrder(orderData)
-        ).unwrap();
-        await dispatch(fetchCart());
-        setShowOrderConfirmModal(false);
+    // =====================================
+    // COD PAYMENT
+    // =====================================
 
-        navigate("/checkout/order-success", {
-            replace: true,
-            state: {
-                order: result,
-            },
-        });
+    if (paymentMethod === "COD") {
 
-    } catch (error) {
+        try {
 
-        // Refresh checkout data after order failure
-        await dispatch(fetchCheckoutDetails());
+            const result = await dispatch(
+                placeOrder(orderData)
+            ).unwrap();
 
+            // Order successfully created
+            idempotencyKeysRef.current.COD = null;
+
+            await dispatch(fetchCart());
+
+            setShowOrderConfirmModal(false);
+
+            navigate("/checkout/order-success", {
+                replace: true,
+                state: {
+                    order: {
+                        ...result,
+                        payment_method: paymentMethod,
+                    },
+                },
+            });
+
+        } catch (error) {
+
+            await dispatch(fetchCheckoutDetails());
+
+        }
+
+        return;
     }
 
 
-};
+    // =====================================
+    // WALLET PAYMENT
+    // =====================================
 
+    if (paymentMethod === "WALLET") {
+
+        try {
+
+            const result = await dispatch(
+                payWithWallet(orderData)
+            ).unwrap();
+
+            // Payment successful
+            idempotencyKeysRef.current.WALLET = null;
+
+            // Refresh cart
+            await dispatch(fetchCart());
+
+            // Close confirmation modal
+            setShowOrderConfirmModal(false);
+
+            // Navigate to success page
+            navigate("/checkout/order-success", {
+                replace: true,
+                state: {
+                    order: {
+                        ...result,
+                        payment_method: "WALLET",
+                    },
+                },
+            });
+
+        } catch (error) {
+
+            console.error("Wallet payment error:", error);
+
+            await dispatch(fetchCheckoutDetails());
+
+        }
+
+        return;
+    }
+
+    // =====================================
+    // RAZORPAY PAYMENT
+    // =====================================
+
+    if (paymentMethod === "RAZORPAY") {
+
+        // Keep this outside try.
+        // So catch block can access the created order.
+
+        let createdRazorpayOrder = null;
+
+        try {
+
+            // 1. Load Razorpay script
+
+            const scriptLoaded = await loadRazorpayScript();
+
+            if (!scriptLoaded) {
+
+                throw new Error(
+                    "Unable to load Razorpay. Please try again."
+                );
+
+            }
+
+            // 2. Create order in backend
+
+            createdRazorpayOrder = await dispatch(
+                createRazorpayOrder(orderData)
+            ).unwrap();
+
+            orderData.order_id = createdRazorpayOrder.order_id;
+
+            // 3. Close confirmation modal
+
+            setShowOrderConfirmModal(false);
+
+            // 4. Open Razorpay popup
+
+            const paymentResponse = await openRazorpayCheckout(
+                createdRazorpayOrder,
+                orderData,
+                dispatch
+            );
+
+            // 5. Verify payment
+
+            const verifiedOrder = await dispatch(
+                verifyRazorpayPayment({
+
+                    order_id: createdRazorpayOrder.order_id,
+
+                    razorpay_order_id:
+                        paymentResponse.razorpay_order_id,
+
+                    razorpay_payment_id:
+                        paymentResponse.razorpay_payment_id,
+
+                    razorpay_signature:
+                        paymentResponse.razorpay_signature,
+
+                })
+            ).unwrap();
+
+            // Payment successfully verified
+            idempotencyKeysRef.current.RAZORPAY = null;
+
+
+            // 6. Refresh cart
+            await dispatch(fetchCart());
+
+            // 7. Navigate after successful verification only
+
+            navigate("/checkout/order-success", {
+                replace: true,
+                state: {
+                    order: {
+                        ...verifiedOrder,
+                        payment_method: paymentMethod,
+                    },
+                },
+            });
+        } catch (error) {
+
+            console.error("Razorpay payment error:", error);
+
+            // If order was created, go to Retry Payment page.
+            // If order was not created, stay in Checkout.
+
+            if (createdRazorpayOrder?.order_id) {
+
+                navigate("/checkout/retry-payment", {
+
+                    replace: true,
+
+                    state: {
+
+                         order: {
+                            ...createdRazorpayOrder,
+                            payment_method: paymentMethod,
+                        },
+
+                        message:
+                            typeof error === "string"
+                                ? error
+                                : error?.message ||
+                                  "Payment could not be completed. Please retry.",
+
+                    },
+
+                });
+
+            } else {
+
+                setRazorpayMessage(
+                    typeof error === "string"
+                        ? error
+                        : error?.message ||
+                          "Unable to create payment. Please try again."
+                );
+
+            }
+
+        }
+
+    }
+
+};
 
 
 
@@ -1073,35 +1618,130 @@ const handleConfirmOrder = async () => {
 
                             </div>
 
-                            <div className="checkout-payment-card selected">
+                            <div className="checkout-payment-options">
 
-                                <div className="checkout-payment-radio">
+                                    {/* COD */}
 
-                                    <input
-                                        type="radio"
-                                        name="payment-method"
-                                        value="COD"
-                                        checked
-                                        readOnly
-                                    />
+                                    <label
+                                        className={`checkout-payment-card ${
+                                            paymentMethod === "COD" ? "selected" : ""
+                                        }`}
+                                    >
+
+                                        <div className="checkout-payment-radio">
+
+                                            <input
+                                                type="radio"
+                                                name="payment-method"
+                                                value="COD"
+                                                checked={paymentMethod === "COD"}
+                                                onChange={() => setPaymentMethod("COD")}
+                                            />
+
+                                        </div>
+
+                                        <div className="checkout-payment-details">
+
+                                            <h3>Cash on Delivery</h3>
+
+                                            <p>
+                                                Pay when your order is delivered to you.
+                                            </p>
+
+                                        </div>
+
+                                        <span className="checkout-cod-label">
+                                            COD
+                                        </span>
+
+                                    </label>
+
+
+                                    {/* RAZORPAY */}
+
+                                    <label
+                                        className={`checkout-payment-card ${
+                                            paymentMethod === "RAZORPAY" ? "selected" : ""
+                                        }`}
+                                    >
+
+                                        <div className="checkout-payment-radio">
+
+                                            <input
+                                                type="radio"
+                                                name="payment-method"
+                                                value="RAZORPAY"
+                                                checked={paymentMethod === "RAZORPAY"}
+                                                onChange={() => setPaymentMethod("RAZORPAY")}
+                                            />
+
+                                        </div>
+
+                                        <div className="checkout-payment-details">
+
+                                            <h3>Pay Online</h3>
+
+                                            <p>
+                                                Secure payment using Razorpay.
+                                            </p>
+
+                                        </div>
+
+                                        <span className="checkout-cod-label">
+                                            ONLINE
+                                        </span>
+
+                                    </label>
+
+
+                                        {/* WALLET */}
+
+                                            <label
+                                                className={`checkout-payment-card ${
+                                                    paymentMethod === "WALLET" ? "selected" : ""
+                                                }`}
+                                            >
+                                                <div className="checkout-payment-radio">
+                                                    <input
+                                                        type="radio"
+                                                        name="payment-method"
+                                                        value="WALLET"
+                                                        checked={paymentMethod === "WALLET"}
+                                                        onChange={() => setPaymentMethod("WALLET")}
+                                                        disabled={walletLoading || !wallet?.is_active}
+                                                    />
+                                                </div>
+
+                                                <div className="checkout-payment-details">
+                                                    <h3>Wallet Payment</h3>
+
+                                                    <p>
+                                                        Available Balance:{" "}
+                                                        {walletLoading
+                                                            ? "Loading..."
+                                                            : formatPrice(walletBalance)}
+                                                    </p>
+
+                                                    {!walletLoading && !hasSufficientWalletBalance && (
+                                                        <p className="checkout-stock-warning">
+                                                            Insufficient wallet balance.
+                                                        </p>
+                                                    )}
+
+                                                    {walletError && (
+                                                        <p className="checkout-stock-warning">
+                                                            Unable to load wallet balance.
+                                                        </p>
+                                                    )}
+                                                </div>
+
+                                                <span className="checkout-cod-label">
+                                                    WALLET
+                                                </span>
+                                            </label>
+
 
                                 </div>
-
-                                <div className="checkout-payment-details">
-
-                                    <h3>Cash on Delivery</h3>
-
-                                    <p>
-                                        Pay when your order is delivered to you.
-                                    </p>
-
-                                </div>
-
-                                <span className="checkout-cod-label">
-                                    COD
-                                </span>
-
-                            </div>
 
                         </section>
 
@@ -1116,6 +1756,83 @@ const handleConfirmOrder = async () => {
                         <div className="checkout-price-card">
 
                             <h2>Price Details</h2>
+
+                            {/* COUPON SECTION */}
+
+                            <div className="checkout-coupon-section">
+
+                                {appliedCouponCode ? (
+
+                                    <div className="checkout-applied-coupon">
+
+                                        <div>
+                                            <span>Applied Coupon</span>
+                                            <strong>{appliedCouponCode}</strong>
+                                        </div>
+
+                                        <button
+                                            type="button"
+                                            onClick={handleRemoveCoupon}
+                                            disabled={removingCoupon || applyingCoupon}
+                                        >
+                                            {removingCoupon ? "Removing..." : "Remove"}
+                                        </button>
+
+                                    </div>
+
+                                ) : (
+
+                                    <>
+                                        <div className="checkout-coupon-input">
+
+                                            <input
+                                                type="text"
+                                                value={couponCode}
+                                                onChange={(event) =>
+                                                    setCouponCode(event.target.value.toUpperCase())
+                                                }
+                                                placeholder="Enter coupon code"
+                                            />
+
+                                            <button
+                                                type="button"
+                                                onClick={() => handleApplyCoupon()}
+                                                disabled={
+                                                    !couponCode.trim() ||
+                                                    applyingCoupon ||
+                                                    removingCoupon
+                                                }
+                                            >
+                                                {applyingCoupon ? "Applying..." : "Apply"}
+                                            </button>
+
+                                        </div>
+
+                                        <button
+                                            type="button"
+                                            className="checkout-view-coupons-btn"
+                                            onClick={handleOpenCoupons}
+                                        >
+                                            View Available Coupons
+                                        </button>
+                                    </>
+
+                                )}
+
+                                {couponApplyError && (
+                                    <p className="checkout-coupon-error">
+                                        {couponApplyError}
+                                    </p>
+                                )}
+
+                                {couponRemoveError && (
+                                    <p className="checkout-coupon-error">
+                                        {couponRemoveError}
+                                    </p>
+                                )}
+
+                            </div>
+
 
                             {/* SUBTOTAL */}
 
@@ -1141,39 +1858,60 @@ const handleConfirmOrder = async () => {
 
                             </div>
 
-                            {/* SHIPPING */}
+                            <div className="checkout-price-row discount-row">
+                                <span>Coupon Discount</span>
 
-                            <div className="checkout-price-row">
-
-                                <span>Shipping Fee</span>
-
-                                <span className="checkout-free">
-
-                                    {Number(checkout?.shipping_fee || 0) === 0
-                                        ? 0
-                                        : formatPrice(checkout?.shipping_fee)}
-
+                                <span>
+                                    - {formatPrice(couponDiscount)}
                                 </span>
-
                             </div>
 
-                            <div className="checkout-price-divider"></div>
+                                                                
+                                    {/* SHIPPING */}
+                                    <div className="checkout-price-row">
+                                        <span>Shipping Fee</span>
 
-                            {/* FINAL TOTAL */}
+                                        <span className="checkout-free">
+                                            {Number(checkout?.shipping_fee || 0) === 0
+                                                ? "Free"
+                                                : formatPrice(checkout?.shipping_fee)}
+                                        </span>
+                                    </div>
 
-                            <div className="checkout-total-row">
+                                    {/* WALLET */}
+                                    <div className="checkout-price-row">
+                                        <span>Wallet</span>
 
-                                <span>Total Amount</span>
+                                        <span className={walletDeduction > 0 ? "discount-row" : ""}>
+                                            {walletLoading
+                                                ? "Loading..."
+                                                : walletDeduction > 0
+                                                    ? `- ${formatPrice(walletDeduction)}`
+                                                    : formatPrice(0)}
+                                        </span>
+                                    </div>
 
-                                <strong>
-                                    {formatPrice(checkout?.total_amount)}
-                                </strong>
+                                    <div className="checkout-price-divider"></div>
 
-                            </div>
+                                    {/* PAYABLE AMOUNT */}
+                                    <div className="checkout-total-row">
+                                        <span>Payable Amount</span>
+
+                                        <strong>
+                                            {formatPrice(amountPayable)}
+                                        </strong>
+                                    </div>
+
 
                             <p className="checkout-tax-note">
-                                Final amount payable on delivery.
-                            </p>
+
+                                    {paymentMethod === "COD"
+                                        ? "Pay the final amount when your order is delivered."
+                                        : paymentMethod === "RAZORPAY"
+                                            ? "Complete your payment securely through Razorpay."
+                                            : "Your wallet balance will be used to pay for this order."}
+
+                                </p>
 
                             {/* PLACE ORDER ERROR */}
 
@@ -1183,6 +1921,20 @@ const handleConfirmOrder = async () => {
                                     {typeof placeOrderError === "string"
                                         ? placeOrderError
                                         : placeOrderError.detail || "Unable to place order."}
+                                </div>
+
+                            )}
+
+                            {/* WALLET PAYMENT ERROR */}
+
+                            {walletPaymentError && (
+
+                                <div className="checkout-order-error">
+                                    {typeof walletPaymentError === "string"
+                                        ? walletPaymentError
+                                        : walletPaymentError.detail ||
+                                        walletPaymentError.message ||
+                                        "Insufficient wallet balance. Please choose another payment method."}
                                 </div>
 
                             )}
@@ -1201,14 +1953,44 @@ const handleConfirmOrder = async () => {
 
                             )}
 
+
+                            {/* RAZORPAY ERROR */}
+
+                            {razorpayMessage && (
+
+                                <div className="checkout-order-error">
+                                    {razorpayMessage}
+                                </div>
+
+                            )}
+
+                            {razorpayOrderError && (
+
+                                <div className="checkout-order-error">
+                                    {razorpayOrderError}
+                                </div>
+
+                            )}
+
+                            {razorpayVerificationError && (
+
+                                <div className="checkout-order-error">
+                                    {razorpayVerificationError}
+                                </div>
+
+                            )}
+
                             {/* PLACE ORDER BUTTON */}
 
                             <button
                                 type="button"
                                 className="checkout-place-order-btn"
                                 onClick={handlePlaceOrder}
-                                disabled={
+                               disabled={
                                     placingOrder ||
+                                    payingWithWallet ||
+                                    creatingRazorpayOrder ||
+                                    verifyingRazorpayPayment ||
                                     items.length === 0 ||
                                     hasUnavailableItems
                                 }
@@ -1216,7 +1998,13 @@ const handleConfirmOrder = async () => {
 
                                 {placingOrder
                                     ? "Placing Order..."
-                                    : "Place Order"}
+                                    : payingWithWallet
+                                        ? "Processing Wallet Payment..."
+                                        : creatingRazorpayOrder
+                                            ? "Creating Payment..."
+                                            : verifyingRazorpayPayment
+                                                ? "Verifying Payment..."
+                                                : "Place Order"}
 
                             </button>
 
@@ -1253,7 +2041,11 @@ const handleConfirmOrder = async () => {
                 <div
                     className="checkout-confirm-overlay"
                     onClick={() => {
-                        if (!placingOrder) {
+                        if (
+                            !placingOrder &&
+                            !creatingRazorpayOrder &&
+                            !verifyingRazorpayPayment
+                        ) {
                             setShowOrderConfirmModal(false);
                         }
                     }}
@@ -1278,7 +2070,13 @@ const handleConfirmOrder = async () => {
 
                             <div>
                                 <span>Payment Method</span>
-                                <strong>Cash on Delivery</strong>
+                            <strong>
+                            {paymentMethod === "COD"
+                                ? "Cash on Delivery"
+                                : paymentMethod === "RAZORPAY"
+                                    ? "Razorpay Online Payment"
+                                    : "Wallet Payment"}
+                        </strong>
                             </div>
 
                             <div>
@@ -1303,7 +2101,11 @@ const handleConfirmOrder = async () => {
                                 type="button"
                                 className="checkout-secondary-btn"
                                 onClick={() => setShowOrderConfirmModal(false)}
-                                disabled={placingOrder}
+                                disabled={
+                                    placingOrder ||
+                                    creatingRazorpayOrder ||
+                                    verifyingRazorpayPayment
+                                }
                             >
                                 Go Back
                             </button>
@@ -1312,11 +2114,17 @@ const handleConfirmOrder = async () => {
                                 type="button"
                                 className="checkout-place-order-btn"
                                 onClick={handleConfirmOrder}
-                                disabled={placingOrder}
+                                disabled={
+                                    placingOrder ||
+                                    creatingRazorpayOrder ||
+                                    verifyingRazorpayPayment
+                                }          
                             >
-                                {placingOrder
-                                    ? "Placing Order..."
-                                    : "Confirm Order"}
+                               {placingOrder || creatingRazorpayOrder
+                                    ? "Processing..."
+                                    : verifyingRazorpayPayment
+                                        ? "Verifying Payment..."
+                                        : "Confirm Order"}
                             </button>
 
                         </div>
@@ -1342,6 +2150,20 @@ const handleConfirmOrder = async () => {
                 />
 
             )}
+
+            {showCouponsModal && (
+            <AvailableCouponsModal
+                coupons={coupons}
+                loading={couponsLoading}
+                error={couponsError}
+                onClose={() => setShowCouponsModal(false)}
+                onApply={handleApplyCoupon}
+                onCopy={handleCopyCoupon}
+                applyingCoupon={applyingCoupon}
+                copiedCode={copiedCode}
+                appliedCouponCode={appliedCouponCode}
+            />
+        )}
 
         </div>
 

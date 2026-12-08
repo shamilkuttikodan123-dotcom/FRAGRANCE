@@ -95,6 +95,7 @@ class AdminOrderItemSerializer(serializers.ModelSerializer):
             'subtotal',
             'status',
             'status_history',
+            'coupon_discount_amount',
             'payment_status',
             'delivered_at',
             'created_at',
@@ -231,6 +232,8 @@ class AdminOrderDetailSerializer(serializers.ModelSerializer):
             'items',
             'cancellations',
             'return_requests',
+            'coupon',
+            'coupon_discount_amount',
             'created_at',
             'updated_at',
         ]
@@ -258,6 +261,27 @@ class AdminOrderItemStatusUpdateSerializer(serializers.Serializer):
         order_item_id = attrs['order_item_id']
         new_status = attrs['status']
 
+        # =====================================
+        # CHECK RAZORPAY PAYMENT STATUS
+        # =====================================
+
+        if (
+            order.payment_method == 'RAZORPAY'
+            and order.payment_status != 'Paid'
+        ):
+
+            raise serializers.ValidationError({
+                'payment_status': (
+                    'This order cannot be processed or delivered '
+                    'because the online payment is not completed. '
+                    'Please wait until the customer completes payment.'
+                )
+            })
+
+        # =====================================
+        # GET ORDER ITEM
+        # =====================================
+
         order_item = OrderItem.objects.filter(
             id=order_item_id,
             order=order
@@ -271,11 +295,19 @@ class AdminOrderItemStatusUpdateSerializer(serializers.Serializer):
 
         old_status = order_item.status
 
+        # =====================================
+        # CHECK SAME STATUS
+        # =====================================
+
         if old_status == new_status:
 
             raise serializers.ValidationError({
                 'status': 'This product already has this status.'
             })
+
+        # =====================================
+        # ALLOWED STATUS TRANSITIONS
+        # =====================================
 
         allowed_transitions = {
             'Pending': ['Processing'],
@@ -303,7 +335,6 @@ class AdminOrderItemStatusUpdateSerializer(serializers.Serializer):
         attrs['order_item'] = order_item
 
         return attrs
-
 
 # =========================================
 # 9. ADMIN INDIVIDUAL PRODUCT CANCELLATION

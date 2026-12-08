@@ -19,11 +19,12 @@ import AddCategory from '../pages/admin/Category/AddCategory'
 import EditCategory from '../pages/admin/Category/EditCategory'
 
 import Referrals from '../pages/admin/Referrals/Referrals'
+
+
 import Orders from '../pages/admin/Orders/Orders'
 import OrderDetail from '../pages/admin/Orders/OrderDetail'
 import Customers from '../pages/admin/Customers/Customers'
-import Coupens from '../pages/admin/Coupens/Coupens'
-
+import Coupons from '../pages/admin/Coupons/Coupons'
 import Returns from '../pages/admin/Returns/Returns'
 import ReturnsDetails from '../pages/admin/Returns/ReturnsDetails'
 
@@ -76,7 +77,7 @@ function App() {
             <Route path="/admin/orders/:order_id" element={<OrderDetail />} />
 
             <Route path="/admin/customers" element={<Customers />} />
-            <Route path="/admin/coupens" element={<Coupens />} />
+            <Route path="/admin/coupens" element={<Coupons />} />
 
             <Route path="/admin/returns" element={<Returns />} />
             <Route path="/admin/returns/:Id" element={<ReturnsDetails />} />

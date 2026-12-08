@@ -3,7 +3,7 @@ from decimal import Decimal
 from datetime import timedelta
 
 from django.db import transaction
-from django.db.models import Q
+from django.db.models import Q,Sum
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from django.core.exceptions import ObjectDoesNotExist
@@ -14,7 +14,7 @@ from rest_framework.response import Response
 from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.pagination import PageNumberPagination
-
+from user_side.wallet.services import refund_to_wallet
 from admin_side.products.models import Product, ProductSize
 
 from user_side.checkout.models import (
@@ -161,7 +161,6 @@ class UserOrderDetailAPIView(APIView):
 
 
 # 5. USER INDIVIDUAL PRODUCT CANCELLATION API
-
 class UserOrderCancellationAPIView(APIView):
 
     permission_classes = [IsCustomUser]
@@ -215,11 +214,8 @@ class UserOrderCancellationAPIView(APIView):
             )
 
             if not order_item:
-
                 raise ValidationError({
-                    'order_item_id': (
-                        'Invalid product for this order.'
-                    )
+                    'order_item_id': 'Invalid product for this order.'
                 })
 
             # 4. RECHECK ITEM STATUS
@@ -228,28 +224,21 @@ class UserOrderCancellationAPIView(APIView):
                 'Pending',
                 'Processing',
             ]:
-
                 raise ValidationError({
                     'order_item_id': (
                         'This product can no longer be cancelled. '
-                        'Only Pending or Processing products '
-                        'can be cancelled.'
+                        'Only Pending or Processing products can be cancelled.'
                     )
                 })
 
             # 5. CHECK DUPLICATE CANCELLATION
 
-            already_cancelled = OrderCancellation.objects.filter(
+            if OrderCancellation.objects.filter(
                 order=order,
                 order_item=order_item
-            ).exists()
-
-            if already_cancelled:
-
+            ).exists():
                 raise ValidationError({
-                    'detail': (
-                        'This product has already been cancelled.'
-                    )
+                    'detail': 'This product has already been cancelled.'
                 })
 
             # 6. CALCULATE CANCELLED AMOUNT
@@ -271,83 +260,40 @@ class UserOrderCancellationAPIView(APIView):
             if cancelled_discount < Decimal('0.00'):
                 cancelled_discount = Decimal('0.00')
 
-            # 7. UPDATE ORDER AMOUNTS
-
-            order.subtotal_amount = max(
-                Decimal('0.00'),
-                order.subtotal_amount - original_item_total
-            )
-
-            order.discount_amount = max(
-                Decimal('0.00'),
-                order.discount_amount - cancelled_discount
-            )
-
-            order.total_amount = (
-                order.subtotal_amount
-                - order.discount_amount
-                + order.shipping_fee
-                - order.wallet_deduction
-            ).quantize(Decimal('0.01'))
-
-            order.total_amount = max(
-                Decimal('0.00'),
-                order.total_amount
-            )
-
-            order.save(
-                update_fields=[
-                    'subtotal_amount',
-                    'discount_amount',
-                    'total_amount',
-                    'updated_at',
-                ]
-            )
-
-            # 8. LOCK PRODUCT SIZE
+            # 7. LOCK PRODUCT SIZE
 
             product_size = None
 
             if order_item.product_size_id:
-
                 product_size = (
                     ProductSize.objects.select_for_update()
-                    .filter(
-                        id=order_item.product_size_id
-                    )
+                    .filter(id=order_item.product_size_id)
                     .first()
                 )
 
-            # 9. LOCK PRODUCT
+            # 8. LOCK PRODUCT
 
             product = None
 
             if order_item.product_id:
-
                 product = (
                     Product.objects.select_for_update()
-                    .filter(
-                        id=order_item.product_id
-                    )
+                    .filter(id=order_item.product_id)
                     .first()
                 )
 
-            # 10. RESTORE PRODUCT SIZE STOCK
+            # 9. RESTORE PRODUCT SIZE STOCK
 
             if product_size:
-
                 product_size.stock_quantity += order_item.quantity
 
                 product_size.save(
-                    update_fields=[
-                        'stock_quantity'
-                    ]
+                    update_fields=['stock_quantity']
                 )
 
-            # 11. RESTORE PRODUCT TOTAL STOCK
+            # 10. RESTORE PRODUCT TOTAL STOCK
 
             if product:
-
                 product.product_total_quantity += order_item.quantity
 
                 product.status = (
@@ -363,30 +309,17 @@ class UserOrderCancellationAPIView(APIView):
                     ]
                 )
 
-            # 12. UPDATE ITEM STATUS
+            # 11. MARK ITEM CANCELLED
+
+            old_status = order_item.status
 
             order_item.status = 'Cancelled'
 
             order_item.save(
-                update_fields=[
-                    'status'
-                ]
+                update_fields=['status']
             )
 
-
-            OrderStatusHistory.objects.create(
-                order_item=order_item,
-                status='Cancelled',
-                notes='Product cancelled by customer.'
-            )
-
-            # UPDATE ORDER PAYMENT STATUS
-
-            updated_payment_status = update_order_payment_status(
-                order
-            )
-
-            # 13. CREATE CANCELLATION RECORD
+            # 12. CREATE CANCELLATION RECORD
 
             cancellation = OrderCancellation.objects.create(
                 order=order,
@@ -395,11 +328,109 @@ class UserOrderCancellationAPIView(APIView):
                 reason=serializer.validated_data['reason'],
             )
 
-            # 14. UPDATE MAIN ORDER STATUS
+            # 13. CREATE STATUS HISTORY
+
+            OrderStatusHistory.objects.create(
+                order_item=order_item,
+                status='Cancelled',
+                notes=(
+                    f'Product status changed from '
+                    f'{old_status} to Cancelled by Customer.'
+                )
+            )
+
+            # 14. COMMON WALLET REFUND
+            refund_amount = (
+                order_item.subtotal
+                - order_item.coupon_discount_amount
+            ).quantize(Decimal('0.01'))
+
+            refund_result = refund_to_wallet(
+                order_item_id=order_item.id,
+                amount=refund_amount,
+                reason='CANCELLATION_REFUND',
+                related_cancellation=cancellation,
+                description=(
+                    f'Cancellation refund for order '
+                    f'{order.order_number}'
+                )
+            )
+
+
+            # 15. UPDATE ORDER AMOUNTS
+
+            # Reduce original subtotal.
+
+            order.subtotal_amount = max(
+                Decimal('0.00'),
+                order.subtotal_amount - original_item_total
+            )
+
+            # Reduce product offer discount.
+
+            order.discount_amount = max(
+                Decimal('0.00'),
+                order.discount_amount - cancelled_discount
+            )
+
+            # For WALLET orders, reduce wallet deduction
+            # only when the refund is newly credited.
+
+            if (
+                order.payment_method == 'WALLET'
+                and refund_result.get('success')
+                and not refund_result.get('already_refunded')
+            ):
+                order.wallet_deduction = max(
+                    Decimal('0.00'),
+                    order.wallet_deduction
+                    - refund_result['refund_amount']
+                )
+
+            # Calculate coupon discount for remaining items.
+
+            remaining_coupon_discount = order.items.exclude(
+                status='Cancelled'
+            ).aggregate(
+                total=Sum('coupon_discount_amount')
+            )['total'] or Decimal('0.00')
+
+            # Recalculate order total.
+
+            order.total_amount = (
+                order.subtotal_amount
+                - order.discount_amount
+                - remaining_coupon_discount
+                + order.shipping_fee
+                - order.wallet_deduction
+            )
+
+            order.total_amount = max(
+                order.total_amount,
+                Decimal('0.00')
+            )
+
+            order.save(
+                update_fields=[
+                    'subtotal_amount',
+                    'discount_amount',
+                    'wallet_deduction',
+                    'total_amount',
+                    'updated_at',
+                ]
+            )
+
+            # 16. UPDATE ORDER PAYMENT STATUS
+
+            updated_payment_status = update_order_payment_status(
+                order
+            )
+
+            # 17. UPDATE MAIN ORDER STATUS
 
             updated_order_status = update_order_status(order)
 
-        # 15. SUCCESS RESPONSE
+        # 18. SUCCESS RESPONSE
 
         return Response(
             {
@@ -408,6 +439,9 @@ class UserOrderCancellationAPIView(APIView):
                 'order_status': updated_order_status,
                 'order_payment_status': updated_payment_status,
                 'total_amount': order.total_amount,
+
+                'refund': refund_result,
+
                 'cancellation': {
                     'id': cancellation.id,
                     'order_item': cancellation.order_item_id,
@@ -582,6 +616,7 @@ class UserReturnRequestAPIView(APIView):
                     'order_item': return_request.order_item_id,
                     'product_name': return_request.order_item.product_name,
                     'quantity': return_request.quantity,
+                    'refund_amount': str(return_request.refund_amount),
                     'reason': return_request.reason,
                     'additional_comments': return_request.additional_comments,
                     'return_status': return_request.return_status,
@@ -670,6 +705,16 @@ class UserOrderInvoiceAPIView(APIView):
 
             'shipping_address': address,
             'items': items,
+
+            'coupon_code': (
+                    order.coupon.coupon_code
+                    if order.coupon
+                    else None
+                ),
+
+                'coupon_discount_amount': str(
+                    order.coupon_discount_amount
+                ),
 
             'subtotal_amount': str(order.subtotal_amount),
             'discount_amount': str(order.discount_amount),

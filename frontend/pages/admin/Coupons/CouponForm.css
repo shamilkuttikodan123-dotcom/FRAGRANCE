@@ -1,0 +1,910 @@
+
+/* =========================================================
+   COUPON FORM - LUXURY ADMIN DESIGN
+   Theme: Dark / Gold
+========================================================= */
+
+
+/* =========================================================
+   1. OVERLAY
+========================================================= */
+
+.coupon-form-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1200;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 24px;
+
+    background: rgba(0, 0, 0, 0.78);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+
+    animation: couponOverlayFade 0.3s ease;
+}
+
+
+/* =========================================================
+   2. MODAL
+========================================================= */
+
+.coupon-form-modal {
+    position: relative;
+
+    width: 100%;
+    max-width: 720px;
+    max-height: calc(100vh - 48px);
+
+    display: flex;
+    flex-direction: column;
+
+    overflow: hidden;
+    overflow-y: auto;
+
+    background:
+        linear-gradient(
+            145deg,
+            #222122 0%,
+            #1c1b1c 45%,
+            #171617 100%
+        );
+
+    border: 1px solid rgba(212, 175, 55, 0.28);
+    border-radius: 18px;
+
+    box-shadow:
+        0 25px 80px rgba(0, 0, 0, 0.65),
+        0 0 35px rgba(212, 175, 55, 0.07),
+        inset 0 1px 0 rgba(255, 255, 255, 0.035);
+
+    animation: couponModalAppear 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+
+    scrollbar-width: thin;
+    scrollbar-color: #8d7129 #1c1b1c;
+}
+
+.coupon-form-modal::-webkit-scrollbar {
+    width: 6px;
+}
+
+.coupon-form-modal::-webkit-scrollbar-track {
+    background: #1c1b1c;
+}
+
+.coupon-form-modal::-webkit-scrollbar-thumb {
+    background: #806522;
+    border-radius: 10px;
+}
+
+.coupon-form-modal::-webkit-scrollbar-thumb:hover {
+    background: #d4af37;
+}
+
+
+/* =========================================================
+   3. HEADER
+========================================================= */
+
+.coupon-form-header {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 20px;
+
+    padding: 27px 30px;
+
+    background:
+        linear-gradient(
+            135deg,
+            rgba(212, 175, 55, 0.09),
+            rgba(212, 175, 55, 0.015)
+        ),
+        #201f20;
+
+    border-bottom: 1px solid rgba(212, 175, 55, 0.2);
+}
+
+.coupon-form-header h2 {
+    margin: 0;
+
+    color: #f2ca50;
+
+    font-family: "Playfair Display", serif;
+    font-size: 25px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    line-height: 1.35;
+}
+
+.coupon-form-header p {
+    margin: 8px 0 0;
+
+    color: #aaa5a5;
+
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.6;
+}
+
+
+/* =========================================================
+   4. CLOSE BUTTON
+========================================================= */
+
+.coupon-form-close {
+    flex-shrink: 0;
+
+    width: 36px;
+    height: 36px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    color: #b9b2a5;
+    background: rgba(255, 255, 255, 0.045);
+
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-radius: 9px;
+
+    font-family: Arial, sans-serif;
+    font-size: 25px;
+    font-weight: 300;
+    line-height: 1;
+
+    cursor: pointer;
+
+    transition:
+        color 0.25s ease,
+        background 0.25s ease,
+        border-color 0.25s ease,
+        transform 0.25s ease;
+}
+
+.coupon-form-close:hover:not(:disabled) {
+    color: #f2ca50;
+    background: rgba(212, 175, 55, 0.12);
+    border-color: rgba(212, 175, 55, 0.4);
+
+    transform: rotate(90deg);
+}
+
+.coupon-form-close:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+
+/* =========================================================
+   5. API ERROR MESSAGE
+========================================================= */
+
+.coupon-form-error {
+    margin: 20px 30px 0;
+    padding: 13px 16px;
+
+    color: #ff9292;
+    background: rgba(220, 65, 65, 0.09);
+
+    border: 1px solid rgba(220, 65, 65, 0.28);
+    border-left: 3px solid #d85b5b;
+    border-radius: 8px;
+
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.6;
+
+    animation: couponErrorAppear 0.3s ease;
+}
+
+
+/* =========================================================
+   6. FORM CONTAINER
+========================================================= */
+
+.coupon-form {
+    display: flex;
+    flex-direction: column;
+    gap: 21px;
+
+    padding: 27px 30px 30px;
+}
+
+
+/* =========================================================
+   7. FORM GROUP
+========================================================= */
+
+.coupon-form-group {
+    min-width: 0;
+
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.coupon-form-group label {
+    color: #e7e0d3;
+
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.2px;
+}
+
+.coupon-form-group label::selection {
+    color: #131314;
+    background: #d4af37;
+}
+
+
+/* =========================================================
+   8. INPUT / TEXTAREA / SELECT
+========================================================= */
+
+.coupon-form-group input,
+.coupon-form-group textarea,
+.coupon-form-group select {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+
+    padding: 13px 15px;
+
+    color: #e8e3dc;
+    background: #151415;
+
+    border: 1px solid #383536;
+    border-radius: 8px;
+    outline: none;
+
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-size: 12px;
+    font-weight: 400;
+
+    transition:
+        border-color 0.25s ease,
+        box-shadow 0.25s ease,
+        background 0.25s ease;
+}
+
+.coupon-form-group input {
+    height: 45px;
+}
+
+.coupon-form-group textarea {
+    min-height: 95px;
+
+    resize: vertical;
+    line-height: 1.7;
+}
+
+.coupon-form-group select {
+    height: 45px;
+
+    cursor: pointer;
+    color-scheme: dark;
+}
+
+.coupon-form-group input::placeholder,
+.coupon-form-group textarea::placeholder {
+    color: #777172;
+    opacity: 1;
+
+    font-size: 11px;
+}
+
+.coupon-form-group input:hover:not(:disabled),
+.coupon-form-group textarea:hover:not(:disabled),
+.coupon-form-group select:hover:not(:disabled) {
+    border-color: rgba(212, 175, 55, 0.45);
+}
+
+.coupon-form-group input:focus,
+.coupon-form-group textarea:focus,
+.coupon-form-group select:focus {
+    color: #f5f0e8;
+    background: #191819;
+
+    border-color: #c6a13a;
+
+    box-shadow:
+        0 0 0 3px rgba(212, 175, 55, 0.1),
+        0 0 14px rgba(212, 175, 55, 0.045);
+}
+
+.coupon-form-group input:disabled,
+.coupon-form-group textarea:disabled,
+.coupon-form-group select:disabled {
+    color: #827c7c;
+    background: #1b1a1b;
+
+    border-color: #302d2e;
+
+    opacity: 0.65;
+    cursor: not-allowed;
+}
+
+
+/* =========================================================
+   9. SELECT OPTIONS
+========================================================= */
+
+.coupon-form-group select option {
+    color: #e8e3dc;
+    background: #1c1b1c;
+
+    padding: 10px;
+}
+
+
+/* =========================================================
+   10. DATETIME INPUT
+========================================================= */
+
+.coupon-form-group input[type="datetime-local"] {
+    color-scheme: dark;
+    cursor: pointer;
+}
+
+.coupon-form-group input[type="datetime-local"]::-webkit-calendar-picker-indicator {
+    cursor: pointer;
+    filter: invert(75%) sepia(55%) saturate(500%) hue-rotate(5deg);
+
+    transition: transform 0.2s ease;
+}
+
+.coupon-form-group input[type="datetime-local"]::-webkit-calendar-picker-indicator:hover {
+    transform: scale(1.12);
+}
+
+
+/* =========================================================
+   11. NUMBER INPUT
+========================================================= */
+
+.coupon-form-group input[type="number"] {
+    appearance: textfield;
+    -moz-appearance: textfield;
+}
+
+.coupon-form-group input[type="number"]::-webkit-inner-spin-button,
+.coupon-form-group input[type="number"]::-webkit-outer-spin-button {
+    margin: 0;
+
+    -webkit-appearance: none;
+    appearance: none;
+}
+
+
+/* =========================================================
+   12. FORM ROW
+========================================================= */
+
+.coupon-form-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+
+    align-items: start;
+}
+
+
+/* =========================================================
+   13. HELPER TEXT
+========================================================= */
+
+.coupon-form-group small {
+    display: block;
+
+    margin-top: -2px;
+
+    color: #8e8888;
+
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-size: 10px;
+    font-weight: 400;
+    line-height: 1.6;
+}
+
+
+/* =========================================================
+   14. FIELD VALIDATION ERROR
+========================================================= */
+
+.coupon-field-error {
+    display: block;
+
+    margin-top: -2px;
+
+    color: #f07878;
+
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-size: 10px;
+    font-weight: 500;
+    line-height: 1.6;
+
+    animation: couponFieldErrorAppear 0.25s ease;
+}
+
+.coupon-form-group input:has(+ .coupon-field-error),
+.coupon-form-group textarea:has(+ .coupon-field-error),
+.coupon-form-group select:has(+ .coupon-field-error) {
+    border-color: rgba(225, 83, 83, 0.75);
+}
+
+.coupon-form-group input:has(+ .coupon-field-error):focus,
+.coupon-form-group textarea:has(+ .coupon-field-error):focus,
+.coupon-form-group select:has(+ .coupon-field-error):focus {
+    box-shadow: 0 0 0 3px rgba(225, 83, 83, 0.1);
+}
+
+
+/* =========================================================
+   15. ACTION BUTTONS
+========================================================= */
+
+.coupon-form-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+
+    margin-top: 7px;
+    padding-top: 22px;
+
+    border-top: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+
+/* =========================================================
+   16. CANCEL BUTTON
+========================================================= */
+
+.coupon-form-cancel {
+    min-width: 110px;
+    height: 43px;
+
+    padding: 0 20px;
+
+    color: #c4bdb5;
+    background: rgba(255, 255, 255, 0.045);
+
+    border: 1px solid #454041;
+    border-radius: 8px;
+
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+
+    cursor: pointer;
+
+    transition:
+        color 0.25s ease,
+        background 0.25s ease,
+        border-color 0.25s ease,
+        transform 0.25s ease;
+}
+
+.coupon-form-cancel:hover:not(:disabled) {
+    color: #f0d17a;
+    background: rgba(212, 175, 55, 0.08);
+
+    border-color: rgba(212, 175, 55, 0.4);
+
+    transform: translateY(-2px);
+}
+
+
+/* =========================================================
+   17. SUBMIT BUTTON
+========================================================= */
+
+.coupon-form-submit {
+    position: relative;
+    overflow: hidden;
+
+    min-width: 155px;
+    height: 43px;
+
+    padding: 0 22px;
+
+    color: #17140d;
+
+    background:
+        linear-gradient(
+            135deg,
+            #f2d477 0%,
+            #d4af37 48%,
+            #b99129 100%
+        );
+
+    border: 1px solid rgba(255, 225, 139, 0.55);
+    border-radius: 8px;
+
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.25px;
+
+    cursor: pointer;
+
+    box-shadow:
+        0 5px 16px rgba(212, 175, 55, 0.16),
+        inset 0 1px 0 rgba(255, 255, 255, 0.22);
+
+    transition:
+        transform 0.25s ease,
+        box-shadow 0.25s ease,
+        filter 0.25s ease;
+}
+
+.coupon-form-submit::before {
+    content: "";
+
+    position: absolute;
+    top: 0;
+    left: -120%;
+
+    width: 70%;
+    height: 100%;
+
+    background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(255, 255, 255, 0.25),
+        transparent
+    );
+
+    transform: skewX(-20deg);
+    transition: left 0.6s ease;
+}
+
+.coupon-form-submit:hover:not(:disabled) {
+    transform: translateY(-2px);
+
+    box-shadow:
+        0 8px 22px rgba(212, 175, 55, 0.25),
+        inset 0 1px 0 rgba(255, 255, 255, 0.25);
+
+    filter: brightness(1.06);
+}
+
+.coupon-form-submit:hover:not(:disabled)::before {
+    left: 150%;
+}
+
+.coupon-form-submit:active:not(:disabled) {
+    transform: translateY(0);
+}
+
+
+/* =========================================================
+   18. DISABLED BUTTONS
+========================================================= */
+
+.coupon-form-cancel:disabled,
+.coupon-form-submit:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+
+    transform: none;
+    box-shadow: none;
+}
+
+.coupon-form-submit:disabled::before {
+    display: none;
+}
+
+
+/* =========================================================
+   19. KEYBOARD ACCESSIBILITY
+========================================================= */
+
+.coupon-form-close:focus-visible,
+.coupon-form-cancel:focus-visible,
+.coupon-form-submit:focus-visible {
+    outline: 2px solid #f2ca50;
+    outline-offset: 3px;
+}
+
+.coupon-form-group input:focus-visible,
+.coupon-form-group textarea:focus-visible,
+.coupon-form-group select:focus-visible {
+    outline: none;
+}
+
+
+/* =========================================================
+   20. ANIMATIONS
+========================================================= */
+
+@keyframes couponOverlayFade {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes couponModalAppear {
+    from {
+        opacity: 0;
+        transform: translateY(22px) scale(0.98);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes couponErrorAppear {
+    from {
+        opacity: 0;
+        transform: translateY(-6px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes couponFieldErrorAppear {
+    from {
+        opacity: 0;
+        transform: translateX(-4px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+
+/* =========================================================
+   21. TABLET RESPONSIVE
+========================================================= */
+
+@media (max-width: 768px) {
+
+    .coupon-form-overlay {
+        padding: 18px;
+    }
+
+    .coupon-form-modal {
+        max-width: 620px;
+        max-height: calc(100vh - 36px);
+
+        border-radius: 15px;
+    }
+
+    .coupon-form-header {
+        padding: 23px 24px;
+    }
+
+    .coupon-form-header h2 {
+        font-size: 22px;
+    }
+
+    .coupon-form {
+        gap: 19px;
+        padding: 24px;
+    }
+
+    .coupon-form-error {
+        margin: 18px 24px 0;
+    }
+
+}
+
+
+/* =========================================================
+   22. MOBILE RESPONSIVE
+========================================================= */
+
+@media (max-width: 576px) {
+
+    .coupon-form-overlay {
+        align-items: center;
+        padding: 12px;
+    }
+
+    .coupon-form-modal {
+        max-height: calc(100vh - 24px);
+
+        border-radius: 13px;
+    }
+
+    .coupon-form-header {
+        padding: 20px;
+        gap: 12px;
+    }
+
+    .coupon-form-header h2 {
+        font-size: 20px;
+    }
+
+    .coupon-form-header p {
+        max-width: 260px;
+        font-size: 11px;
+    }
+
+    .coupon-form-close {
+        width: 33px;
+        height: 33px;
+        font-size: 23px;
+    }
+
+    .coupon-form {
+        gap: 18px;
+        padding: 21px 20px 23px;
+    }
+
+    .coupon-form-row {
+        grid-template-columns: 1fr;
+        gap: 18px;
+    }
+
+    .coupon-form-group input,
+    .coupon-form-group select {
+        height: 44px;
+    }
+
+    .coupon-form-group textarea {
+        min-height: 85px;
+    }
+
+    .coupon-form-error {
+        margin: 16px 20px 0;
+        padding: 12px 13px;
+    }
+
+    .coupon-form-actions {
+        gap: 10px;
+        padding-top: 18px;
+    }
+
+    .coupon-form-cancel,
+    .coupon-form-submit {
+        min-width: 0;
+        flex: 1;
+        padding: 0 12px;
+        font-size: 10px;
+    }
+
+}
+
+
+/* =========================================================
+   23. SMALL MOBILE
+========================================================= */
+
+@media (max-width: 380px) {
+
+    .coupon-form-overlay {
+        padding: 8px;
+    }
+
+    .coupon-form-modal {
+        max-height: calc(100vh - 16px);
+        border-radius: 11px;
+    }
+
+    .coupon-form-header {
+        padding: 17px 15px;
+    }
+
+    .coupon-form-header h2 {
+        font-size: 18px;
+    }
+
+    .coupon-form-header p {
+        font-size: 10px;
+    }
+
+    .coupon-form {
+        gap: 16px;
+        padding: 18px 15px 19px;
+    }
+
+    .coupon-form-group label {
+        font-size: 11px;
+    }
+
+    .coupon-form-group input,
+    .coupon-form-group textarea,
+    .coupon-form-group select {
+        font-size: 11px;
+    }
+
+    .coupon-form-error {
+        margin: 14px 15px 0;
+        font-size: 11px;
+    }
+
+    .coupon-form-actions {
+        gap: 8px;
+    }
+
+    .coupon-form-cancel,
+    .coupon-form-submit {
+        height: 41px;
+        padding: 0 8px;
+        font-size: 9px;
+    }
+
+}
+
+
+/* =========================================================
+   24. EXTRA SMALL SCREENS
+========================================================= */
+
+@media (max-width: 320px) {
+
+    .coupon-form-header h2 {
+        font-size: 16px;
+    }
+
+    .coupon-form-header p {
+        max-width: 200px;
+    }
+
+    .coupon-form-close {
+        width: 30px;
+        height: 30px;
+    }
+
+    .coupon-form {
+        padding: 16px 12px;
+    }
+
+    .coupon-form-actions {
+        flex-direction: column-reverse;
+        align-items: stretch;
+    }
+
+    .coupon-form-cancel,
+    .coupon-form-submit {
+        width: 100%;
+        flex: unset;
+    }
+
+}
+
+
+/* =========================================================
+   25. REDUCED MOTION ACCESSIBILITY
+========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .coupon-form-overlay,
+    .coupon-form-modal,
+    .coupon-form-error,
+    .coupon-field-error {
+        animation: none !important;
+    }
+
+    .coupon-form-modal *,
+    .coupon-form-overlay * {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+    }
+
+}

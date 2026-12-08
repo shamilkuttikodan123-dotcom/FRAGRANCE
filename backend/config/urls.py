@@ -26,6 +26,8 @@ urlpatterns = [
     path('admin/', include('admin_side.order_management.urls')),
     path('admin/', include('admin_side.returns.urls')),
     path('admin/', include('admin_side.review_management.urls')),
+    path('admin/', include('admin_side.coupons.urls')),
+    path('admin/', include('admin_side.referral.urls')),
     path('token/refresh/', TokenRefreshView.as_view(), name='token_refresh'),
     # path('admin/', admin.site.urls),
     path('', include('user_side.home.urls')),
@@ -38,6 +40,10 @@ urlpatterns = [
     path('user/',include('user_side.checkout.urls')),
     path('user/',include('user_side.orders.urls')),
     path('user/',include('user_side.reviews.urls')),
+    path('user/',include('user_side.wallet.urls')),
+    path('user/',include('user_side.coupon.urls')),
+
+
 
 
 

@@ -14,6 +14,7 @@ import os
 import cloudinary
 from dotenv import load_dotenv
 from pathlib import Path
+from corsheaders.defaults import default_headers
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -26,6 +27,9 @@ cloudinary.config(
     secure=True
 )
 GOOGLE_CLIENT_ID = os.getenv('GOOGLE_CLIENT_ID')
+
+RAZORPAY_KEY_ID = os.getenv('RAZORPAY_KEY_ID')
+RAZORPAY_KEY_SECRET = os.getenv('RAZORPAY_KEY_SECRET')
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
@@ -60,6 +64,9 @@ INSTALLED_APPS = [
     'user_side.checkout',
     'user_side.orders',
     'user_side.reviews',
+    'user_side.wallet',
+    'user_side.coupon',
+
 
 
     'admin_side.admin_auth',
@@ -69,6 +76,9 @@ INSTALLED_APPS = [
     'admin_side.order_management',
     'admin_side.returns',
     'admin_side.review_management',
+    'admin_side.coupons',
+    'admin_side.referral',
+
 
 
 
@@ -81,6 +91,10 @@ CORS_ALLOWED_ORIGINS = [
 ]
 
 
+CORS_ALLOW_HEADERS = [
+    *default_headers,
+    "idempotency-key",
+]
 
 AUTH_USER_MODEL = 'authentication.User'
 

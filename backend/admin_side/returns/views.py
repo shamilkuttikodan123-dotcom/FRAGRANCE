@@ -2,7 +2,7 @@
 from django.db import transaction
 from django.db.models import Q, Prefetch
 from django.shortcuts import get_object_or_404
-
+from decimal import Decimal
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status
@@ -28,8 +28,12 @@ from .serializers import (
     AdminReturnDetailSerializer,
     AdminReturnStatusUpdateSerializer,
 )
+from user_side.wallet.services import refund_to_wallet
 
-from admin_side.order_management.services import update_order_status
+from admin_side.order_management.services import (
+    update_order_status,
+    update_order_payment_status,
+)
 from admin_side.admin_auth.permission import IsCustomAdmin
 
 
@@ -357,6 +361,7 @@ def restore_returned_product_stock(return_request):
 
 # 7. ADMIN RETURN STATUS UPDATE API
 
+
 class AdminReturnStatusUpdateAPIView(APIView):
 
     permission_classes = [IsCustomAdmin]
@@ -365,24 +370,30 @@ class AdminReturnStatusUpdateAPIView(APIView):
 
         with transaction.atomic():
 
-            # GET ORDER ID
+            # ---------------------------------
+            # 1. GET ORDER ID
+            # ---------------------------------
 
             initial_return = get_object_or_404(
                 ReturnRequest.objects.only(
-                    'id',
-                    'order_id'
+                    "id",
+                    "order_id"
                 ),
                 id=return_id
             )
 
-            # LOCK ORDER FIRST
+            # ---------------------------------
+            # 2. LOCK ORDER
+            # ---------------------------------
 
             order = get_object_or_404(
                 Order.objects.select_for_update(),
                 id=initial_return.order_id
             )
 
-            # LOCK RETURN REQUEST
+            # ---------------------------------
+            # 3. LOCK RETURN REQUEST
+            # ---------------------------------
 
             return_request = get_object_or_404(
                 ReturnRequest.objects.select_for_update(),
@@ -390,7 +401,9 @@ class AdminReturnStatusUpdateAPIView(APIView):
                 order=order
             )
 
-            # VALIDATE RETURN STATUS
+            # ---------------------------------
+            # 4. VALIDATE RETURN STATUS
+            # ---------------------------------
 
             serializer = AdminReturnStatusUpdateSerializer(
                 return_request,
@@ -402,55 +415,124 @@ class AdminReturnStatusUpdateAPIView(APIView):
             )
 
             new_status = serializer.validated_data[
-                'return_status'
+                "return_status"
             ]
 
-            # APPROVE RETURN
+            order_item = None
+            refund_result = None
 
-            if new_status == 'Approved':
+            # =================================
+            # 5. APPROVE RETURN
+            # =================================
 
-                # Restore stock and change OrderItem
-                # status from Delivered to Returned.
+            if new_status == "Approved":
 
-                restore_returned_product_stock(
+                # Restore stock and mark item Returned.
+
+                order_item = restore_returned_product_stock(
                     return_request
                 )
 
-            # SAVE RETURN REQUEST STATUS
+                # ---------------------------------
+                # 6. COMMON WALLET REFUND
+                # ---------------------------------
+
+                refund_amount = (
+                    order_item.subtotal
+                    - order_item.coupon_discount_amount
+                ).quantize(Decimal("0.01"))
+
+                if refund_amount < Decimal("0.00"):
+                    raise ValidationError({
+                        "refund_amount": "Invalid return refund amount."
+                    })
+
+                refund_result = refund_to_wallet(
+                    order_item_id=order_item.id,
+                    amount=refund_amount,
+                    reason="RETURN_REFUND",
+                    related_return=return_request,
+                    description=(
+                        f"Return refund for order "
+                        f"{order.order_number}"
+                    )
+                )
+
+                # UPDATE ORDER ITEM PAYMENT STATUS
+
+                order_item.payment_status = 'Refunded'
+
+                order_item.save(
+                    update_fields=[
+                        'payment_status',
+                    ]
+                )
+
+            # =================================
+            # 7. SAVE RETURN STATUS
+            # =================================
 
             serializer.save()
 
-            # AUTOMATICALLY UPDATE MAIN ORDER
+            # =================================
+            # 8. UPDATE ORDER PAYMENT STATUS
+            # =================================
 
-            if new_status == 'Approved':
+            updated_payment_status = update_order_payment_status(
+                order
+            )
 
-                update_order_status(order)
+            # =================================
+            # 9. UPDATE MAIN ORDER STATUS
+            # =================================
 
-        # SUCCESS MESSAGE
+            updated_order_status = update_order_status(
+                order
+            )
 
-        if new_status == 'Approved':
+        # =================================
+        # 10. SUCCESS RESPONSE
+        # =================================
+
+        if new_status == "Approved":
 
             message = (
-                'Return request approved successfully. '
-                'Product status updated to Returned and stock restored.'
+                "Return approved successfully. "
+                "Product stock restored and refund processed."
             )
 
         else:
 
             message = (
-                'Return request rejected successfully. '
-                'Product status remains Delivered. Stock was not restored.'
+                "Return request rejected successfully. "
+                "Product status remains Delivered. "
+                "No refund or stock restoration was performed."
             )
-
-        # SUCCESS RESPONSE
 
         return Response(
             {
-                'success': True,
-                'message': message,
-                'return_status': return_request.return_status,
-                'order_item_status': return_request.order_item.status,
-                'order_status': order.order_status,
+                "success": True,
+                "message": message,
+
+                "return_id": return_request.id,
+                "return_status": return_request.return_status,
+
+                "order_item_id": (
+                    order_item.id if order_item else None
+                ),
+
+                "order_item_status": (
+                    order_item.status if order_item else None
+                ),
+
+                "item_payment_status": (
+                    order_item.payment_status if order_item else None
+                ),
+
+                "refund": refund_result,
+
+                "order_status": updated_order_status,
+                "order_payment_status": updated_payment_status,
             },
             status=status.HTTP_200_OK
         )

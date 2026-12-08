@@ -9,7 +9,10 @@ from user_side.Address_book.models import Address
 from admin_side.products.models import Product, ProductSize
 from collections import defaultdict
 import re
-
+from .coupons_utils import (
+    get_applied_coupon_discount,
+    CouponError
+)
 # ADDRESS SERIALIZER - SAVED ADDRESSES
 
 class CheckoutAddressSerializer(serializers.ModelSerializer):
@@ -37,9 +40,11 @@ class ShippingAddressInputSerializer(serializers.Serializer):
     full_name = serializers.CharField(max_length=150)
 
     address_nickname = serializers.CharField(
-        max_length=100
+        max_length=100,
+        required=False,
+        allow_blank=True,
+        default=''
     )
-
     phone_number = serializers.CharField(max_length=20)
 
     street_address = serializers.CharField(max_length=255)
@@ -83,9 +88,7 @@ class ShippingAddressInputSerializer(serializers.Serializer):
         value = value.strip()
 
         if not value:
-            raise serializers.ValidationError(
-                "Address nickname is required."
-            )
+            return ''
 
         if not re.fullmatch(r'[A-Za-z ]+', value):
             raise serializers.ValidationError(
@@ -98,7 +101,6 @@ class ShippingAddressInputSerializer(serializers.Serializer):
             )
 
         return value
-
     
 
     def validate_street_address(self, value):
@@ -419,14 +421,17 @@ class CheckoutSerializer(serializers.Serializer):
 
     has_unavailable_items = serializers.SerializerMethodField()
 
+    applied_coupon_code = serializers.SerializerMethodField()
+
+    coupon_discount_amount = serializers.SerializerMethodField()
+
     # -------------------------------------
     # Payment Methods
     # -------------------------------------
 
     def get_payment_method(self, obj):
 
-        # Online payment integration will be added later.
-        return ['COD']
+        return ['COD', 'RAZORPAY', 'WALLET']
 
     # -------------------------------------
     # User Addresses
@@ -581,6 +586,46 @@ class CheckoutSerializer(serializers.Serializer):
     # Shipping Fee
     # -------------------------------------
 
+
+        # -------------------------------------
+    # Coupon Details
+    # -------------------------------------
+
+    def get_coupon_details(self, obj):
+
+        subtotal = self.get_subtotal_amount(obj)
+
+        product_discount = self.get_discount_amount(obj)
+
+        eligible_amount = (
+            subtotal - product_discount
+        ).quantize(Decimal('0.01'))
+
+        try:
+
+            coupon, coupon_discount = get_applied_coupon_discount(
+                obj.user,
+                eligible_amount
+            )
+
+            return coupon, coupon_discount
+
+        except CouponError:
+
+            return None, Decimal('0.00')
+
+    def get_applied_coupon_code(self, obj):
+
+        coupon, discount = self.get_coupon_details(obj)
+
+        return coupon.coupon_code if coupon else None
+
+    def get_coupon_discount_amount(self, obj):
+
+        coupon, discount = self.get_coupon_details(obj)
+
+        return discount
+
     def get_shipping_fee(self, obj):
 
         # Free shipping for now.
@@ -590,22 +635,32 @@ class CheckoutSerializer(serializers.Serializer):
     # Final Amount
     # -------------------------------------
 
+        # -------------------------------------
+    # Final Amount
+    # -------------------------------------
+
     def get_total_amount(self, obj):
 
         subtotal = self.get_subtotal_amount(obj)
 
-        discount = self.get_discount_amount(obj)
+        product_discount = self.get_discount_amount(obj)
 
         shipping = self.get_shipping_fee(obj)
 
+        coupon_discount = self.get_coupon_discount_amount(obj)
+
         return (
-            subtotal - discount + shipping
+            subtotal
+            - product_discount
+            - coupon_discount
+            + shipping
         ).quantize(Decimal('0.01'))
 
 
 # =========================================
 # PLACE ORDER INPUT SERIALIZER
 # =========================================
+
 
 class PlaceOrderSerializer(serializers.Serializer):
 
@@ -619,12 +674,8 @@ class PlaceOrderSerializer(serializers.Serializer):
     )
 
     payment_method = serializers.ChoiceField(
-        choices=['COD']
+        choices=['COD', 'RAZORPAY', 'WALLET']
     )
-
-    # -------------------------------------
-    # Main Validation
-    # -------------------------------------
 
     def validate(self, attrs):
 
@@ -633,19 +684,13 @@ class PlaceOrderSerializer(serializers.Serializer):
         address_id = attrs.get('address_id')
         shipping_address = attrs.get('shipping_address')
 
-        # ---------------------------------
-        # 1. Address Validation
-        # ---------------------------------
-
         if not address_id and not shipping_address:
-
             raise serializers.ValidationError({
                 'shipping_address': (
                     'Please select or enter a delivery address.'
                 )
             })
 
-        # Check whether saved address belongs to user
         if address_id and not shipping_address:
 
             if not Address.objects.filter(
@@ -657,30 +702,30 @@ class PlaceOrderSerializer(serializers.Serializer):
                     'address_id': 'Invalid delivery address.'
                 })
 
-        # ---------------------------------
-        # 2. Get User Cart
-        # ---------------------------------
-
-        try:
-
-            cart = Cart.objects.get(
-                user=request.user
-            )
-
-        except Cart.DoesNotExist:
-
-            raise serializers.ValidationError({
-                'cart': 'Your cart is empty.'
-            })
-
-        # ---------------------------------
-        # 3. Check Cart Items
-        # ---------------------------------
-
-        if not cart.items.exists():
-
-            raise serializers.ValidationError({
-                'cart': 'Your cart is empty.'
-            })
-
         return attrs
+
+
+# =========================================
+# RAZORPAY PAYMENT VERIFICATION SERIALIZER
+# =========================================
+
+class RazorpayPaymentVerificationSerializer(serializers.Serializer):
+
+    order_id = serializers.IntegerField()
+
+    razorpay_order_id = serializers.CharField(
+        max_length=100
+    )
+
+    razorpay_payment_id = serializers.CharField(
+        max_length=100
+    )
+
+    razorpay_signature = serializers.CharField(
+        max_length=255
+    )
+
+
+
+
+

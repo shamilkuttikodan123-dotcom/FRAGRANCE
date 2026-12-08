@@ -97,6 +97,12 @@ def create_pending_signup(validated_data):
         'password_hash': make_password(
             validated_data['password']
         ),
+                # Store referral code until OTP verification
+        'referred_by_code': (
+            validated_data.get('referred_by_code', '')
+            .strip()
+            .upper()
+        )
 
     }
 

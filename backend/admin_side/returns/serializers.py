@@ -67,6 +67,7 @@ class AdminReturnOrderItemSerializer(serializers.ModelSerializer):
             'product_image',
             'quantity',
             'unit_price',
+            'coupon_discount_amount',
             'subtotal',
             'status',
             'delivered_at',
@@ -137,6 +138,7 @@ class AdminReturnListSerializer(serializers.ModelSerializer):
 
             # Return status
             'return_status',
+            'refund_amount',
 
             # Timestamps
             'requested_at',
@@ -192,6 +194,8 @@ class AdminReturnDetailSerializer(serializers.ModelSerializer):
             'additional_comments',
             'quantity',
             'return_status',
+
+            'refund_amount',
 
             # Timestamps
             'requested_at',

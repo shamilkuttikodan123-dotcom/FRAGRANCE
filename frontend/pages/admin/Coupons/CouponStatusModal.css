@@ -1,0 +1,631 @@
+
+/* =========================================
+   COUPON STATUS MODAL
+   FRAGRANCE - Luxury Admin Theme
+========================================= */
+
+:root {
+    --coupon-status-bg: #131314;
+    --coupon-status-surface: #1c1b1c;
+    --coupon-status-card: #222122;
+    --coupon-status-gold: #d4af37;
+    --coupon-status-gold-light: #f2ca50;
+    --coupon-status-text: #e5e2e3;
+    --coupon-status-muted: #a6a1a2;
+    --coupon-status-border: rgba(212, 175, 55, 0.18);
+    --coupon-status-danger: #e16b6b;
+    --coupon-status-success: #65bd91;
+}
+
+/* =========================================
+   OVERLAY
+========================================= */
+
+.coupon-status-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 10001;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 24px;
+
+    background: rgba(5, 5, 6, 0.82);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+
+    overflow-y: auto;
+
+    animation: couponStatusOverlayIn 0.3s ease both;
+}
+
+/* =========================================
+   MODAL
+========================================= */
+
+.coupon-status-modal {
+    position: relative;
+
+    width: 100%;
+    max-width: 460px;
+
+    padding: 38px 34px 32px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    background:
+        radial-gradient(
+            circle at 50% 0%,
+            rgba(212, 175, 55, 0.09),
+            transparent 45%
+        ),
+        linear-gradient(
+            145deg,
+            #242223 0%,
+            #1c1b1c 55%,
+            #171617 100%
+        );
+
+    border: 1px solid var(--coupon-status-border);
+    border-radius: 20px;
+
+    box-shadow:
+        0 25px 80px rgba(0, 0, 0, 0.65),
+        0 0 35px rgba(212, 175, 55, 0.06),
+        inset 0 1px 0 rgba(255, 255, 255, 0.035);
+
+    overflow: hidden;
+
+    animation: couponStatusModalIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Decorative top line */
+
+.coupon-status-modal::before {
+    content: "";
+
+    position: absolute;
+    top: 0;
+    left: 12%;
+    right: 12%;
+
+    height: 2px;
+
+    background: linear-gradient(
+        90deg,
+        transparent,
+        var(--coupon-status-gold),
+        var(--coupon-status-gold-light),
+        var(--coupon-status-gold),
+        transparent
+    );
+
+    opacity: 0.9;
+}
+
+/* Subtle decorative glow */
+
+.coupon-status-modal::after {
+    content: "";
+
+    position: absolute;
+    top: -100px;
+    right: -100px;
+
+    width: 200px;
+    height: 200px;
+
+    border-radius: 50%;
+
+    background: rgba(212, 175, 55, 0.045);
+    filter: blur(55px);
+
+    pointer-events: none;
+}
+
+/* =========================================
+   STATUS ICON
+========================================= */
+
+.coupon-status-icon {
+    position: relative;
+    z-index: 1;
+
+    width: 76px;
+    height: 76px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    margin-bottom: 23px;
+
+    border-radius: 50%;
+
+    animation: couponStatusIconIn 0.55s 0.1s ease both;
+}
+
+.coupon-status-icon svg {
+    width: 34px;
+    height: 34px;
+
+    stroke-width: 1.8;
+
+    transition:
+        transform 0.3s ease,
+        opacity 0.3s ease;
+}
+
+.coupon-status-modal:hover .coupon-status-icon svg {
+    transform: scale(1.08);
+}
+
+/* Deactivate icon */
+
+.coupon-status-icon.deactivate-icon {
+    color: var(--coupon-status-danger);
+
+    background: rgba(225, 107, 107, 0.09);
+
+    border: 1px solid rgba(225, 107, 107, 0.3);
+
+    box-shadow:
+        0 0 25px rgba(225, 107, 107, 0.08),
+        inset 0 0 15px rgba(225, 107, 107, 0.04);
+}
+
+/* Activate icon */
+
+.coupon-status-icon.activate-icon {
+    color: var(--coupon-status-gold-light);
+
+    background: rgba(212, 175, 55, 0.09);
+
+    border: 1px solid rgba(212, 175, 55, 0.32);
+
+    box-shadow:
+        0 0 25px rgba(212, 175, 55, 0.09),
+        inset 0 0 15px rgba(212, 175, 55, 0.04);
+}
+
+/* =========================================
+   TITLE AND DESCRIPTION
+========================================= */
+
+.coupon-status-info {
+    position: relative;
+    z-index: 1;
+
+    width: 100%;
+
+    text-align: center;
+}
+
+.coupon-status-info h2 {
+    margin: 0 0 16px;
+
+    color: var(--coupon-status-text);
+
+    font-family: "Playfair Display", serif;
+    font-size: 27px;
+    font-weight: 600;
+    line-height: 1.35;
+    letter-spacing: 0.2px;
+}
+
+.coupon-status-info p {
+    margin: 0 0 13px;
+
+    color: var(--coupon-status-muted);
+
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 1.8;
+}
+
+.coupon-status-info p strong {
+    color: var(--coupon-status-text);
+    font-weight: 600;
+}
+
+/* Coupon code */
+
+.coupon-status-info .coupon-status-code {
+    display: inline-block;
+
+    margin: 0 3px;
+    padding: 3px 9px;
+
+    color: var(--coupon-status-gold-light);
+
+    background: rgba(212, 175, 55, 0.09);
+
+    border: 1px solid rgba(212, 175, 55, 0.2);
+    border-radius: 5px;
+
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+}
+
+/* =========================================
+   CURRENT STATUS
+========================================= */
+
+.status-active-text,
+.status-inactive-text {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 8px;
+
+    margin-top: 10px;
+    padding: 9px 15px;
+
+    border-radius: 7px;
+
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.35px;
+}
+
+.status-active-text {
+    color: var(--coupon-status-success);
+
+    background: rgba(101, 189, 145, 0.09);
+
+    border: 1px solid rgba(101, 189, 145, 0.2);
+}
+
+.status-inactive-text {
+    color: var(--coupon-status-danger);
+
+    background: rgba(225, 107, 107, 0.09);
+
+    border: 1px solid rgba(225, 107, 107, 0.2);
+}
+
+.status-active-text::before,
+.status-inactive-text::before {
+    content: "";
+
+    width: 7px;
+    height: 7px;
+
+    border-radius: 50%;
+
+    background: currentColor;
+
+    box-shadow: 0 0 8px currentColor;
+}
+
+/* =========================================
+   ERROR MESSAGE
+========================================= */
+
+.coupon-status-error {
+    position: relative;
+    z-index: 1;
+
+    width: 100%;
+
+    margin-top: 22px;
+    padding: 12px 15px;
+
+    color: #f08c8c;
+
+    background: rgba(225, 107, 107, 0.09);
+
+    border: 1px solid rgba(225, 107, 107, 0.24);
+    border-left: 3px solid var(--coupon-status-danger);
+    border-radius: 7px;
+
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-size: 12px;
+    line-height: 1.6;
+
+    text-align: left;
+
+    animation: couponStatusErrorIn 0.3s ease both;
+}
+
+/* =========================================
+   ACTION BUTTONS
+========================================= */
+
+.coupon-status-actions {
+    position: relative;
+    z-index: 1;
+
+    width: 100%;
+
+    display: flex;
+    align-items: center;
+
+    gap: 12px;
+
+    margin-top: 30px;
+}
+
+/* Common button styles */
+
+.coupon-status-actions button {
+    flex: 1;
+
+    min-height: 46px;
+
+    padding: 12px 15px;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 7px;
+
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+
+    cursor: pointer;
+
+    transition:
+        background 0.25s ease,
+        color 0.25s ease,
+        border-color 0.25s ease,
+        box-shadow 0.25s ease,
+        transform 0.25s ease,
+        opacity 0.25s ease;
+}
+
+/* Cancel button */
+
+.coupon-status-cancel {
+    color: var(--coupon-status-text);
+
+    background: rgba(255, 255, 255, 0.035);
+
+    border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.coupon-status-cancel:hover:not(:disabled) {
+    color: #ffffff;
+
+    background: rgba(255, 255, 255, 0.08);
+
+    border-color: rgba(255, 255, 255, 0.24);
+
+    transform: translateY(-2px);
+}
+
+/* Deactivate confirmation */
+
+.coupon-status-confirm-deactivate {
+    color: #ffffff;
+
+    background: linear-gradient(
+        135deg,
+        #b94f4f,
+        #963c3c
+    );
+
+    border: 1px solid rgba(225, 107, 107, 0.35);
+
+    box-shadow: 0 5px 18px rgba(180, 65, 65, 0.16);
+}
+
+.coupon-status-confirm-deactivate:hover:not(:disabled) {
+    background: linear-gradient(
+        135deg,
+        #d15e5e,
+        #a84444
+    );
+
+    box-shadow: 0 7px 22px rgba(180, 65, 65, 0.28);
+
+    transform: translateY(-2px);
+}
+
+/* Activate confirmation */
+
+.coupon-status-confirm-activate {
+    color: #171511;
+
+    background: linear-gradient(
+        135deg,
+        var(--coupon-status-gold),
+        var(--coupon-status-gold-light)
+    );
+
+    border: 1px solid rgba(242, 202, 80, 0.5);
+
+    box-shadow: 0 5px 18px rgba(212, 175, 55, 0.17);
+}
+
+.coupon-status-confirm-activate:hover:not(:disabled) {
+    background: linear-gradient(
+        135deg,
+        var(--coupon-status-gold-light),
+        #ffe18a
+    );
+
+    box-shadow: 0 7px 24px rgba(212, 175, 55, 0.3);
+
+    transform: translateY(-2px);
+}
+
+/* Button active state */
+
+.coupon-status-actions button:active:not(:disabled) {
+    transform: translateY(0) scale(0.98);
+}
+
+/* Disabled / loading state */
+
+.coupon-status-actions button:disabled {
+    opacity: 0.55;
+
+    cursor: not-allowed;
+
+    box-shadow: none;
+    transform: none;
+}
+
+/* Keyboard accessibility */
+
+.coupon-status-actions button:focus-visible {
+    outline: 2px solid var(--coupon-status-gold-light);
+    outline-offset: 3px;
+}
+
+/* =========================================
+   ANIMATIONS
+========================================= */
+
+@keyframes couponStatusOverlayIn {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes couponStatusModalIn {
+    from {
+        opacity: 0;
+        transform: translateY(22px) scale(0.97);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes couponStatusIconIn {
+    from {
+        opacity: 0;
+        transform: scale(0.75);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+@keyframes couponStatusErrorIn {
+    from {
+        opacity: 0;
+        transform: translateY(-6px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* =========================================
+   RESPONSIVE DESIGN
+========================================= */
+
+@media (max-width: 576px) {
+    .coupon-status-overlay {
+        align-items: center;
+
+        padding: 16px;
+    }
+
+    .coupon-status-modal {
+        max-width: 100%;
+
+        padding: 32px 23px 25px;
+
+        border-radius: 16px;
+    }
+
+    .coupon-status-icon {
+        width: 68px;
+        height: 68px;
+
+        margin-bottom: 19px;
+    }
+
+    .coupon-status-icon svg {
+        width: 30px;
+        height: 30px;
+    }
+
+    .coupon-status-info h2 {
+        font-size: 23px;
+    }
+
+    .coupon-status-info p {
+        font-size: 12px;
+    }
+
+    .coupon-status-actions {
+        gap: 9px;
+
+        margin-top: 25px;
+    }
+
+    .coupon-status-actions button {
+        min-height: 44px;
+
+        padding: 11px 8px;
+
+        font-size: 11px;
+    }
+}
+
+@media (max-width: 360px) {
+    .coupon-status-modal {
+        padding: 28px 17px 22px;
+    }
+
+    .coupon-status-info h2 {
+        font-size: 21px;
+    }
+
+    .coupon-status-actions {
+        flex-direction: column;
+    }
+
+    .coupon-status-actions button {
+        width: 100%;
+        flex: none;
+    }
+}
+
+/* =========================================
+   REDUCED MOTION ACCESSIBILITY
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+    .coupon-status-overlay,
+    .coupon-status-modal,
+    .coupon-status-icon,
+    .coupon-status-error {
+        animation: none !important;
+    }
+
+    .coupon-status-actions button,
+    .coupon-status-icon svg {
+        transition: none !important;
+    }
+}
+.coupon-status-icon svg {
+    width: 36px;
+    height: 36px;
+}

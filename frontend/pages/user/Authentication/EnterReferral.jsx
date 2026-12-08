@@ -1,6 +1,6 @@
 import React from 'react'
 
-function MyWallet() {
+function EnterReferral() {
   return (
     <div>
       
@@ -8,4 +8,4 @@ function MyWallet() {
   )
 }
 
-export default MyWallet
+export default EnterReferral

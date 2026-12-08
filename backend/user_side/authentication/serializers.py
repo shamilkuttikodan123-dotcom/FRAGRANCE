@@ -24,11 +24,19 @@ from django.contrib.auth.hashers import check_password
 from django.utils import timezone
 from .models import User, EmailOTP
 from django.core.exceptions import ValidationError as DjangoValidationError
-
+from admin_side.referral.models import ReferralSettings,Referral
+from user_side.authentication.referral_services import apply_referral_reward
 
 #Normal-signup
+
 class SignupSerializer(serializers.ModelSerializer):
     referral_code = serializers.CharField(read_only=True)
+    referred_by_code = serializers.CharField(
+        required=False,
+        allow_blank=True,
+        write_only=True,
+        max_length=50
+    )
     confirm_password = serializers.CharField(write_only=True)
 
     class Meta:
@@ -40,7 +48,8 @@ class SignupSerializer(serializers.ModelSerializer):
             'phone_number',
             'password',
             'confirm_password',
-             'referral_code'
+            'referral_code',
+            'referred_by_code',
         ]
 
         extra_kwargs = {
@@ -116,6 +125,45 @@ class SignupSerializer(serializers.ModelSerializer):
 
         return value
 
+
+    def validate_referred_by_code(self, value):
+
+        value = value.strip().upper()
+
+        if not value:
+            return ''
+
+        
+        settings_obj, created = ReferralSettings.objects.get_or_create(   pk=1)
+
+        if settings_obj and not settings_obj.is_enabled:
+            raise serializers.ValidationError(
+                "Referral program is currently disabled."
+            )
+
+        referrer = User.objects.filter(
+            referral_code__iexact=value,
+            role='customer',
+            is_active=True,
+            is_blocked=False
+        ).first()
+
+        if not referrer:
+            raise serializers.ValidationError(
+                "Invalid referral code."
+            )
+
+        referral_count = Referral.objects.filter(
+            referrer=referrer
+        ).count()
+
+        if referral_count >= settings_obj.max_referrals_per_user:
+            raise serializers.ValidationError(
+                "This referral code has reached its usage limit."
+            )
+
+        return value
+
     def create(self, validated_data):
         return create_pending_signup(validated_data)
 
@@ -126,6 +174,7 @@ class GoogleLoginSerializer(serializers.Serializer):
 
 
     credential = serializers.CharField(write_only=True)
+    referred_by_code = serializers.CharField(  required=False, allow_blank=True,  write_only=True, max_length=50)
 
     # Validate Google token and identify user
     def validate(self, data):
@@ -164,18 +213,34 @@ class GoogleLoginSerializer(serializers.Serializer):
                     "email": "An account already exists with this email. Please use the existing login method."
                 })
 
-            user = User.objects.create(
-                full_name=name or email,
-                email=email,
-                google_id=google_id,
-                profile_picture=profile_picture,
-                role="customer",
-                is_email_verified=True,
-                referral_code=generate_referral_code()
+            referral_code = (
+                data.get("referred_by_code", "")
+                .strip()
+                .upper()
             )
 
-            user.set_unusable_password()
-            user.save()
+
+            with transaction.atomic():
+
+                user = User.objects.create(
+                    full_name=name or email,
+                    email=email,
+                    google_id=google_id,
+                    profile_picture=profile_picture,
+                    role="customer",
+                    is_email_verified=True,
+                    referral_code=generate_referral_code()
+                )
+
+                user.set_unusable_password()
+
+                user.save(update_fields=["password"])
+
+                if referral_code:
+                    apply_referral_reward(
+                        referred_user=user,
+                        referral_code=referral_code
+                    )
 
             data["is_new_user"] = True
 
@@ -306,6 +371,18 @@ class VerifyOTPSerializer(serializers.Serializer):
                     referral_code=generate_referral_code(),
                     is_email_verified=True
                 )
+
+                # Apply referral only after successful OTP verification
+                referral_code = pending_data.get(
+                    "referred_by_code", ""
+                )
+
+                if referral_code:
+
+                    apply_referral_reward(
+                        referred_user=user,
+                        referral_code=referral_code
+                    )
 
                 # Mark OTP as verified
                 otp_record.verified_at = timezone.now()

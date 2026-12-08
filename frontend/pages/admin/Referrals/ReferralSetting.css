@@ -1,0 +1,1322 @@
+
+/* =========================================================
+   FRAGRANCE — ADMIN REFERRAL SETTINGS
+   Premium Luxury Dark & Gold Theme
+   Elegant | Responsive | Animated
+========================================================= */
+
+
+/* =========================================================
+   1. THEME VARIABLES
+========================================================= */
+
+:root {
+    --referral-bg: #131314;
+    --referral-card: #1c1b1c;
+    --referral-card-hover: #242323;
+    --referral-surface: #201f20;
+    --referral-input-bg: #171617;
+
+    --referral-gold: #D4AF37;
+    --referral-gold-light: #f2ca50;
+    --referral-gold-soft: rgba(212, 175, 55, 0.12);
+    --referral-gold-border: rgba(212, 175, 55, 0.25);
+
+    --referral-text: #e5e2e3;
+    --referral-muted: #aaa5a0;
+    --referral-subtle: #77716d;
+
+    --referral-border: #353333;
+    --referral-border-light: #45413b;
+
+    --referral-green: #65c995;
+    --referral-green-bg: rgba(46, 160, 105, 0.13);
+
+    --referral-red: #ed7777;
+    --referral-red-bg: rgba(220, 75, 75, 0.13);
+
+    --referral-shadow: 0 8px 30px rgba(0, 0, 0, 0.22);
+    --referral-transition: all 0.25s ease;
+}
+
+
+/* =========================================================
+   2. MAIN SETTINGS PAGE
+========================================================= */
+
+.referral-setting-page {
+    width: 100%;
+    min-height: 100%;
+    padding: 30px 32px 35px;
+
+    background: var(--referral-bg);
+    color: var(--referral-text);
+
+    font-family: "Plus Jakarta Sans", sans-serif;
+
+    box-sizing: border-box;
+
+    display: flex;
+    flex-direction: column;
+
+    animation: referralSettingPageEnter 0.5s ease both;
+}
+
+@keyframes referralSettingPageEnter {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+
+/* =========================================================
+   3. PAGE HEADER
+========================================================= */
+
+.referral-setting-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+
+    gap: 20px;
+    margin-bottom: 28px;
+}
+
+.referral-setting-header h2 {
+    margin: 17px 0 8px;
+
+    color: var(--referral-text);
+
+    font-family: "Playfair Display", serif;
+    font-size: 27px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+}
+
+.referral-setting-header p {
+    margin: 0;
+
+    color: var(--referral-muted);
+
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.7;
+}
+
+
+/* =========================================================
+   4. BACK BUTTON
+========================================================= */
+
+.referral-setting-header .referral-back-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+
+    min-height: 34px;
+    padding: 0 12px;
+
+    background: rgba(212, 175, 55, 0.07);
+
+    border: 1px solid var(--referral-gold-border);
+    border-radius: 6px;
+
+    color: var(--referral-gold-light);
+
+    font-family: inherit;
+    font-size: 10px;
+    font-weight: 600;
+
+    cursor: pointer;
+
+    transition: var(--referral-transition);
+}
+
+.referral-setting-header .referral-back-btn:hover {
+    background: var(--referral-gold);
+    border-color: var(--referral-gold);
+    color: #171511;
+
+    transform: translateX(-3px);
+}
+
+
+/* =========================================================
+   5. SETTINGS FORM
+========================================================= */
+
+.referral-setting-form {
+    width: 100%;
+
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+
+    box-sizing: border-box;
+}
+
+
+/* =========================================================
+   6. SETTINGS CARDS
+========================================================= */
+
+.referral-setting-card {
+    position: relative;
+
+    width: 100%;
+    min-width: 0;
+
+    padding: 24px 25px;
+
+    background: linear-gradient(
+        145deg,
+        #242221,
+        #1c1b1c
+    );
+
+    border: 1px solid var(--referral-border);
+    border-radius: 11px;
+
+    box-shadow: var(--referral-shadow);
+
+    overflow: hidden;
+    box-sizing: border-box;
+
+    transition:
+        background 0.3s ease,
+        border-color 0.3s ease,
+        box-shadow 0.3s ease,
+        transform 0.3s ease;
+
+    animation: referralCardEnter 0.5s ease both;
+}
+
+.referral-setting-card:nth-child(1) {
+    animation-delay: 0.05s;
+}
+
+.referral-setting-card:nth-child(2) {
+    animation-delay: 0.12s;
+}
+
+.referral-setting-card:nth-child(3) {
+    animation-delay: 0.19s;
+}
+
+@keyframes referralCardEnter {
+    from {
+        opacity: 0;
+        transform: translateY(14px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+
+/* Gold top accent */
+
+.referral-setting-card::before {
+    content: "";
+
+    position: absolute;
+    top: 0;
+    left: 0;
+
+    width: 100%;
+    height: 2px;
+
+    background: linear-gradient(
+        90deg,
+        transparent,
+        var(--referral-gold-light),
+        transparent
+    );
+
+    opacity: 0.65;
+}
+
+
+/* Card background glow */
+
+.referral-setting-card::after {
+    content: "";
+
+    position: absolute;
+    right: -65px;
+    bottom: -85px;
+
+    width: 180px;
+    height: 180px;
+
+    background: radial-gradient(
+        circle,
+        var(--referral-gold-soft),
+        transparent 70%
+    );
+
+    pointer-events: none;
+    opacity: 0.65;
+
+    transition: transform 0.4s ease;
+}
+
+.referral-setting-card:hover {
+    border-color: rgba(212, 175, 55, 0.35);
+
+    box-shadow:
+        0 12px 30px rgba(0, 0, 0, 0.3),
+        0 0 16px rgba(212, 175, 55, 0.045);
+}
+
+.referral-setting-card:hover::after {
+    transform: scale(1.15);
+}
+
+
+/* Keep card content above decorative glow */
+
+.referral-setting-card > * {
+    position: relative;
+    z-index: 1;
+}
+
+
+/* =========================================================
+   7. CARD HEADINGS
+========================================================= */
+
+.referral-setting-card h3 {
+    margin: 0;
+
+    color: var(--referral-text);
+
+    font-family: "Playfair Display", serif;
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: 0.2px;
+}
+
+.referral-setting-card > p {
+    margin: 9px 0 0;
+
+    color: var(--referral-muted);
+
+    font-size: 11px;
+    font-weight: 400;
+    line-height: 1.7;
+}
+
+.referral-setting-description {
+    margin: 8px 0 22px !important;
+
+    color: var(--referral-muted);
+
+    font-size: 11px;
+    line-height: 1.7;
+}
+
+
+/* =========================================================
+   8. REFERRAL PROGRAM CARD HEADER
+========================================================= */
+
+.referral-setting-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 22px;
+}
+
+.referral-setting-card-header > div {
+    min-width: 0;
+}
+
+.referral-setting-card-header p {
+    margin: 8px 0 0;
+
+    color: var(--referral-muted);
+
+    font-size: 11px;
+    line-height: 1.7;
+}
+
+
+/* =========================================================
+   9. REFERRAL PROGRAM STATUS
+========================================================= */
+
+.referral-program-status {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+
+    gap: 12px;
+
+    margin-top: 23px;
+    padding-top: 17px;
+
+    border-top: 1px solid rgba(69, 65, 59, 0.55);
+}
+
+.referral-program-status p {
+    margin: 0;
+
+    color: var(--referral-muted);
+
+    font-size: 10px;
+    font-weight: 400;
+    line-height: 1.6;
+}
+
+
+/* =========================================================
+   10. STATUS BADGE
+========================================================= */
+
+.referral-status-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    min-width: 75px;
+    padding: 6px 12px;
+
+    border: 1px solid transparent;
+    border-radius: 5px;
+
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+
+    white-space: nowrap;
+
+    transition: var(--referral-transition);
+}
+
+
+/* Enabled */
+
+.referral-status-badge.enabled {
+    background: var(--referral-green-bg);
+
+    border-color: rgba(101, 201, 149, 0.35);
+
+    color: var(--referral-green);
+}
+
+
+/* Disabled */
+
+.referral-status-badge.disabled {
+    background: var(--referral-red-bg);
+
+    border-color: rgba(237, 119, 119, 0.35);
+
+    color: var(--referral-red);
+}
+
+
+/* =========================================================
+   11. REFERRAL TOGGLE SWITCH
+========================================================= */
+
+.referral-toggle {
+    position: relative;
+
+    flex-shrink: 0;
+
+    width: 53px;
+    height: 29px;
+
+    padding: 0;
+
+    background: #393536;
+
+    border: 1px solid #514b47;
+    border-radius: 30px;
+
+    cursor: pointer;
+
+    transition:
+        background 0.3s ease,
+        border-color 0.3s ease,
+        box-shadow 0.3s ease;
+}
+
+.referral-toggle span {
+    position: absolute;
+    top: 4px;
+    left: 4px;
+
+    width: 19px;
+    height: 19px;
+
+    background: #c7c0b9;
+
+    border-radius: 50%;
+
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+
+    transition:
+        transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1),
+        background 0.3s ease;
+}
+
+
+/* Active toggle */
+
+.referral-toggle.active {
+    background: linear-gradient(
+        135deg,
+        #e5c04b,
+        #c49a27
+    );
+
+    border-color: var(--referral-gold);
+
+    box-shadow: 0 0 13px rgba(212, 175, 55, 0.16);
+}
+
+.referral-toggle.active span {
+    background: #171511;
+    transform: translateX(24px);
+}
+
+.referral-toggle:hover {
+    border-color: var(--referral-gold);
+    box-shadow: 0 0 12px rgba(212, 175, 55, 0.1);
+}
+
+.referral-toggle:active span {
+    width: 22px;
+}
+
+
+/* =========================================================
+   12. REWARD CONFIGURATION GRID
+========================================================= */
+
+.referral-setting-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    gap: 22px;
+
+    width: 100%;
+    margin-top: 22px;
+
+    box-sizing: border-box;
+}
+
+
+/* =========================================================
+   13. FORM GROUP
+========================================================= */
+
+.referral-form-group {
+    display: flex;
+    flex-direction: column;
+
+    min-width: 0;
+    gap: 9px;
+}
+
+.referral-form-group label {
+    color: var(--referral-text);
+
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.1px;
+}
+
+
+/* =========================================================
+   14. INPUT FIELDS
+========================================================= */
+
+.referral-form-group input {
+    width: 100%;
+    height: 43px;
+
+    padding: 0 13px;
+
+    background: var(--referral-input-bg);
+
+    border: 1px solid var(--referral-border);
+    border-radius: 7px;
+
+    color: var(--referral-text);
+
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 500;
+
+    outline: none;
+
+    box-sizing: border-box;
+
+    transition:
+        border-color 0.25s ease,
+        box-shadow 0.25s ease,
+        background 0.25s ease;
+}
+
+.referral-form-group input::placeholder {
+    color: var(--referral-subtle);
+    font-size: 10px;
+    font-weight: 400;
+}
+
+.referral-form-group input:hover:not(:disabled) {
+    border-color: var(--referral-border-light);
+}
+
+.referral-form-group input:focus {
+    background: #1a1919;
+
+    border-color: var(--referral-gold);
+
+    box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.08);
+}
+
+.referral-form-group input:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+
+/* Number input controls */
+
+.referral-form-group input[type="number"] {
+    appearance: textfield;
+    -moz-appearance: textfield;
+}
+
+.referral-form-group input[type="number"]::-webkit-inner-spin-button,
+.referral-form-group input[type="number"]::-webkit-outer-spin-button {
+    margin: 0;
+    -webkit-appearance: none;
+}
+
+
+/* =========================================================
+   15. FORM HELPER TEXT
+========================================================= */
+
+.referral-form-group small {
+    display: block;
+
+    color: var(--referral-subtle);
+
+    font-size: 9px;
+    font-weight: 400;
+    line-height: 1.7;
+}
+
+
+/* =========================================================
+   16. FIELD VALIDATION ERROR
+========================================================= */
+
+.referral-field-error {
+    display: block;
+
+    margin-top: -3px;
+
+    color: var(--referral-red);
+
+    font-size: 10px;
+    font-weight: 500;
+    line-height: 1.5;
+
+    animation: referralFieldErrorEnter 0.25s ease both;
+}
+
+@keyframes referralFieldErrorEnter {
+    from {
+        opacity: 0;
+        transform: translateY(-4px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+
+/* Highlight invalid field */
+
+.referral-form-group:has(.referral-field-error) input {
+    border-color: rgba(237, 119, 119, 0.65);
+}
+
+.referral-form-group:has(.referral-field-error) input:focus {
+    box-shadow: 0 0 0 3px rgba(237, 119, 119, 0.08);
+}
+
+
+/* =========================================================
+   17. REFERRAL LIMIT SECTION
+========================================================= */
+
+.referral-limit-group {
+    width: 100%;
+    max-width: 520px;
+
+    margin-top: 22px;
+}
+
+.referral-limit-group input {
+    max-width: 100%;
+}
+
+
+/* =========================================================
+   18. API ERROR MESSAGE
+========================================================= */
+
+.referral-setting-api-error {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+
+    width: 100%;
+
+    padding: 14px 16px;
+
+    background: rgba(220, 75, 75, 0.08);
+
+    border: 1px solid rgba(220, 75, 75, 0.3);
+    border-radius: 8px;
+
+    color: var(--referral-red);
+
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1.7;
+
+    box-sizing: border-box;
+
+    overflow-wrap: anywhere;
+
+    animation: referralMessageEnter 0.3s ease both;
+}
+
+
+/* =========================================================
+   19. SUCCESS MESSAGE
+========================================================= */
+
+.referral-setting-success {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    width: 100%;
+
+    padding: 14px 16px;
+
+    background: var(--referral-green-bg);
+
+    border: 1px solid rgba(101, 201, 149, 0.3);
+    border-radius: 8px;
+
+    color: var(--referral-green);
+
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.7;
+
+    box-sizing: border-box;
+
+    animation: referralMessageEnter 0.3s ease both;
+}
+
+@keyframes referralMessageEnter {
+    from {
+        opacity: 0;
+        transform: translateY(-7px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+
+/* =========================================================
+   20. FORM ACTION BUTTONS
+========================================================= */
+
+.referral-setting-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+
+    gap: 12px;
+
+    margin-top: 5px;
+    padding-top: 20px;
+
+    border-top: 1px solid rgba(69, 65, 59, 0.5);
+}
+
+
+/* =========================================================
+   21. CANCEL BUTTON
+========================================================= */
+
+.referral-cancel-btn {
+    min-width: 105px;
+    min-height: 41px;
+
+    padding: 0 19px;
+
+    background: transparent;
+
+    border: 1px solid #514b47;
+    border-radius: 6px;
+
+    color: var(--referral-muted);
+
+    font-family: inherit;
+    font-size: 10px;
+    font-weight: 600;
+
+    cursor: pointer;
+
+    transition:
+        background 0.25s ease,
+        border-color 0.25s ease,
+        color 0.25s ease,
+        transform 0.25s ease;
+}
+
+.referral-cancel-btn:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.035);
+
+    border-color: var(--referral-gold);
+
+    color: var(--referral-gold-light);
+
+    transform: translateY(-2px);
+}
+
+.referral-cancel-btn:active:not(:disabled) {
+    transform: translateY(0);
+}
+
+
+/* =========================================================
+   22. SAVE SETTINGS BUTTON
+========================================================= */
+
+.referral-save-btn {
+    position: relative;
+
+    min-width: 145px;
+    min-height: 41px;
+
+    padding: 0 20px;
+
+    background: linear-gradient(
+        135deg,
+        #e5c04b,
+        #c49a27
+    );
+
+    border: 1px solid var(--referral-gold);
+    border-radius: 6px;
+
+    color: #171511;
+
+    font-family: inherit;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+
+    cursor: pointer;
+    overflow: hidden;
+
+    transition:
+        background 0.3s ease,
+        box-shadow 0.3s ease,
+        transform 0.3s ease;
+}
+
+
+/* Gold button shine */
+
+.referral-save-btn::before {
+    content: "";
+
+    position: absolute;
+    top: 0;
+    left: -110%;
+
+    width: 65%;
+    height: 100%;
+
+    background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(255, 255, 255, 0.3),
+        transparent
+    );
+
+    transform: skewX(-20deg);
+    transition: left 0.55s ease;
+}
+
+.referral-save-btn:hover:not(:disabled)::before {
+    left: 140%;
+}
+
+.referral-save-btn:hover:not(:disabled) {
+    background: linear-gradient(
+        135deg,
+        #f5d76e,
+        #d4af37
+    );
+
+    box-shadow:
+        0 7px 18px rgba(212, 175, 55, 0.18),
+        0 0 14px rgba(212, 175, 55, 0.08);
+
+    transform: translateY(-2px);
+}
+
+.referral-save-btn:active:not(:disabled) {
+    transform: translateY(0);
+}
+
+
+/* =========================================================
+   23. DISABLED BUTTONS
+========================================================= */
+
+.referral-cancel-btn:disabled,
+.referral-save-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+
+    transform: none;
+    box-shadow: none;
+}
+
+
+/* =========================================================
+   24. LOADING STATE
+========================================================= */
+
+.referral-setting-loading {
+    min-height: 300px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 30px 20px;
+
+    color: var(--referral-muted);
+
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.2px;
+
+    box-sizing: border-box;
+}
+
+.referral-setting-loading::before {
+    content: "";
+
+    width: 28px;
+    height: 28px;
+
+    margin-right: 13px;
+
+    border: 3px solid rgba(212, 175, 55, 0.13);
+    border-top-color: var(--referral-gold-light);
+
+    border-radius: 50%;
+
+    animation: referralSettingSpin 0.8s linear infinite;
+}
+
+@keyframes referralSettingSpin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+
+/* =========================================================
+   25. FETCH ERROR STATE
+========================================================= */
+
+.referral-setting-error {
+    min-height: 280px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    gap: 13px;
+
+    padding: 30px 20px;
+
+    text-align: center;
+
+    box-sizing: border-box;
+
+    animation: referralCardEnter 0.4s ease both;
+}
+
+.referral-setting-error p {
+    margin: 0 0 5px;
+
+    color: var(--referral-red);
+
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.7;
+}
+
+.referral-setting-error button {
+    min-height: 36px;
+
+    padding: 0 17px;
+
+    background: var(--referral-gold-soft);
+
+    border: 1px solid var(--referral-gold-border);
+    border-radius: 6px;
+
+    color: var(--referral-gold-light);
+
+    font-family: inherit;
+    font-size: 10px;
+    font-weight: 600;
+
+    cursor: pointer;
+
+    transition: var(--referral-transition);
+}
+
+.referral-setting-error button:hover {
+    background: var(--referral-gold);
+    border-color: var(--referral-gold);
+    color: #171511;
+
+    transform: translateY(-2px);
+}
+
+
+/* =========================================================
+   26. FOCUS ACCESSIBILITY
+========================================================= */
+
+.referral-setting-page button:focus-visible,
+.referral-setting-page input:focus-visible {
+    outline: 2px solid var(--referral-gold);
+    outline-offset: 3px;
+}
+
+
+/* =========================================================
+   27. RESPONSIVE — TABLETS
+========================================================= */
+
+@media (max-width: 768px) {
+
+    .referral-setting-page {
+        padding: 24px 19px 30px;
+    }
+
+    .referral-setting-header {
+        margin-bottom: 23px;
+    }
+
+    .referral-setting-header h2 {
+        font-size: 25px;
+    }
+
+    .referral-setting-card {
+        padding: 21px 20px;
+    }
+
+    .referral-setting-fields {
+        gap: 17px;
+    }
+
+    .referral-setting-card h3 {
+        font-size: 17px;
+    }
+
+}
+
+
+/* =========================================================
+   28. RESPONSIVE — SMALL TABLETS
+========================================================= */
+
+@media (max-width: 600px) {
+
+    .referral-setting-fields {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+
+    .referral-limit-group {
+        max-width: 100%;
+    }
+
+    .referral-setting-card-header {
+        align-items: flex-start;
+    }
+
+    .referral-program-status {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 9px;
+    }
+
+}
+
+
+/* =========================================================
+   29. RESPONSIVE — MOBILE
+========================================================= */
+
+@media (max-width: 480px) {
+
+    .referral-setting-page {
+        padding: 19px 13px 25px;
+    }
+
+    .referral-setting-header {
+        margin-bottom: 19px;
+    }
+
+    .referral-setting-header h2 {
+        margin-top: 14px;
+        font-size: 23px;
+    }
+
+    .referral-setting-header p {
+        font-size: 10px;
+        line-height: 1.7;
+    }
+
+    .referral-setting-header .referral-back-btn {
+        min-height: 32px;
+        padding: 0 10px;
+        font-size: 9px;
+    }
+
+    .referral-setting-form {
+        gap: 15px;
+    }
+
+    .referral-setting-card {
+        padding: 18px 15px;
+        border-radius: 9px;
+    }
+
+    .referral-setting-card h3 {
+        font-size: 16px;
+    }
+
+    .referral-setting-card > p,
+    .referral-setting-card-header p {
+        font-size: 10px;
+    }
+
+    .referral-setting-card-header {
+        gap: 12px;
+    }
+
+    .referral-toggle {
+        width: 48px;
+        height: 27px;
+    }
+
+    .referral-toggle span {
+        width: 17px;
+        height: 17px;
+
+        top: 4px;
+        left: 4px;
+    }
+
+    .referral-toggle.active span {
+        transform: translateX(21px);
+    }
+
+    .referral-setting-fields {
+        margin-top: 19px;
+        gap: 18px;
+    }
+
+    .referral-form-group {
+        gap: 8px;
+    }
+
+    .referral-form-group label {
+        font-size: 10px;
+    }
+
+    .referral-form-group input {
+        height: 41px;
+        padding: 0 11px;
+        font-size: 11px;
+    }
+
+    .referral-form-group small {
+        font-size: 9px;
+    }
+
+    .referral-limit-group {
+        margin-top: 18px;
+    }
+
+    .referral-program-status {
+        margin-top: 18px;
+        padding-top: 14px;
+    }
+
+    .referral-setting-api-error,
+    .referral-setting-success {
+        padding: 12px;
+        font-size: 10px;
+    }
+
+    .referral-setting-actions {
+        gap: 9px;
+        padding-top: 16px;
+    }
+
+    .referral-cancel-btn {
+        min-width: 90px;
+        min-height: 39px;
+        padding: 0 13px;
+        font-size: 9px;
+    }
+
+    .referral-save-btn {
+        min-width: 125px;
+        min-height: 39px;
+        padding: 0 13px;
+        font-size: 9px;
+    }
+
+}
+
+
+/* =========================================================
+   30. EXTRA SMALL MOBILE
+========================================================= */
+
+@media (max-width: 350px) {
+
+    .referral-setting-page {
+        padding: 17px 10px 22px;
+    }
+
+    .referral-setting-header h2 {
+        font-size: 21px;
+    }
+
+    .referral-setting-card {
+        padding: 16px 12px;
+    }
+
+    .referral-setting-card h3 {
+        font-size: 15px;
+    }
+
+    .referral-toggle {
+        width: 44px;
+        height: 25px;
+    }
+
+    .referral-toggle span {
+        width: 15px;
+        height: 15px;
+    }
+
+    .referral-toggle.active span {
+        transform: translateX(19px);
+    }
+
+    .referral-setting-actions {
+        gap: 7px;
+    }
+
+    .referral-cancel-btn {
+        min-width: 78px;
+        padding: 0 9px;
+    }
+
+    .referral-save-btn {
+        min-width: 112px;
+        padding: 0 9px;
+    }
+
+}
+
+
+/* =========================================================
+   31. HOVER DEVICE SUPPORT
+========================================================= */
+
+@media (hover: none) {
+
+    .referral-setting-card:hover {
+        transform: none;
+    }
+
+    .referral-setting-header .referral-back-btn:hover {
+        transform: none;
+    }
+
+    .referral-cancel-btn:hover,
+    .referral-save-btn:hover,
+    .referral-setting-error button:hover {
+        transform: none;
+    }
+
+}
+
+
+/* =========================================================
+   32. REDUCED MOTION ACCESSIBILITY
+========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .referral-setting-page *,
+    .referral-setting-page *::before,
+    .referral-setting-page *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+    }
+
+}

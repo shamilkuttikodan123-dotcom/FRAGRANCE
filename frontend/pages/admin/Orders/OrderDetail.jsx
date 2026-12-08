@@ -589,11 +589,15 @@ const handleUpdateItemStatus = async (item) => {
                                                     Number(request.order_item) === Number(item.id)
                                             );
 
-                                        const nextStatus =
-                                            ITEM_NEXT_STATUS[item.status];
+                                                const nextStatus = ITEM_NEXT_STATUS[item.status];
 
-                                        const canUpdateItem =
-                                            Boolean(nextStatus);
+                                                const isRazorpayPaymentPending =
+                                                    selectedOrder.payment_method === "RAZORPAY" &&
+                                                    ["Pending", "Failed"].includes(selectedOrder.payment_status);
+
+                                                const canUpdateItem = Boolean(nextStatus);
+
+                                                const canCancelItem = ["Pending", "Processing"].includes(item.status);
 
 
                                         return (
@@ -756,59 +760,66 @@ const handleUpdateItemStatus = async (item) => {
                                                     </td>
 
 
-                                                {/* ITEM ACTION */}
+                                                                {/* ITEM ACTION */}
 
+                                                                <td>
+                                                                    <div className="orders-item-actions">
 
-                                                    <td>
+                                                                        {/* UPDATE STATUS BUTTON */}
 
-                                                        <div className="orders-item-actions">
+                                                                        {canUpdateItem && (
+                                                                            <>
+                                                                                <button
+                                                                                    type="button"
+                                                                                    className="orders-primary-btn"
+                                                                                    onClick={() => handleUpdateItemStatus(item)}
+                                                                                    disabled={
+                                                                                        updatingItemId === item.id ||
+                                                                                        isRazorpayPaymentPending
+                                                                                    }
+                                                                                    title={
+                                                                                        isRazorpayPaymentPending
+                                                                                            ? "Complete online payment before updating order status."
+                                                                                            : ""
+                                                                                    }
+                                                                                >
+                                                                                    {updatingItemId === item.id
+                                                                                        ? "Updating..."
+                                                                                        : `Move to ${nextStatus}`}
+                                                                                </button>
 
-                                                            {/* UPDATE STATUS BUTTON */}
+                                                                                {isRazorpayPaymentPending && (
+                                                                                    <small className="orders-payment-warning">
+                                                                                        Online payment is {selectedOrder.payment_status.toLowerCase()}.
+                                                                                        Complete payment before updating this order status.
+                                                                                    </small>
+                                                                                )}
+                                                                            </>
+                                                                        )}
 
-                                                            {canUpdateItem && (
+                                                                        {/* CANCEL PRODUCT BUTTON */}
 
-                                                                <button
-                                                                    type="button"
-                                                                    className="orders-primary-btn"
-                                                                    onClick={() => handleUpdateItemStatus(item)}
-                                                                    disabled={updatingItemId === item.id}
-                                                                >
-                                                                    {updatingItemId === item.id
-                                                                        ? "Updating..."
-                                                                        : `Move to ${nextStatus}`}
-                                                                </button>
+                                                                        {canCancelItem && (
+                                                                            <button
+                                                                                type="button"
+                                                                                className="orders-danger-btn"
+                                                                                onClick={() => openCancelModal(item)}
+                                                                                disabled={statusLoading || cancellationLoading}
+                                                                            >
+                                                                                Cancel Product
+                                                                            </button>
+                                                                        )}
 
-                                                            )}
+                                                                        {/* NO ACTION */}
 
-                                                            {/* INDIVIDUAL PRODUCT CANCEL BUTTON */}
+                                                                        {!canUpdateItem && !canCancelItem && (
+                                                                            <span className="orders-muted">
+                                                                                No action
+                                                                            </span>
+                                                                        )}
 
-                                                            {["Pending", "Processing"].includes(item.status) && (
-
-                                                                <button
-                                                                    type="button"
-                                                                    className="orders-danger-btn"
-                                                                    onClick={() => openCancelModal(item)}
-                                                                    disabled={statusLoading || cancellationLoading}
-                                                                >
-                                                                    Cancel Product
-                                                                </button>
-
-                                                            )}
-
-                                                            {/* NO ACTION */}
-
-                                                            {!canUpdateItem &&
-                                                                !["Pending", "Processing"].includes(item.status) && (
-
-                                                                    <span className="orders-muted">
-                                                                        No action
-                                                                    </span>
-
-                                                                )}
-
-                                                        </div>
-
-                                                    </td>
+                                                                    </div>
+                                                                </td>
 
                                             </tr>
 
@@ -885,6 +896,15 @@ const handleUpdateItemStatus = async (item) => {
 
                             <strong>
                                 - {formatCurrency(selectedOrder.discount_amount)}
+                            </strong>
+                        </div>
+
+
+                        <div>
+                            <span>Coupon Discount</span>
+
+                            <strong>
+                                - {formatCurrency(selectedOrder.coupon_discount_amount)}
                             </strong>
                         </div>
 

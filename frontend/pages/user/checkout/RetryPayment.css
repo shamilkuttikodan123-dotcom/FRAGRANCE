@@ -1,0 +1,147 @@
+
+.retry-payment-page {
+    min-height: 75vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 50px 20px;
+    background: #131314;
+    color: #e5e2e3;
+}
+
+.retry-payment-card {
+    width: 100%;
+    max-width: 520px;
+    padding: 42px;
+    background: #1c1b1c;
+    border: 1px solid rgba(212, 175, 55, 0.25);
+    border-radius: 14px;
+    text-align: center;
+}
+
+.retry-payment-icon {
+    width: 58px;
+    height: 58px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 22px;
+    border: 1px solid #D4AF37;
+    border-radius: 50%;
+    color: #D4AF37;
+    font-size: 30px;
+    font-weight: 600;
+}
+
+.retry-payment-eyebrow {
+    color: #D4AF37;
+    font-size: 12px;
+    letter-spacing: 3px;
+    margin-bottom: 12px;
+}
+
+.retry-payment-card h1 {
+    font-family: "Playfair Display", serif;
+    font-size: 30px;
+    margin-bottom: 12px;
+}
+
+.retry-payment-description {
+    color: #aaa;
+    font-size: 14px;
+    line-height: 1.7;
+    margin-bottom: 28px;
+}
+
+.retry-payment-details {
+    padding: 20px;
+    margin-bottom: 22px;
+    background: #131314;
+    border: 1px solid #333;
+    border-radius: 9px;
+    text-align: left;
+}
+
+.retry-payment-details div {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    padding: 12px 0;
+    border-bottom: 1px solid #333;
+}
+
+.retry-payment-details div:last-child {
+    border-bottom: none;
+}
+
+.retry-payment-details span {
+    color: #999;
+    font-size: 13px;
+}
+
+.retry-payment-details strong {
+    color: #e5e2e3;
+    font-size: 13px;
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+
+.retry-payment-message {
+    padding: 12px;
+    margin-bottom: 18px;
+    border: 1px solid rgba(212, 175, 55, 0.35);
+    border-radius: 7px;
+    color: #e5c76b;
+    background: rgba(212, 175, 55, 0.08);
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.retry-payment-button {
+    width: 100%;
+    padding: 15px;
+    border: none;
+    border-radius: 6px;
+    background: #D4AF37;
+    color: #131314;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.25s ease;
+}
+
+.retry-payment-button:hover {
+    background: #f2ca50;
+}
+
+.retry-payment-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.retry-payment-back {
+    margin-top: 18px;
+    padding: 10px;
+    border: none;
+    background: transparent;
+    color: #aaa;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.retry-payment-back:hover {
+    color: #D4AF37;
+}
+
+@media (max-width: 600px) {
+
+    .retry-payment-card {
+        padding: 28px 20px;
+    }
+
+    .retry-payment-card h1 {
+        font-size: 25px;
+    }
+
+}
