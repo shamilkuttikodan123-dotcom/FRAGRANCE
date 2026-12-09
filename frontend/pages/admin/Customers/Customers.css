@@ -413,16 +413,15 @@
 /* =========================================
    CUSTOMER PAGINATION
 ========================================= */
-
 .customer-pagination {
     display: flex;
     align-items: center;
-    justify-content: flex-end;
+    justify-content: center;
     gap: 17px;
-    margin-top: 23px;
+    width: 100%;
+    margin: 23px auto 0;
     padding: 15px 0;
 }
-
 .customer-pagination span {
     color: #c5c0bb;
     font-size: 12px;
@@ -774,5 +773,541 @@
     .customers-page *::after {
         animation-duration: 0.01ms !important;
         transition-duration: 0.01ms !important;
+    }
+}
+
+/* =========================================
+   FRAGRANCE LUXURY MOTION LAYER
+   Additive animations — existing layout preserved
+========================================= */
+
+/* Smooth page entrance */
+.customers-page {
+    animation: customersPageReveal 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes customersPageReveal {
+    from {
+        opacity: 0;
+        transform: translateY(14px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Header entrance and refined gold accent */
+.customers-header {
+    animation: customersHeaderReveal 0.75s 0.08s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.customers-header h2 {
+    position: relative;
+    width: fit-content;
+    text-shadow: 0 0 18px rgba(212, 175, 55, 0.10);
+}
+
+.customers-header h2::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: -7px;
+    width: 42px;
+    height: 2px;
+    border-radius: 5px;
+    background: linear-gradient(90deg, #f2ca50, rgba(212, 175, 55, 0));
+    transform-origin: left;
+    animation: customerGoldLine 0.8s 0.35s ease both;
+}
+
+@keyframes customersHeaderReveal {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes customerGoldLine {
+    from {
+        opacity: 0;
+        transform: scaleX(0);
+    }
+    to {
+        opacity: 1;
+        transform: scaleX(1);
+    }
+}
+
+/* Statistics cards — staggered entrance and subtle gold glow */
+.customer-stat-card {
+    animation: customerCardReveal 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+    will-change: transform;
+}
+
+.customer-stat-card:nth-child(1) {
+    animation-delay: 0.12s;
+}
+
+.customer-stat-card:nth-child(2) {
+    animation-delay: 0.21s;
+}
+
+.customer-stat-card:nth-child(3) {
+    animation-delay: 0.30s;
+}
+
+.customer-stat-card::before {
+    content: "";
+    position: absolute;
+    top: -75%;
+    left: -65%;
+    width: 42%;
+    height: 250%;
+    pointer-events: none;
+    opacity: 0;
+    background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(242, 202, 80, 0.055),
+        transparent
+    );
+    transform: rotate(24deg);
+    transition: left 0.8s ease, opacity 0.35s ease;
+}
+
+.customer-stat-card:hover::before {
+    left: 130%;
+    opacity: 1;
+}
+
+.customer-stat-card:hover {
+    transform: translateY(-5px);
+    border-color: rgba(242, 202, 80, 0.65);
+    box-shadow:
+        0 12px 30px rgba(0, 0, 0, 0.32),
+        0 0 22px rgba(212, 175, 55, 0.07);
+}
+
+.customer-stat-card h2 {
+    transition: text-shadow 0.3s ease, transform 0.3s ease;
+}
+
+.customer-stat-card:hover h2 {
+    transform: translateY(-2px);
+    text-shadow: 0 0 16px rgba(242, 202, 80, 0.22);
+}
+
+@keyframes customerCardReveal {
+    from {
+        opacity: 0;
+        transform: translateY(18px) scale(0.985);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+/* Search and filters — soft entrance and premium focus */
+.customer-search-container {
+    animation: customerControlsReveal 0.6s 0.25s ease both;
+}
+
+.customer-filters {
+    animation: customerControlsReveal 0.6s 0.32s ease both;
+}
+
+@keyframes customerControlsReveal {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.customer-search-box input,
+.customer-filters select {
+    transition:
+        border-color 0.28s ease,
+        box-shadow 0.28s ease,
+        background-color 0.28s ease,
+        transform 0.28s ease;
+}
+
+.customer-search-box input:focus {
+    background: #201f20;
+    box-shadow:
+        0 0 0 3px rgba(212, 175, 55, 0.09),
+        0 0 18px rgba(212, 175, 55, 0.055);
+}
+
+.customer-filters select:focus {
+    transform: translateY(-1px);
+    box-shadow:
+        0 0 0 3px rgba(212, 175, 55, 0.08),
+        0 5px 16px rgba(0, 0, 0, 0.18);
+}
+
+.customer-search-clear {
+    transition:
+        background 0.25s ease,
+        color 0.25s ease,
+        border-color 0.25s ease,
+        transform 0.25s ease,
+        box-shadow 0.25s ease;
+}
+
+.customer-search-clear:hover {
+    transform: translateY(-50%) scale(1.04);
+    box-shadow: 0 4px 14px rgba(212, 175, 55, 0.14);
+}
+
+/* Table container and header */
+.customers-table-container {
+    animation: customerTableReveal 0.7s 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.12);
+    transition:
+        border-color 0.3s ease,
+        box-shadow 0.3s ease;
+}
+
+.customers-table-container:hover {
+    border-color: rgba(212, 175, 55, 0.22);
+    box-shadow: 0 14px 38px rgba(0, 0, 0, 0.20);
+}
+
+@keyframes customerTableReveal {
+    from {
+        opacity: 0;
+        transform: translateY(16px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.customers-table thead th {
+    position: relative;
+}
+
+.customers-table thead th::after {
+    content: "";
+    position: absolute;
+    left: 16px;
+    right: 16px;
+    bottom: -1px;
+    height: 1px;
+    background: linear-gradient(
+        90deg,
+        rgba(212, 175, 55, 0),
+        rgba(212, 175, 55, 0.34),
+        rgba(212, 175, 55, 0)
+    );
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.customers-table thead:hover th::after {
+    opacity: 1;
+}
+
+/* Table rows animate in with a restrained stagger */
+.customers-table tbody tr {
+    animation: customerRowReveal 0.45s ease both;
+    transition:
+        background 0.25s ease,
+        box-shadow 0.25s ease;
+}
+
+.customers-table tbody tr:nth-child(1) { animation-delay: 0.04s; }
+.customers-table tbody tr:nth-child(2) { animation-delay: 0.08s; }
+.customers-table tbody tr:nth-child(3) { animation-delay: 0.12s; }
+.customers-table tbody tr:nth-child(4) { animation-delay: 0.16s; }
+.customers-table tbody tr:nth-child(5) { animation-delay: 0.20s; }
+.customers-table tbody tr:nth-child(6) { animation-delay: 0.24s; }
+.customers-table tbody tr:nth-child(7) { animation-delay: 0.28s; }
+.customers-table tbody tr:nth-child(8) { animation-delay: 0.32s; }
+.customers-table tbody tr:nth-child(9) { animation-delay: 0.36s; }
+.customers-table tbody tr:nth-child(10) { animation-delay: 0.40s; }
+
+.customers-table tbody tr:hover {
+    background: linear-gradient(
+        90deg,
+        rgba(212, 175, 55, 0.045),
+        rgba(255, 255, 255, 0.012)
+    );
+    box-shadow: inset 2px 0 0 rgba(212, 175, 55, 0.65);
+}
+
+.customers-table tbody td {
+    transition:
+        color 0.22s ease,
+        background 0.22s ease;
+}
+
+@keyframes customerRowReveal {
+    from {
+        opacity: 0;
+        transform: translateY(7px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Status badges — gentle highlight, no distracting pulsing */
+.customer-status {
+    transition:
+        transform 0.25s ease,
+        box-shadow 0.25s ease,
+        filter 0.25s ease;
+}
+
+.customer-status:hover {
+    transform: translateY(-1px);
+    filter: brightness(1.08);
+}
+
+.customer-status.active:hover {
+    box-shadow: 0 0 12px rgba(48, 168, 105, 0.13);
+}
+
+.customer-status.blocked:hover {
+    box-shadow: 0 0 12px rgba(220, 65, 65, 0.13);
+}
+
+/* Action buttons — smooth lift and restrained glow */
+.customer-action {
+    position: relative;
+    overflow: hidden;
+    transition:
+        color 0.25s ease,
+        background 0.25s ease,
+        border-color 0.25s ease,
+        transform 0.25s ease,
+        box-shadow 0.25s ease;
+}
+
+.customer-action::before,
+.customer-pagination button::before,
+.customer-modal-actions button::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -120%;
+    width: 70%;
+    height: 100%;
+    pointer-events: none;
+    background: linear-gradient(
+        100deg,
+        transparent,
+        rgba(255, 255, 255, 0.16),
+        transparent
+    );
+    transition: left 0.55s ease;
+}
+
+.customer-action:hover::before,
+.customer-pagination button:hover:not(:disabled)::before,
+.customer-modal-actions button:hover:not(:disabled)::before {
+    left: 140%;
+}
+
+.customer-action.block:hover {
+    box-shadow: 0 5px 16px rgba(212, 175, 55, 0.13);
+}
+
+.customer-action.unblock:hover {
+    box-shadow: 0 5px 16px rgba(48, 168, 105, 0.13);
+}
+
+.customer-action:active:not(:disabled),
+.customer-pagination button:active:not(:disabled),
+.customer-modal-actions button:active:not(:disabled) {
+    transform: translateY(0) scale(0.97);
+}
+
+/* Pagination — premium hover interaction */
+.customer-pagination {
+    animation: customerControlsReveal 0.55s 0.45s ease both;
+}
+
+.customer-pagination button {
+    position: relative;
+    overflow: hidden;
+    transition:
+        background 0.25s ease,
+        border-color 0.25s ease,
+        color 0.25s ease,
+        transform 0.25s ease,
+        box-shadow 0.25s ease;
+}
+
+.customer-pagination button:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 16px rgba(212, 175, 55, 0.13);
+}
+
+.customer-pagination span {
+    transition: color 0.25s ease;
+}
+
+/* Error message entrance */
+.customer-error {
+    animation: customerNoticeReveal 0.4s ease both;
+}
+
+@keyframes customerNoticeReveal {
+    from {
+        opacity: 0;
+        transform: translateY(-8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Confirmation modal — smoother premium entrance */
+.customer-modal-overlay {
+    animation: customerOverlayFade 0.28s ease both;
+    backdrop-filter: blur(7px);
+    -webkit-backdrop-filter: blur(7px);
+}
+
+.customer-confirm-modal {
+    animation: customerModalLuxuryIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+    box-shadow:
+        0 24px 75px rgba(0, 0, 0, 0.68),
+        0 0 35px rgba(212, 175, 55, 0.055);
+}
+
+@keyframes customerModalLuxuryIn {
+    from {
+        opacity: 0;
+        transform: translateY(22px) scale(0.94);
+        filter: blur(3px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        filter: blur(0);
+    }
+}
+
+.customer-modal-icon {
+    animation: customerModalIconIn 0.55s 0.10s cubic-bezier(0.22, 1, 0.36, 1) both;
+    box-shadow: 0 0 0 rgba(212, 175, 55, 0);
+}
+
+@keyframes customerModalIconIn {
+    from {
+        opacity: 0;
+        transform: scale(0.72) rotate(-12deg);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1) rotate(0);
+    }
+}
+
+.customer-confirm-modal h3,
+.customer-confirm-modal p,
+.customer-modal-actions {
+    animation: customerModalTextIn 0.42s 0.12s ease both;
+}
+
+.customer-confirm-modal p {
+    animation-delay: 0.17s;
+}
+
+.customer-modal-actions {
+    animation-delay: 0.22s;
+}
+
+@keyframes customerModalTextIn {
+    from {
+        opacity: 0;
+        transform: translateY(7px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.customer-modal-icon:hover {
+    box-shadow: 0 0 20px rgba(212, 175, 55, 0.12);
+    transition: box-shadow 0.3s ease;
+}
+
+.customer-cancel-btn,
+.customer-confirm-btn {
+    position: relative;
+    overflow: hidden;
+    transition:
+        background 0.25s ease,
+        border-color 0.25s ease,
+        color 0.25s ease,
+        transform 0.25s ease,
+        box-shadow 0.25s ease;
+}
+
+.customer-cancel-btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+}
+
+.customer-confirm-btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow:
+        0 6px 18px rgba(212, 175, 55, 0.18),
+        0 0 15px rgba(212, 175, 55, 0.08);
+}
+
+/* Loading/empty table cell — subtle breathing highlight */
+.customers-table tbody td[colspan] {
+    animation: customerEmptyState 1.8s ease-in-out infinite alternate;
+}
+
+@keyframes customerEmptyState {
+    from {
+        color: #918b85;
+    }
+    to {
+        color: #c5b58a;
+    }
+}
+
+/* Keyboard focus stays visible */
+.customer-action:focus-visible,
+.customer-pagination button:focus-visible,
+.customer-search-clear:focus-visible,
+.customer-filters select:focus-visible,
+.customer-search-box input:focus-visible,
+.customer-modal-actions button:focus-visible,
+.customer-error button:focus-visible {
+    outline: 2px solid #f2ca50;
+    outline-offset: 3px;
+}
+
+/* Disable decorative motion for users who prefer reduced motion */
+@media (prefers-reduced-motion: reduce) {
+    .customers-page,
+    .customers-page *,
+    .customers-page *::before,
+    .customers-page *::after {
+        animation: none !important;
+        transition: none !important;
+        scroll-behavior: auto !important;
     }
 }

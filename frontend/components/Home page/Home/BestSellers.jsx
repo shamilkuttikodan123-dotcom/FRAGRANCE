@@ -122,9 +122,11 @@ function BestSellers() {
 
             // PRODUCT OFFER
 
-            const discount = product.is_product_offer_active
-                ? Number(product.product_offer_percentage || 0)
-                : 0;
+           // HIGHEST APPLICABLE OFFER (PRODUCT OR CATEGORY)
+
+            const discount = Number(
+                product.discount_percentage || 0
+            );
 
 
             // OFFER PRICE

@@ -283,15 +283,34 @@ const ReturnDetails = () => {
                             Quantity: {selectedReturn.quantity}
                         </p>
 
-                        {product?.unit_price && selectedReturn?.quantity && (
-                            <p>
-                                Total Price: ₹
-                                {(
-                                    Number(product.unit_price) *
-                                    Number(selectedReturn.quantity)
-                                ).toLocaleString("en-IN")}
-                            </p>
-                        )}
+                        <div className="return-price-details">
+
+                                <p>
+                                    Subtotal:
+                                    <strong>
+                                        ₹{Number(product?.subtotal || 0).toFixed(2)}
+                                    </strong>
+                                </p>
+
+                                <p>
+                                    Coupon Discount:
+                                    <strong>
+                                        - ₹{Number(
+                                            product?.coupon_discount_amount || 0
+                                        ).toFixed(2)}
+                                    </strong>
+                                </p>
+
+                                <p>
+                                    Return Amount:
+                                    <strong>
+                                        ₹{Number(
+                                            selectedReturn?.refund_amount || 0
+                                        ).toFixed(2)}
+                                    </strong>
+                                </p>
+
+                            </div>
 
                     </div>
 
@@ -420,17 +439,7 @@ const ReturnDetails = () => {
                 FOOTER
             ================================= */}
 
-            <div className="return-details-footer">
-
-                <button
-                    className="return-back-button"
-                    onClick={handleBack}
-                >
-                    <ArrowLeft size={16} />
-                    Back to Order Details
-                </button>
-
-            </div>
+            
 
         </div>
 

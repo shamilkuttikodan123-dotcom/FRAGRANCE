@@ -1,0 +1,534 @@
+
+/* =========================================
+   SALES REPORT PAGE
+========================================= */
+
+.sales-report-page {
+    width: 100%;
+    min-height: 100vh;
+    padding: 25px;
+    background: #131314;
+    color: #e5e2e3;
+    font-family: "Plus Jakarta Sans", sans-serif;
+}
+
+
+/* =========================================
+   HEADER
+========================================= */
+
+.sales-report-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 28px;
+}
+
+.sales-report-header h1 {
+    margin: 0;
+    color: #f2ca50;
+    font-family: "Playfair Display", serif;
+    font-size: 30px;
+    font-weight: 600;
+}
+
+.sales-report-header p {
+    margin: 7px 0 0;
+    color: #aaa6a8;
+    font-size: 13px;
+}
+
+.sales-report-export-actions {
+    display: flex;
+    gap: 10px;
+}
+
+.sales-export-btn {
+    min-width: 115px;
+    padding: 11px 17px;
+    border: 1px solid #d4af37;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.pdf-btn {
+    background: transparent;
+    color: #f2ca50;
+}
+
+.pdf-btn:hover {
+    background: #d4af37;
+    color: #131314;
+}
+
+.excel-btn {
+    background: #d4af37;
+    color: #131314;
+}
+
+.excel-btn:hover {
+    background: #f2ca50;
+}
+
+.sales-export-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+
+/* =========================================
+   FILTER SECTION
+========================================= */
+
+.sales-filter-section {
+    padding: 20px;
+    margin-bottom: 28px;
+    background: #1c1b1c;
+    border: 1px solid #343234;
+    border-radius: 10px;
+}
+
+.sales-filter-tabs {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding-bottom: 18px;
+    border-bottom: 1px solid #393639;
+}
+
+.sales-filter-tab {
+    padding: 10px 18px;
+    border: 1px solid #454145;
+    border-radius: 6px;
+    background: transparent;
+    color: #c4bfc1;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.sales-filter-tab:hover {
+    border-color: #d4af37;
+    color: #f2ca50;
+}
+
+.sales-filter-tab.active {
+    background: #d4af37;
+    border-color: #d4af37;
+    color: #131314;
+}
+
+
+.sales-filter-controls {
+    display: flex;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 16px;
+    padding-top: 18px;
+}
+
+.sales-filter-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 190px;
+}
+
+.sales-filter-field label {
+    color: #c9c4c6;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.sales-filter-field input {
+    width: 100%;
+    height: 40px;
+    padding: 0 12px;
+    border: 1px solid #494449;
+    border-radius: 6px;
+    outline: none;
+    background: #131314;
+    color: #e5e2e3;
+    color-scheme: dark;
+    font-family: inherit;
+    font-size: 12px;
+}
+
+.sales-filter-field input:focus {
+    border-color: #d4af37;
+}
+
+.sales-apply-btn {
+    height: 40px;
+    min-width: 120px;
+    padding: 0 18px;
+    border: 1px solid #d4af37;
+    border-radius: 6px;
+    background: #d4af37;
+    color: #131314;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.sales-apply-btn:hover {
+    background: #f2ca50;
+}
+
+.sales-apply-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+
+/* =========================================
+   SECTION HEADINGS
+========================================= */
+
+.sales-section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 18px;
+}
+
+.sales-section-heading h2 {
+    margin: 0;
+    color: #f2ca50;
+    font-family: "Playfair Display", serif;
+    font-size: 21px;
+    font-weight: 600;
+}
+
+.sales-section-heading p {
+    margin: 6px 0 0;
+    color: #999397;
+    font-size: 12px;
+}
+
+.sales-report-date-range,
+.sales-record-count {
+    color: #d4af37;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+
+/* =========================================
+   SUMMARY CARDS
+========================================= */
+
+.sales-summary-section {
+    margin-bottom: 32px;
+}
+
+.sales-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 15px;
+}
+
+.sales-summary-card {
+    position: relative;
+    min-height: 115px;
+    padding: 19px;
+    overflow: hidden;
+    background: #1c1b1c;
+    border: 1px solid #373437;
+    border-radius: 9px;
+    transition: 0.2s ease;
+}
+
+.sales-summary-card:hover {
+    border-color: #8d742b;
+    transform: translateY(-2px);
+}
+
+.sales-summary-card::before {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 3px;
+    height: 100%;
+    background: #d4af37;
+    content: "";
+}
+
+.sales-summary-card p {
+    margin: 0 0 15px;
+    color: #aaa5a7;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.sales-summary-card h3 {
+    margin: 0;
+    color: #f2ca50;
+    font-size: 21px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+
+/* =========================================
+   SALES DETAILS TABLE
+========================================= */
+
+.sales-details-section {
+    width: 100%;
+    padding: 20px;
+    background: #1c1b1c;
+    border: 1px solid #343234;
+    border-radius: 10px;
+}
+
+.sales-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid #393639;
+    border-radius: 7px;
+}
+
+.sales-details-table {
+    width: 100%;
+    min-width: 1450px;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.sales-details-table thead {
+    background: #292729;
+}
+
+.sales-details-table th {
+    padding: 14px 13px;
+    color: #f2ca50;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+    border-bottom: 1px solid #494449;
+}
+
+.sales-details-table td {
+    padding: 13px;
+    color: #d3ced0;
+    font-size: 11px;
+    white-space: nowrap;
+    border-bottom: 1px solid #343134;
+}
+
+.sales-details-table tbody tr {
+    transition: background 0.2s ease;
+}
+
+.sales-details-table tbody tr:hover {
+    background: #262426;
+}
+
+.sales-details-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.sales-order-number {
+    color: #f2ca50 !important;
+    font-weight: 600;
+}
+
+.sales-product-name {
+    color: #ffffff !important;
+    font-weight: 600;
+}
+
+.sales-net-amount {
+    color: #f2ca50 !important;
+    font-weight: 700;
+}
+
+.sales-table-message {
+    height: 110px;
+    color: #aaa5a7 !important;
+    text-align: center;
+    font-size: 13px !important;
+}
+
+
+/* =========================================
+   PAGINATION
+========================================= */
+
+.sales-pagination {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+    padding-top: 20px;
+}
+
+.sales-pagination p {
+    margin: 0;
+    color: #aaa5a7;
+    font-size: 12px;
+}
+
+.sales-pagination-buttons {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.sales-pagination-buttons button {
+    min-width: 34px;
+    height: 34px;
+    padding: 0 10px;
+    border: 1px solid #494449;
+    border-radius: 5px;
+    background: transparent;
+    color: #d3ced0;
+    font-family: inherit;
+    font-size: 11px;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.sales-pagination-buttons button:hover:not(:disabled) {
+    border-color: #d4af37;
+    color: #f2ca50;
+}
+
+.sales-pagination-buttons button.active {
+    background: #d4af37;
+    border-color: #d4af37;
+    color: #131314;
+    font-weight: 700;
+}
+
+.sales-pagination-buttons button:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+}
+
+
+/* =========================================
+   ERROR MESSAGES
+========================================= */
+
+.sales-error-message {
+    margin-top: 12px;
+    color: #ff7777;
+    font-size: 12px;
+}
+
+.sales-api-error {
+    padding: 12px 15px;
+    margin-bottom: 20px;
+    background: #351d20;
+    border: 1px solid #783a40;
+    border-radius: 6px;
+}
+
+
+/* =========================================
+   RESPONSIVE DESIGN
+========================================= */
+
+@media (max-width: 1100px) {
+
+    .sales-summary-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+}
+
+
+@media (max-width: 768px) {
+
+    .sales-report-page {
+        padding: 16px;
+    }
+
+    .sales-report-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .sales-report-export-actions {
+        width: 100%;
+    }
+
+    .sales-export-btn {
+        flex: 1;
+    }
+
+    .sales-filter-section {
+        padding: 15px;
+    }
+
+    .sales-filter-tabs {
+        gap: 7px;
+    }
+
+    .sales-filter-tab {
+        padding: 9px 12px;
+        font-size: 11px;
+    }
+
+    .sales-filter-controls {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .sales-filter-field {
+        width: 100%;
+    }
+
+    .sales-apply-btn {
+        width: 100%;
+    }
+
+    .sales-section-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .sales-details-section {
+        padding: 14px;
+    }
+
+}
+
+
+@media (max-width: 480px) {
+
+    .sales-summary-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .sales-report-header h1 {
+        font-size: 25px;
+    }
+
+    .sales-summary-card {
+        min-height: 100px;
+    }
+
+    .sales-pagination {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .sales-pagination-buttons {
+        flex-wrap: wrap;
+    }
+
+}

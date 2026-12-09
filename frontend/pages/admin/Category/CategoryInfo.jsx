@@ -227,6 +227,26 @@ const handleConfirmStatus = async () => {
                         </span>
 
                     </div>
+                    {/* Category Offer */}
+                        <div className="category-detail-row">
+
+                            <strong>Category Offer:</strong>
+
+                            {selectedCategory.is_category_offer_active ? (
+
+                                <span className="category-offer-active">
+                                    {selectedCategory.category_offer_percentage}% OFF
+                                </span>
+
+                            ) : (
+
+                                <span className="category-no-offer">
+                                    No Offer
+                                </span>
+
+                            )}
+
+                        </div>
 
 
                     <div className="category-detail-row">

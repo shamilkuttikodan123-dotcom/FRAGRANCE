@@ -14,7 +14,9 @@ function CategoryForm({
         category_name: '',
         description: '',
         status: 'Active',
-        image: null
+        image: null,
+        is_category_offer_active: false,
+        category_offer_percentage: '0'
     });
 
 
@@ -27,7 +29,12 @@ function CategoryForm({
                 category_name: initialData.category_name || '',
                 description: initialData.description || '',
                 status: initialData.status || 'Active',
-                image: null
+                image: null,
+                is_category_offer_active:
+                    initialData.is_category_offer_active || false,
+
+                category_offer_percentage:
+                    initialData.category_offer_percentage ?? '0'
             });
 
         }
@@ -43,6 +50,15 @@ function CategoryForm({
         setFormData((previous) => ({
             ...previous,
             [name]: value
+        }));
+
+    };
+
+        const handleOfferToggle = (e) => {
+
+        setFormData((previous) => ({
+            ...previous,
+            is_category_offer_active: e.target.checked
         }));
 
     };
@@ -137,6 +153,48 @@ function CategoryForm({
                 </select>
 
             </div>
+
+            {/* Category Offer */}
+                <div className="form-group">
+
+                
+                        <input
+                            type="checkbox"
+                            checked={formData.is_category_offer_active}
+                            onChange={handleOfferToggle}
+                        />
+                        <label htmlFor="">Enable Category Offer</label>
+                </div>
+
+
+                {/* Offer Percentage */}
+                {formData.is_category_offer_active && (
+
+                    <div className="form-group">
+
+                        <label>Offer Percentage (%)</label>
+
+                        <input
+                            type="number"
+                            name="category_offer_percentage"
+                            value={formData.category_offer_percentage}
+                            onChange={handleChange}
+                            placeholder="Enter offer percentage"
+                            min="0.01"
+                            max="100"
+                            step="0.01"
+                            required
+                        />
+
+                        {errors?.category_offer_percentage && (
+                            <p className="field-error">
+                                {errors.category_offer_percentage[0]}
+                            </p>
+                        )}
+
+                    </div>
+
+                )}
 
 
             {/* Existing Image Preview */}

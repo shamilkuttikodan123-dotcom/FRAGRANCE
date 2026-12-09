@@ -1,0 +1,1041 @@
+
+/* =========================================================
+   FRAGRANCE - ULTRA LUXURY BEST SELLING OVERVIEW
+   Theme: Black | Champagne Gold | Premium Dark
+========================================================= */
+
+/* =========================================================
+   MAIN GRID
+========================================================= */
+
+.best-selling-grid {
+    width: 100%;
+
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+
+    gap: 20px;
+    align-items: stretch;
+}
+
+/* =========================================================
+   BEST SELLING CARDS
+========================================================= */
+
+.best-selling-card {
+    position: relative;
+    isolation: isolate;
+
+    min-width: 0;
+    padding: 23px;
+
+    display: flex;
+    flex-direction: column;
+
+    background: linear-gradient(
+        145deg,
+        #222122 0%,
+        #1b1a1b 55%,
+        #191819 100%
+    );
+
+    border: 1px solid rgba(212, 175, 55, 0.14);
+    border-radius: 13px;
+
+    box-shadow:
+        0 5px 20px rgba(0, 0, 0, 0.22),
+        inset 0 1px 0 rgba(255, 255, 255, 0.025);
+
+    overflow: hidden;
+
+    animation: bestSellingCardEnter 0.7s ease both;
+
+    transition:
+        border-color 0.35s ease,
+        box-shadow 0.35s ease,
+        transform 0.35s ease;
+}
+
+.best-selling-card:nth-child(1) {
+    animation-delay: 0.08s;
+}
+
+.best-selling-card:nth-child(2) {
+    animation-delay: 0.18s;
+}
+
+/* Decorative gold glow */
+
+.best-selling-card::before {
+    content: "";
+
+    position: absolute;
+    top: -110px;
+    right: -100px;
+
+    width: 220px;
+    height: 220px;
+
+    z-index: -1;
+    pointer-events: none;
+
+    background: radial-gradient(
+        circle,
+        rgba(212, 175, 55, 0.075),
+        transparent 70%
+    );
+
+    transition:
+        transform 0.45s ease,
+        opacity 0.45s ease;
+}
+
+.best-selling-card:hover {
+    border-color: rgba(212, 175, 55, 0.3);
+
+    box-shadow:
+        0 10px 28px rgba(0, 0, 0, 0.3),
+        0 0 20px rgba(212, 175, 55, 0.045);
+}
+
+.best-selling-card:hover::before {
+    transform: scale(1.25);
+}
+
+/* =========================================================
+   CARD HEADER
+========================================================= */
+
+.best-selling-card-header {
+    width: 100%;
+
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+
+    gap: 12px;
+
+    margin-bottom: 18px;
+    padding-bottom: 16px;
+
+    border-bottom: 1px solid rgba(212, 175, 55, 0.12);
+}
+
+.best-selling-card-header h3 {
+    margin: 0;
+
+    color: #f0e6c7;
+
+    font-family: "Playfair Display", serif;
+    font-size: 19px;
+    font-weight: 600;
+
+    letter-spacing: 0.2px;
+    line-height: 1.4;
+}
+
+.best-selling-card-header p {
+    margin: 6px 0 0;
+
+    color: #999397;
+
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-size: 10px;
+    font-weight: 400;
+
+    letter-spacing: 0.2px;
+    line-height: 1.5;
+}
+
+/* =========================================================
+   TOP 10 / TOP 5 BADGE
+========================================================= */
+
+.best-selling-count {
+    flex-shrink: 0;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    min-width: 57px;
+    height: 27px;
+
+    padding: 0 10px;
+
+    color: #f2ca50;
+
+    background: linear-gradient(
+        135deg,
+        rgba(212, 175, 55, 0.17),
+        rgba(212, 175, 55, 0.06)
+    );
+
+    border: 1px solid rgba(212, 175, 55, 0.27);
+    border-radius: 5px;
+
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+
+    letter-spacing: 0.35px;
+
+    box-shadow: 0 2px 8px rgba(212, 175, 55, 0.05);
+}
+
+/* =========================================================
+   PRODUCT LIST
+========================================================= */
+
+.best-selling-list {
+    width: 100%;
+
+    display: flex;
+    flex-direction: column;
+
+    gap: 9px;
+}
+
+/* =========================================================
+   PRODUCT ITEM
+========================================================= */
+
+.best-selling-product {
+    position: relative;
+
+    width: 100%;
+    min-width: 0;
+
+    display: flex;
+    align-items: center;
+
+    gap: 12px;
+
+    padding: 12px 10px;
+
+    background: rgba(13, 13, 13, 0.22);
+
+    border: 1px solid rgba(255, 255, 255, 0.035);
+    border-radius: 9px;
+
+    overflow: hidden;
+
+    animation: bestSellingItemEnter 0.55s ease both;
+
+    transition:
+        transform 0.3s ease,
+        background 0.3s ease,
+        border-color 0.3s ease,
+        box-shadow 0.3s ease;
+}
+
+.best-selling-product:nth-child(1) {
+    animation-delay: 0.08s;
+}
+
+.best-selling-product:nth-child(2) {
+    animation-delay: 0.13s;
+}
+
+.best-selling-product:nth-child(3) {
+    animation-delay: 0.18s;
+}
+
+.best-selling-product:nth-child(4) {
+    animation-delay: 0.23s;
+}
+
+.best-selling-product:nth-child(5) {
+    animation-delay: 0.28s;
+}
+
+.best-selling-product:nth-child(6) {
+    animation-delay: 0.33s;
+}
+
+.best-selling-product:nth-child(7) {
+    animation-delay: 0.38s;
+}
+
+.best-selling-product:nth-child(8) {
+    animation-delay: 0.43s;
+}
+
+.best-selling-product:nth-child(9) {
+    animation-delay: 0.48s;
+}
+
+.best-selling-product:nth-child(10) {
+    animation-delay: 0.53s;
+}
+
+.best-selling-product:hover {
+    transform: translateX(4px);
+
+    background: rgba(212, 175, 55, 0.045);
+
+    border-color: rgba(212, 175, 55, 0.23);
+
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.17);
+}
+
+/* =========================================================
+   RANK BADGE
+========================================================= */
+
+.best-selling-rank {
+    flex-shrink: 0;
+
+    width: 29px;
+    height: 29px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    color: #f2ca50;
+
+    background: linear-gradient(
+        145deg,
+        rgba(212, 175, 55, 0.2),
+        rgba(212, 175, 55, 0.065)
+    );
+
+    border: 1px solid rgba(212, 175, 55, 0.25);
+    border-radius: 7px;
+
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+
+    font-variant-numeric: tabular-nums;
+
+    transition:
+        transform 0.3s ease,
+        background 0.3s ease,
+        box-shadow 0.3s ease;
+}
+
+.best-selling-product:hover .best-selling-rank,
+.best-selling-category:hover .best-selling-rank {
+    transform: scale(1.08);
+
+    background: rgba(212, 175, 55, 0.24);
+
+    box-shadow: 0 0 12px rgba(212, 175, 55, 0.12);
+}
+
+/* =========================================================
+   PRODUCT IMAGE
+========================================================= */
+
+.best-selling-product-image {
+    position: relative;
+
+    flex-shrink: 0;
+
+    width: 55px;
+    height: 58px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    overflow: hidden;
+
+    background: #282628;
+
+    border: 1px solid rgba(212, 175, 55, 0.18);
+    border-radius: 7px;
+
+    transition:
+        border-color 0.3s ease,
+        box-shadow 0.3s ease;
+}
+
+.best-selling-product-image img {
+    display: block;
+
+    width: 100%;
+    height: 100%;
+
+    object-fit: cover;
+
+    transition:
+        transform 0.45s ease,
+        filter 0.35s ease;
+}
+
+.best-selling-product:hover .best-selling-product-image {
+    border-color: rgba(212, 175, 55, 0.48);
+
+    box-shadow: 0 0 12px rgba(212, 175, 55, 0.1);
+}
+
+.best-selling-product:hover .best-selling-product-image img {
+    transform: scale(1.1);
+    filter: brightness(1.08);
+}
+
+/* Image placeholder */
+
+.product-image-placeholder {
+    width: 100%;
+    height: 100%;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 4px;
+
+    color: #827b80;
+
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-size: 8px;
+    font-weight: 500;
+
+    text-align: center;
+}
+
+/* =========================================================
+   PRODUCT INFORMATION
+========================================================= */
+
+.best-selling-product-info {
+    flex: 1;
+    min-width: 0;
+
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+
+    gap: 3px;
+}
+
+.best-selling-product-info h4 {
+    width: 100%;
+
+    margin: 0;
+
+    color: #e5e2e3;
+
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+
+    line-height: 1.5;
+
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
+    transition: color 0.3s ease;
+}
+
+.best-selling-product:hover .best-selling-product-info h4 {
+    color: #f2ca50;
+}
+
+.best-selling-product-info p {
+    width: 100%;
+
+    margin: 0;
+
+    color: #999397;
+
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-size: 9px;
+    font-weight: 400;
+
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.best-selling-product-info > span {
+    margin-top: 2px;
+
+    color: #c4a64b;
+
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-size: 9px;
+    font-weight: 600;
+
+    letter-spacing: 0.15px;
+}
+
+/* =========================================================
+   PRODUCT REVENUE
+========================================================= */
+
+.best-selling-product-revenue {
+    flex-shrink: 0;
+
+    min-width: 85px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+
+    gap: 5px;
+}
+
+.best-selling-product-revenue strong {
+    color: #f2ca50;
+
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+
+    transition:
+        color 0.3s ease,
+        transform 0.3s ease;
+}
+
+.best-selling-product:hover .best-selling-product-revenue strong {
+    color: #ffe28a;
+    transform: translateX(-2px);
+}
+
+.best-selling-product-revenue span {
+    color: #827b80;
+
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-size: 9px;
+    font-weight: 500;
+
+    letter-spacing: 0.3px;
+}
+
+/* =========================================================
+   CATEGORY LIST
+========================================================= */
+
+.best-selling-category-list {
+    width: 100%;
+
+    display: flex;
+    flex-direction: column;
+
+    gap: 10px;
+}
+
+/* =========================================================
+   CATEGORY ITEM
+========================================================= */
+
+.best-selling-category {
+    position: relative;
+
+    width: 100%;
+    min-width: 0;
+
+    display: flex;
+    align-items: center;
+
+    gap: 12px;
+
+    min-height: 69px;
+    padding: 12px 10px;
+
+    background: rgba(13, 13, 13, 0.22);
+
+    border: 1px solid rgba(255, 255, 255, 0.035);
+    border-radius: 9px;
+
+    overflow: hidden;
+
+    animation: bestSellingItemEnter 0.55s ease both;
+
+    transition:
+        transform 0.3s ease,
+        background 0.3s ease,
+        border-color 0.3s ease,
+        box-shadow 0.3s ease;
+}
+
+.best-selling-category:nth-child(1) {
+    animation-delay: 0.08s;
+}
+
+.best-selling-category:nth-child(2) {
+    animation-delay: 0.15s;
+}
+
+.best-selling-category:nth-child(3) {
+    animation-delay: 0.22s;
+}
+
+.best-selling-category:nth-child(4) {
+    animation-delay: 0.29s;
+}
+
+.best-selling-category:nth-child(5) {
+    animation-delay: 0.36s;
+}
+
+.best-selling-category:hover {
+    transform: translateX(4px);
+
+    background: rgba(212, 175, 55, 0.045);
+
+    border-color: rgba(212, 175, 55, 0.23);
+
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.17);
+}
+
+/* =========================================================
+   CATEGORY INFORMATION
+========================================================= */
+
+.best-selling-category-info {
+    flex: 1;
+    min-width: 0;
+
+    display: flex;
+    flex-direction: column;
+
+    gap: 6px;
+}
+
+.best-selling-category-info h4 {
+    margin: 0;
+
+    color: #e5e2e3;
+
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+
+    line-height: 1.5;
+
+    overflow-wrap: anywhere;
+
+    transition: color 0.3s ease;
+}
+
+.best-selling-category:hover .best-selling-category-info h4 {
+    color: #f2ca50;
+}
+
+.best-selling-category-info span {
+    color: #999397;
+
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-size: 9px;
+    font-weight: 500;
+
+    letter-spacing: 0.15px;
+}
+
+/* =========================================================
+   CATEGORY REVENUE
+========================================================= */
+
+.best-selling-category-revenue {
+    flex-shrink: 0;
+
+    min-width: 88px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+
+    gap: 5px;
+}
+
+.best-selling-category-revenue strong {
+    color: #f2ca50;
+
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+
+    transition:
+        color 0.3s ease,
+        transform 0.3s ease;
+}
+
+.best-selling-category:hover .best-selling-category-revenue strong {
+    color: #ffe28a;
+    transform: translateX(-2px);
+}
+
+.best-selling-category-revenue span {
+    color: #827b80;
+
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-size: 9px;
+    font-weight: 500;
+
+    letter-spacing: 0.3px;
+}
+
+/* =========================================================
+   EMPTY STATES
+========================================================= */
+
+.best-selling-empty {
+    flex: 1;
+    min-height: 230px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 25px;
+
+    color: #999397;
+
+    background: rgba(12, 12, 12, 0.18);
+
+    border: 1px dashed rgba(212, 175, 55, 0.2);
+    border-radius: 8px;
+
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-size: 11px;
+    font-weight: 500;
+
+    text-align: center;
+    line-height: 1.7;
+
+    animation: bestSellingFadeIn 0.5s ease both;
+}
+
+/* =========================================================
+   ANIMATIONS
+========================================================= */
+
+@keyframes bestSellingCardEnter {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes bestSellingItemEnter {
+    from {
+        opacity: 0;
+        transform: translateX(-12px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes bestSellingFadeIn {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+/* =========================================================
+   LARGE DESKTOP
+========================================================= */
+
+@media (min-width: 1500px) {
+    .best-selling-grid {
+        gap: 23px;
+    }
+
+    .best-selling-card {
+        padding: 26px;
+    }
+
+    .best-selling-card-header h3 {
+        font-size: 21px;
+    }
+
+    .best-selling-product {
+        padding: 13px;
+    }
+
+    .best-selling-product-image {
+        width: 62px;
+        height: 64px;
+    }
+
+    .best-selling-product-info h4 {
+        font-size: 12px;
+    }
+
+    .best-selling-product-revenue strong,
+    .best-selling-category-revenue strong {
+        font-size: 12px;
+    }
+}
+
+/* =========================================================
+   LAPTOP
+========================================================= */
+
+@media (max-width: 1200px) {
+    .best-selling-grid {
+        grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+        gap: 15px;
+    }
+
+    .best-selling-card {
+        padding: 18px;
+    }
+
+    .best-selling-product {
+        gap: 9px;
+        padding: 10px 8px;
+    }
+
+    .best-selling-product-image {
+        width: 48px;
+        height: 52px;
+    }
+
+    .best-selling-product-revenue {
+        min-width: 75px;
+    }
+
+    .best-selling-category-revenue {
+        min-width: 78px;
+    }
+}
+
+/* =========================================================
+   TABLET
+========================================================= */
+
+@media (max-width: 900px) {
+    .best-selling-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 17px;
+    }
+
+    .best-selling-card {
+        padding: 21px;
+    }
+
+    .best-selling-product-image {
+        width: 56px;
+        height: 58px;
+    }
+
+    .best-selling-product-info h4 {
+        font-size: 12px;
+    }
+
+    .best-selling-product-revenue strong,
+    .best-selling-category-revenue strong {
+        font-size: 12px;
+    }
+
+    .best-selling-category {
+        min-height: 74px;
+    }
+}
+
+/* =========================================================
+   SMALL TABLET
+========================================================= */
+
+@media (max-width: 600px) {
+    .best-selling-card {
+        padding: 16px;
+        border-radius: 10px;
+    }
+
+    .best-selling-card-header {
+        margin-bottom: 14px;
+        padding-bottom: 13px;
+    }
+
+    .best-selling-card-header h3 {
+        font-size: 18px;
+    }
+
+    .best-selling-card-header p {
+        font-size: 9px;
+    }
+
+    .best-selling-count {
+        min-width: 51px;
+        height: 25px;
+        font-size: 9px;
+    }
+
+    .best-selling-list,
+    .best-selling-category-list {
+        gap: 8px;
+    }
+
+    .best-selling-product {
+        gap: 9px;
+        padding: 10px 8px;
+    }
+
+    .best-selling-product-image {
+        width: 46px;
+        height: 50px;
+    }
+
+    .best-selling-product-info h4 {
+        font-size: 10px;
+    }
+
+    .best-selling-product-info p,
+    .best-selling-product-info > span {
+        font-size: 8px;
+    }
+
+    .best-selling-product-revenue {
+        min-width: 72px;
+    }
+
+    .best-selling-product-revenue strong {
+        font-size: 10px;
+    }
+
+    .best-selling-category {
+        min-height: 65px;
+        gap: 9px;
+        padding: 10px 8px;
+    }
+
+    .best-selling-category-info h4 {
+        font-size: 11px;
+    }
+
+    .best-selling-category-info span {
+        font-size: 8px;
+    }
+
+    .best-selling-category-revenue {
+        min-width: 75px;
+    }
+
+    .best-selling-category-revenue strong {
+        font-size: 10px;
+    }
+}
+
+/* =========================================================
+   MOBILE
+========================================================= */
+
+@media (max-width: 400px) {
+    .best-selling-card {
+        padding: 13px;
+    }
+
+    .best-selling-card-header {
+        gap: 7px;
+    }
+
+    .best-selling-card-header h3 {
+        font-size: 16px;
+    }
+
+    .best-selling-card-header p {
+        font-size: 8px;
+    }
+
+    .best-selling-count {
+        min-width: 46px;
+        height: 23px;
+        padding: 0 7px;
+        font-size: 8px;
+    }
+
+    .best-selling-product {
+        gap: 7px;
+        padding: 9px 6px;
+    }
+
+    .best-selling-rank {
+        width: 25px;
+        height: 25px;
+        font-size: 9px;
+    }
+
+    .best-selling-product-image {
+        width: 40px;
+        height: 45px;
+    }
+
+    .best-selling-product-info h4 {
+        font-size: 9px;
+    }
+
+    .best-selling-product-info p,
+    .best-selling-product-info > span {
+        font-size: 7px;
+    }
+
+    .best-selling-product-revenue {
+        min-width: 66px;
+    }
+
+    .best-selling-product-revenue strong {
+        font-size: 9px;
+    }
+
+    .best-selling-product-revenue span,
+    .best-selling-category-revenue span {
+        font-size: 8px;
+    }
+
+    .best-selling-category {
+        gap: 7px;
+        padding: 9px 6px;
+    }
+
+    .best-selling-category-info h4 {
+        font-size: 10px;
+    }
+
+    .best-selling-category-info span {
+        font-size: 7px;
+    }
+
+    .best-selling-category-revenue {
+        min-width: 68px;
+    }
+
+    .best-selling-category-revenue strong {
+        font-size: 9px;
+    }
+}
+
+/* =========================================================
+   REDUCED MOTION ACCESSIBILITY
+========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+    .best-selling-card,
+    .best-selling-card *,
+    .best-selling-card::before {
+        animation: none !important;
+        transition: none !important;
+    }
+
+    .best-selling-card:hover,
+    .best-selling-product:hover,
+    .best-selling-category:hover {
+        transform: none;
+    }
+}

@@ -21,6 +21,7 @@ import { ArrowRight } from "lucide-react";
 import { useToast } from "../../../components/Home page/common/ToastContext";
 import { fetchCart } from "../../../features/user/cartSlice";
 import "./OrderDetails.css";
+import Loading from "../../../components/Home page/Loading";
 
 
 
@@ -733,14 +734,7 @@ const handleOpenReturn = (item) => {
 
         return (
 
-            <div className="order-details-loading">
-
-                <div className="order-details-spinner"></div>
-
-                <p>Loading order details...</p>
-
-            </div>
-
+            <Loading/>
         );
 
     }
@@ -1276,192 +1270,172 @@ const handleOpenReturn = (item) => {
             </section>
 
 
-            {/* =================================
-                SHIPPING ADDRESS
-            ================================= */}
+            
 
-            <section className="order-detail-section">
 
-                <div className="order-section-heading">
+           
+{/* =================================
+    SHIPPING ADDRESS + PAYMENT SUMMARY
+================================= */}
 
-                    <div>
+<section className="order-detail-section order-address-payment-section">
 
-                        <h2>Shipping Address</h2>
+    {/* SHIPPING ADDRESS - LEFT */}
 
-                        <p>
-                            Delivery address used for this order.
-                        </p>
+    <div className="order-address-payment-grid">
 
-                    </div>
+        <div className="order-address-wrapper">
 
+            <div className="order-section-heading">
+                <div>
+                    <h2>Shipping Address</h2>
+                    <p>
+                        Delivery address used for this order.
+                    </p>
                 </div>
+            </div>
 
+            {selectedOrder.shipping_address ? (
 
-                {selectedOrder.shipping_address ? (
+                <div className="order-address-card">
 
-                    <div className="order-address-card">
-
-                        <div className="order-address-icon">
-                            ♧
-                        </div>
-
-                        <div className="order-address-content">
-
-                            <h3>
-                                {selectedOrder.shipping_address.full_name}
-                            </h3>
-
-                            {selectedOrder.shipping_address.address_nickname && (
-
-                                <span className="order-address-nickname">
-                                    {selectedOrder.shipping_address.address_nickname}
-                                </span>
-
-                            )}
-
-                            <p>
-                                {selectedOrder.shipping_address.street_address}
-                            </p>
-
-                            <p>
-                                {selectedOrder.shipping_address.city},{" "}
-                                {selectedOrder.shipping_address.postal_code}
-                            </p>
-
-                            <p>
-                                {selectedOrder.shipping_address.country}
-                            </p>
-
-                            <p>
-                                Phone: {selectedOrder.shipping_address.phone}
-                            </p>
-
-                        </div>
-
+                    <div className="order-address-icon">
+                        ♧
                     </div>
 
-                ) : (
+                    <div className="order-address-content">
 
-                    <div className="order-address-empty">
-                        Shipping address is not available.
-                    </div>
+                        <h3>
+                            {selectedOrder.shipping_address.full_name}
+                        </h3>
 
-                )}
-
-            </section>
-
-
-            {/* =================================
-                PAYMENT SUMMARY
-            ================================= */}
-
-            <section className="order-detail-section">
-
-                <div className="order-section-heading">
-
-                    <div>
-
-                        <h2>Payment Summary</h2>
-
-                        <p>
-                            Complete breakdown of your order amount.
-                        </p>
-
-                    </div>
-
-                </div>
-
-
-                <div className="order-payment-card">
-
-                    <div className="order-payment-row">
-
-                        <span>Subtotal</span>
-
-                        <strong>
-                            {formatPrice(selectedOrder.subtotal_amount)}
-                        </strong>
-
-                    </div>
-
-
-                    <div className="order-payment-row">
-
-                        <span>Discount</span>
-
-                        <strong className="order-discount-amount">
-                            - {formatPrice(selectedOrder.discount_amount)}
-                        </strong>
-
-                    </div>
-
-                    {Number(selectedOrder.coupon_discount_amount || 0) > 0 && (
-                        <div className="order-payment-row">
-                            <span>
-                                Coupon Discount
-                                {selectedOrder.coupon?.coupon_code
-                                    ? ` (${selectedOrder.coupon.coupon_code})`
-                                    : ""}
+                        {selectedOrder.shipping_address.address_nickname && (
+                            <span className="order-address-nickname">
+                                {selectedOrder.shipping_address.address_nickname}
                             </span>
+                        )}
 
-                            <strong className="order-discount-amount">
-                                - {formatPrice(selectedOrder.coupon_discount_amount)}
-                            </strong>
-                        </div>
-                    )}
+                        <p>
+                            {selectedOrder.shipping_address.street_address}
+                        </p>
+
+                        <p>
+                            {selectedOrder.shipping_address.city},{" "}
+                            {selectedOrder.shipping_address.postal_code}
+                        </p>
+
+                        <p>
+                            {selectedOrder.shipping_address.country}
+                        </p>
+
+                        <p>
+                            Phone: {selectedOrder.shipping_address.phone}
+                        </p>
+
+                    </div>
+
+                </div>
+
+            ) : (
+
+                <div className="order-address-empty">
+                    Shipping address is not available.
+                </div>
+
+            )}
+
+        </div>
 
 
+        {/* PAYMENT SUMMARY - RIGHT */}
+
+        <div className="order-payment-wrapper">
+
+            <div className="order-section-heading">
+                <div>
+                    <h2>Payment Summary</h2>
+                    <p>
+                        Complete breakdown of your order amount.
+                    </p>
+                </div>
+            </div>
+
+            <div className="order-payment-card">
+
+                <div className="order-payment-row">
+                    <span>Subtotal</span>
+                    <strong>
+                        {formatPrice(selectedOrder.subtotal_amount)}
+                    </strong>
+                </div>
+
+                <div className="order-payment-row">
+                    <span>Discount</span>
+                    <strong className="order-discount-amount">
+                        - {formatPrice(selectedOrder.discount_amount)}
+                    </strong>
+                </div>
+
+                {Number(selectedOrder.coupon_discount_amount || 0) > 0 && (
                     <div className="order-payment-row">
-
-                        <span>Shipping Fee</span>
-
-                        <strong>
-                            {formatPrice(selectedOrder.shipping_fee)}
-                        </strong>
-
-                    </div>
-
-
-                    <div className="order-payment-row">
-
-                        <span>Wallet Deduction</span>
-
-                        <strong className="order-wallet-amount">
-                            - {formatPrice(selectedOrder.wallet_deduction)}
-                        </strong>
-
-                    </div>
-
-
-                    <div className="order-payment-divider"></div>
-
-
-                    <div className="order-payment-total">
-
-                        <span>Total Amount</span>
-
-                        <strong>
-                            {formatPrice(selectedOrder.total_amount)}
-                        </strong>
-
-                    </div>
-
-
-                    <div className="order-payment-method">
-
                         <span>
-                            Payment Method
+                            Coupon Discount
+                            {selectedOrder.coupon?.coupon_code
+                                ? ` (${selectedOrder.coupon.coupon_code})`
+                                : ""}
                         </span>
 
-                        <strong>
-                            {selectedOrder.payment_method || "N/A"}
+                        <strong className="order-discount-amount">
+                            - {formatPrice(selectedOrder.coupon_discount_amount)}
                         </strong>
-
                     </div>
+                )}
 
+                <div className="order-payment-row">
+                    <span>Shipping Fee</span>
+                    <strong>
+                        {formatPrice(selectedOrder.shipping_fee)}
+                    </strong>
                 </div>
 
-            </section>
+                <div className="order-payment-row">
+                    <span>Wallet Deduction</span>
+                    <strong className="order-wallet-amount">
+                        - {formatPrice(selectedOrder.wallet_deduction)}
+                    </strong>
+                </div>
+
+                <div className="order-payment-divider"></div>
+
+                <div className="order-payment-total">
+                    <span>Payable Amount</span>
+
+                    <strong>
+                        {formatPrice(
+                            Math.max(
+                                Number(selectedOrder.total_amount || 0) -
+                                Number(selectedOrder.wallet_deduction || 0),
+                                0
+                            )
+                        )}
+                    </strong>
+                </div>
+
+                <div className="order-payment-method">
+                    <span>Payment Method</span>
+                    <strong>
+                        {selectedOrder.payment_method || "N/A"}
+                    </strong>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
 
 
            
@@ -1528,6 +1502,17 @@ const handleOpenReturn = (item) => {
                             Are you sure you want to cancel{" "}
                             <strong>{selectedItem.product_name}</strong>?
                         </p>
+
+                        {selectedItem.payment_status === "Paid" && (
+                            <div className="order-cancel-refund-info">
+                                <span>ⓘ</span>
+                                <p>
+                                    This product has already been paid for.
+                                    Once cancelled, the refundable amount will be
+                                    credited to your FRAGRANCE Wallet immediately.
+                                </p>
+                            </div>
+                        )}
 
 
                         {/* CANCELLATION FORM */}

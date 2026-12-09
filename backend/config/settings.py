@@ -78,6 +78,7 @@ INSTALLED_APPS = [
     'admin_side.review_management',
     'admin_side.coupons',
     'admin_side.referral',
+    'admin_side.dashboard'
 
 
 

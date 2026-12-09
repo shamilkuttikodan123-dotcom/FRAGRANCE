@@ -15,7 +15,7 @@ import { useToast } from "../../../components/Home page/common/ToastContext";
 
 import "./OrderDetail.css";
 import Loading from "../../../components/Home page/Loading";
-
+import { AlertTriangle } from "lucide-react";
 // =========================================
 // HELPERS
 // =========================================
@@ -549,108 +549,141 @@ const handleUpdateItemStatus = async (item) => {
 
                     <h3>Ordered Products</h3>
 
-                    <div className="orders-items-wrapper">
-
-                        <table className="orders-items-table">
-
-                            <thead>
-
-                                <tr>
-                                    <th>Product</th>
-                                    <th>Size</th>
-                                    <th>Qty</th>
-                                    <th>Unit Price</th>
-                                    <th>Subtotal</th>
-                                    <th>Status</th>
-                                    <th>Payment Status</th>
-                                    <th>Action</th>
-                                </tr>
-
-                            </thead>
 
 
-                            <tbody>
+                                <div className="admin-order-products-list">
 
-                                {selectedOrder.items?.length ? (
+                                    {selectedOrder.items?.length ? (
 
-                                    selectedOrder.items.map((item) => {
+                                        selectedOrder.items.map((item) => {
 
-                                        const cancellation =
-                                            selectedOrder.cancellations?.find(
-                                                (cancel) =>
-                                                    Number(cancel.order_item) ===
-                                                    Number(item.id)
-                                            );
+                                            const cancellation =
+                                                selectedOrder.cancellations?.find(
+                                                    (cancel) =>
+                                                        Number(cancel.order_item) === Number(item.id)
+                                                );
+
+                                            const returnRequest =
+                                                selectedOrder.return_requests?.find(
+                                                    (request) =>
+                                                        Number(request.order_item) === Number(item.id)
+                                                );
+
+                                            const nextStatus = ITEM_NEXT_STATUS[item.status];
+
+                                            const isRazorpayPaymentPending =
+                                                selectedOrder.payment_method === "RAZORPAY" &&
+                                                ["Pending", "Failed"].includes(selectedOrder.payment_status);
+
+                                            const canUpdateItem = Boolean(nextStatus);
+
+                                            const canCancelItem = ["Pending", "Processing"].includes(item.status);
+
+                                            return (
+
+                                                <div className="admin-order-product-card" key={item.id}>
+
+                                                    <div className="admin-order-product-details">
+
+                                                        <div className="admin-order-product-main">
+
+                                                            <h4>{item.product_name}</h4>
+
+                                                            <div className="admin-order-product-info">
+
+                                                                <p>
+                                                                    <span>Size</span>
+                                                                    <strong>
+                                                                        {item.product_size_value
+                                                                            ? `${item.product_size_value} ml`
+                                                                            : "-"}
+                                                                    </strong>
+                                                                </p>
+
+                                                                <p>
+                                                                    <span>Quantity</span>
+                                                                    <strong>{item.quantity}</strong>
+                                                                </p>
+
+                                                                <p>
+                                                                    <span>Unit Price</span>
+                                                                    <strong>{formatCurrency(item.unit_price)}</strong>
+                                                                </p>
+
+                                                                <p>
+                                                                    <span>Subtotal</span>
+                                                                    <strong>{formatCurrency(item.subtotal)}</strong>
+                                                                </p>
+
+                                                            </div>
+
+                                                        </div>
+
+                                                    </div>
 
 
-                                        const returnRequest =
-                                            selectedOrder.return_requests?.find(
-                                                (request) =>
-                                                    Number(request.order_item) === Number(item.id)
-                                            );
+                                                    <div className="admin-order-product-status">
 
-                                                const nextStatus = ITEM_NEXT_STATUS[item.status];
+                                                        <h4>Status</h4>
 
-                                                const isRazorpayPaymentPending =
-                                                    selectedOrder.payment_method === "RAZORPAY" &&
-                                                    ["Pending", "Failed"].includes(selectedOrder.payment_status);
+                                                        <div className="admin-order-status-row">
 
-                                                const canUpdateItem = Boolean(nextStatus);
+                                                            <span>Order Status</span>
 
-                                                const canCancelItem = ["Pending", "Processing"].includes(item.status);
+                                                            <strong
+                                                                className={`orders-status-badge ${getStatusClass(
+                                                                    item.status
+                                                                )}`}
+                                                            >
+                                                                {item.status}
+                                                            </strong>
 
+                                                        </div>
 
-                                        return (
+                                                        <div className="admin-order-status-row">
 
-                                            <tr key={item.id}>
+                                                            <span>Payment Status</span>
 
-                                                {/* PRODUCT */}
+                                                            <strong
+                                                                className={`orders-status-badge ${getStatusClass(
+                                                                    item.payment_status
+                                                                )}`}
+                                                            >
+                                                                {item.payment_status || "Pending"}
+                                                            </strong>
 
-                                                <td>
+                                                        </div>
 
-                                                    <strong>
-                                                        {item.product_name}
-                                                    </strong>
+                                                        {item.delivered_at && (
 
+                                                            <small className="orders-muted">
+                                                                Delivered: {formatDate(item.delivered_at)}
+                                                            </small>
 
+                                                        )}
 
-                                            
-
-                                                    {/* CANCELLATION DETAILS */}
-
-                                                    {item.status === "Cancelled" &&
-                                                        cancellation && (
+                                                        {item.status === "Cancelled" && cancellation && (
 
                                                             <div className="orders-product-cancellation">
 
                                                                 <p>
-                                                                    <strong>
-                                                                        Cancellation Reason:
-                                                                    </strong>{" "}
+                                                                    <strong>Cancellation Reason:</strong>{" "}
                                                                     {cancellation.reason}
                                                                 </p>
 
                                                                 <p>
-                                                                    <strong>
-                                                                        Cancelled By:
-                                                                    </strong>{" "}
+                                                                    <strong>Cancelled By:</strong>{" "}
                                                                     {cancellation.cancelled_by}
                                                                 </p>
 
                                                                 <small>
                                                                     Cancelled on:{" "}
-                                                                    {formatDate(
-                                                                        cancellation.cancelled_at
-                                                                    )}
+                                                                    {formatDate(cancellation.cancelled_at)}
                                                                 </small>
 
                                                             </div>
 
                                                         )}
-
-
-
-                                                        {/* RETURN REQUEST DETAILS */}
 
                                                         {returnRequest && (
 
@@ -672,184 +705,113 @@ const handleUpdateItemStatus = async (item) => {
                                                                     {returnRequest.reason}
                                                                 </p>
 
-
                                                                 <small>
                                                                     Requested on:{" "}
                                                                     {formatDate(returnRequest.requested_at)}
                                                                 </small>
 
                                                                 {returnRequest.approved_at && (
+
                                                                     <small>
                                                                         <br />
                                                                         Approved on:{" "}
                                                                         {formatDate(returnRequest.approved_at)}
                                                                     </small>
+
                                                                 )}
 
                                                             </div>
 
                                                         )}
 
-                                                </td>
+
+                                                        {isRazorpayPaymentPending && !(item.status === "Cancelled" && cancellation) && (
+
+                                                            <small className="orders-payment-warning">
+                                                                Online payment is {selectedOrder.payment_status.toLowerCase()}.
+                                                                Complete payment before updating this order status.
+                                                            </small>
+
+                                                        )}
+
+                                                    </div>
 
 
-                                                {/* SIZE */}
+                                                    <div className="admin-order-product-actions">
 
-                                                <td>
-                                                    {item.product_size_value
-                                                        ? `${item.product_size_value} ml`
-                                                        : "-"}
-                                                </td>
+                                                        <h4>Action</h4>
 
+                                                        <div className="orders-item-actions">
 
-                                                {/* QUANTITY */}
+                                                            {canUpdateItem && (
 
-                                                <td>
-                                                    {item.quantity}
-                                                </td>
+                                                                <>
 
+                                                                    <button
+                                                                        type="button"
+                                                                        className="orders-primary-btn"
+                                                                        onClick={() => handleUpdateItemStatus(item)}
+                                                                        disabled={
+                                                                            updatingItemId === item.id ||
+                                                                            isRazorpayPaymentPending
+                                                                        }
+                                                                        title={
+                                                                            isRazorpayPaymentPending
+                                                                                ? "Complete online payment before updating order status."
+                                                                                : ""
+                                                                        }
+                                                                    >
+                                                                        {updatingItemId === item.id
+                                                                            ? "Updating..."
+                                                                            : `Move to ${nextStatus}`}
+                                                                    </button>
 
-                                                {/* UNIT PRICE */}
+                                                                    
 
-                                                <td>
-                                                    {formatCurrency(item.unit_price)}
-                                                </td>
+                                                                </>
 
+                                                            )}
 
-                                                {/* SUBTOTAL */}
+                                                            {canCancelItem && (
 
-                                                <td>
-                                                    {formatCurrency(item.subtotal)}
-                                                </td>
+                                                                <button
+                                                                    type="button"
+                                                                    className="orders-danger-btn"
+                                                                    onClick={() => openCancelModal(item)}
+                                                                    disabled={statusLoading || cancellationLoading}
+                                                                >
+                                                                    Cancel Product
+                                                                </button>
 
+                                                            )}
 
-                                                {/* ITEM STATUS */}
+                                                            {!canUpdateItem && !canCancelItem && (
 
-                                                <td>
+                                                                <span className="orders-muted">
+                                                                    No action
+                                                                </span>
 
-                                                    <span
-                                                        className={`orders-status-badge ${getStatusClass(
-                                                            item.status
-                                                        )}`}
-                                                    >
-                                                        {item.status}
-                                                    </span>
+                                                            )}
 
-                                                    {item.delivered_at && (
+                                                        </div>
 
-                                                        <small className="orders-muted">
-                                                            <br />
-                                                            Delivered:{" "}
-                                                            {formatDate(item.delivered_at)}
-                                                        </small>
+                                                    </div>
 
-                                                    )}
+                                                </div>
 
-                                                </td>
+                                            );
 
-                                                {/* ITEM PAYMENT STATUS */}
+                                        })
 
-                                                    <td>
-                                                        <span
-                                                            className={`orders-status-badge ${getStatusClass(
-                                                                item.payment_status
-                                                            )}`}
-                                                        >
-                                                            {item.payment_status || "Pending"}
-                                                        </span>
-                                                    </td>
+                                    ) : (
 
-
-                                                                {/* ITEM ACTION */}
-
-                                                                <td>
-                                                                    <div className="orders-item-actions">
-
-                                                                        {/* UPDATE STATUS BUTTON */}
-
-                                                                        {canUpdateItem && (
-                                                                            <>
-                                                                                <button
-                                                                                    type="button"
-                                                                                    className="orders-primary-btn"
-                                                                                    onClick={() => handleUpdateItemStatus(item)}
-                                                                                    disabled={
-                                                                                        updatingItemId === item.id ||
-                                                                                        isRazorpayPaymentPending
-                                                                                    }
-                                                                                    title={
-                                                                                        isRazorpayPaymentPending
-                                                                                            ? "Complete online payment before updating order status."
-                                                                                            : ""
-                                                                                    }
-                                                                                >
-                                                                                    {updatingItemId === item.id
-                                                                                        ? "Updating..."
-                                                                                        : `Move to ${nextStatus}`}
-                                                                                </button>
-
-                                                                                {isRazorpayPaymentPending && (
-                                                                                    <small className="orders-payment-warning">
-                                                                                        Online payment is {selectedOrder.payment_status.toLowerCase()}.
-                                                                                        Complete payment before updating this order status.
-                                                                                    </small>
-                                                                                )}
-                                                                            </>
-                                                                        )}
-
-                                                                        {/* CANCEL PRODUCT BUTTON */}
-
-                                                                        {canCancelItem && (
-                                                                            <button
-                                                                                type="button"
-                                                                                className="orders-danger-btn"
-                                                                                onClick={() => openCancelModal(item)}
-                                                                                disabled={statusLoading || cancellationLoading}
-                                                                            >
-                                                                                Cancel Product
-                                                                            </button>
-                                                                        )}
-
-                                                                        {/* NO ACTION */}
-
-                                                                        {!canUpdateItem && !canCancelItem && (
-                                                                            <span className="orders-muted">
-                                                                                No action
-                                                                            </span>
-                                                                        )}
-
-                                                                    </div>
-                                                                </td>
-
-                                            </tr>
-
-                                        );
-
-                                    })
-
-                                ) : (
-
-                                    <tr>
-
-                                        <td
-                                            colSpan="8"
-                                            className="orders-table-message"
-                                        >
+                                        <p className="orders-muted">
                                             No products found.
-                                        </td>
+                                        </p>
 
-                                    </tr>
+                                    )}
 
-                                )}
-
-                            </tbody>
-
-                        </table>
-
-                    </div>
-
-
-                
+                                </div>
 
 
                     {statusLoading && (
@@ -944,7 +906,8 @@ const handleUpdateItemStatus = async (item) => {
                 CANCELLATION MODAL
             ================================= */}
 
-            {showCancelModal &&  (
+            {showCancelModal && createPortal(
+
 
                 <div
                     className="orders-modal-overlay orders-small-overlay"
@@ -995,17 +958,34 @@ const handleUpdateItemStatus = async (item) => {
                         </div>
 
 
+
                         {/* WARNING */}
 
-                        <div className="orders-warning">
+                            <div className="orders-warning">
 
-                            Only the selected product will be cancelled.
+                                <AlertTriangle size={20} className="orders-warning-icon" />
 
-                            Its stock will be restored.
+                                <div className="orders-warning-content">
 
-                            This action cannot be undone.
+                                    <p>
+                                        Only the selected product will be cancelled.
+                                        Its stock will be restored.
+                                    </p>
 
-                        </div>
+                                    {selectedOrder.payment_status === "Paid" && (
+                                        <p>
+                                            Since this order has already been paid, the eligible refund amount
+                                            for the cancelled product will be automatically credited to the customer's wallet.
+                                        </p>
+                                    )}
+
+                                    <p>
+                                        This action cannot be undone.
+                                    </p>
+
+                                </div>
+
+                            </div>
 
 
                         {/* SELECTED PRODUCT */}
@@ -1126,7 +1106,8 @@ const handleUpdateItemStatus = async (item) => {
 
                     </form>
 
-                </div>
+                </div>,
+                   document.body
 
             )}
 
@@ -1137,6 +1118,11 @@ const handleUpdateItemStatus = async (item) => {
 }
 
 export default OrderDetail;
+
+
+
+
+
 
 
 

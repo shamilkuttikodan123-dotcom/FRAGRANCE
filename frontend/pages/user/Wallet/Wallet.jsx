@@ -1,7 +1,7 @@
 
 import React, { useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-
+import { Link } from 'react-router-dom';
 import {
     Wallet as WalletIcon,
     RefreshCw,
@@ -65,12 +65,23 @@ const Wallet = () => {
 
         <div className="wallet-page">
 
+
             <div className="wallet-container">
+                            {/* BREADCRUMB */}
+
+                <div className="wallet-breadcrumb">
+                    <Link to="/">Home</Link>
+
+                    <span>/</span>
+
+                    <span className="current">Wallet</span>
+                </div>
 
 
                 {/* PAGE HEADER */}
 
                 <div className="wallet-header">
+                    
 
                     <div>
 

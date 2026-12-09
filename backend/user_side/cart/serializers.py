@@ -84,30 +84,21 @@ class CartItemSerializer(serializers.ModelSerializer):
 
     def get_offer_percentage(self, obj):
 
-        product = obj.product
-
-        if product.is_product_offer_active:
-            return product.product_offer_percentage
-
-        return Decimal('0.00')
+        return obj.product.discount_percentage
 
     def get_discounted_price(self, obj):
 
         original_price = obj.product_size.price
 
-        if obj.product.is_product_offer_active:
+        percentage = obj.product.discount_percentage
 
-            percentage = obj.product.product_offer_percentage
+        discount = (
+            original_price * percentage
+        ) / Decimal('100')
 
-            discount = (
-                original_price * percentage
-            ) / Decimal('100')
-
-            return (
-                original_price - discount
-            ).quantize(Decimal('0.01'))
-
-        return original_price.quantize(Decimal('0.01'))
+        return (
+            original_price - discount
+        ).quantize(Decimal('0.01'))
 
     def get_discount_amount(self, obj):
 

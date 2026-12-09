@@ -41,6 +41,15 @@ function AddCategory() {
             'status',
             categoryData.status
         );
+        formData.append(
+            'is_category_offer_active',
+            categoryData.is_category_offer_active
+        );
+
+        formData.append(
+            'category_offer_percentage',
+            categoryData.category_offer_percentage
+        );
 
         if (categoryData.image) {
 

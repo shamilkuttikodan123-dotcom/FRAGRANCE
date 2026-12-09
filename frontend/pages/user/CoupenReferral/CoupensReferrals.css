@@ -1,7 +1,8 @@
 
 /* =========================================================
    FRAGRANCE - COUPONS & REFERRALS
-   Luxury Dark Theme | Gold Accent | Responsive
+   Premium Luxury Dark Theme
+   Gold Accent | Animated | Fully Responsive
 ========================================================= */
 
 
@@ -13,19 +14,21 @@
     --cr-bg: #131314;
     --cr-card: #1c1b1c;
     --cr-card-light: #222122;
-    --cr-card-hover: #272627;
+    --cr-card-hover: #292728;
 
-    --cr-gold: #D4AF37;
+    --cr-gold: #d4af37;
     --cr-gold-light: #f2ca50;
+    --cr-gold-dark: #a88725;
     --cr-gold-soft: rgba(212, 175, 55, 0.12);
     --cr-gold-border: rgba(212, 175, 55, 0.25);
+    --cr-gold-glow: rgba(212, 175, 55, 0.12);
 
     --cr-text: #f1eeee;
     --cr-text-secondary: #b7b2b2;
     --cr-text-muted: #858080;
 
     --cr-border: rgba(255, 255, 255, 0.08);
-    --cr-border-hover: rgba(212, 175, 55, 0.35);
+    --cr-border-hover: rgba(212, 175, 55, 0.38);
 
     --cr-success: #48c78e;
     --cr-success-bg: rgba(72, 199, 142, 0.12);
@@ -36,21 +39,18 @@
     --cr-danger: #e47777;
     --cr-danger-bg: rgba(228, 119, 119, 0.12);
 
-    --cr-blue: #83b8e8;
-    --cr-blue-bg: rgba(131, 184, 232, 0.12);
-
     --cr-radius-sm: 8px;
     --cr-radius-md: 12px;
     --cr-radius-lg: 16px;
     --cr-radius-xl: 20px;
 
-    --cr-transition: 0.25s ease;
+    --cr-transition: 0.3s ease;
 
     --cr-shadow:
-        0 10px 35px rgba(0, 0, 0, 0.18);
+        0 10px 35px rgba(0, 0, 0, 0.22);
 
     --cr-shadow-gold:
-        0 8px 25px rgba(212, 175, 55, 0.08);
+        0 12px 35px rgba(212, 175, 55, 0.09);
 }
 
 
@@ -58,14 +58,46 @@
    02. PAGE CONTAINER
 ========================================================= */
 
+/* =========================================================
+   02. PAGE CONTAINER
+========================================================= */
+
 .user-coupons-page {
+    position: relative;
     width: 100%;
-    min-height: 100%;
-    padding: 105px;
+    min-height: 100vh;
+
+    /* Wallet page പോലെ centered content width */
+    padding: 110px 24px 55px;
+
+    overflow: hidden;
+
     color: var(--cr-text);
-    background: var(--cr-bg);
+    background:
+        radial-gradient(
+            ellipse at 10% 0%,
+            rgba(212, 175, 55, 0.045),
+            transparent 32%
+        ),
+        radial-gradient(
+            ellipse at 95% 35%,
+            rgba(212, 175, 55, 0.025),
+            transparent 30%
+        ),
+        var(--cr-bg);
+
     font-family: "Plus Jakarta Sans", sans-serif;
     box-sizing: border-box;
+
+    animation: cr-page-enter 0.65s ease both;
+}
+
+/* All direct content centered within 1150px */
+.user-coupons-page > * {
+    width: 100%;
+    max-width: 1150px;
+    margin-left: auto;
+    margin-right: auto;
 }
 
 .user-coupons-page *,
@@ -83,93 +115,221 @@
     -webkit-tap-highlight-color: transparent;
 }
 
+@keyframes cr-page-enter {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+/* =========================================================
+   03. BREADCRUMB
+========================================================= */
+
+.user-coupons-breadcrumb {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 11px;
+
+    width: 100%;
+    max-width: 1150px;
+    margin: 0 auto 27px;
+    padding: 0 15px;
+
+    color: var(--cr-text-muted);
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.user-coupons-breadcrumb a {
+    color: #aaa3a3;
+    text-decoration: none;
+    transition: color var(--cr-transition);
+}
+
+.user-coupons-breadcrumb a:hover {
+    color: var(--cr-gold-light);
+}
+
+.user-coupons-breadcrumb span {
+    color: #625d5d;
+}
+
+.user-coupons-breadcrumb .current {
+    color: var(--cr-gold);
+    font-weight: 600;
+}
+
 
 /* =========================================================
-   03. PAGE HEADER
+   04. PAGE HEADER
 ========================================================= */
 
 .user-coupons-header {
+    position: relative;
     display: flex;
     align-items: center;
-    gap: 17px;
-    margin-bottom: 28px;
+    gap: 18px;
+
+    width: 100%;
+    margin-bottom: 30px;
+    padding-bottom: 25px;
+
+    border-bottom: 1px solid var(--cr-border);
+}
+
+.user-coupons-header::after {
+    content: "";
+    position: absolute;
+    bottom: -1px;
+    left: 0;
+
+    width: 85px;
+    height: 2px;
+
+    background: linear-gradient(
+        90deg,
+        var(--cr-gold),
+        transparent
+    );
 }
 
 .user-coupons-heading-icon {
-    width: 54px;
-    height: 54px;
-    min-width: 54px;
+    position: relative;
+    width: 57px;
+    height: 57px;
+    min-width: 57px;
+
     display: flex;
     align-items: center;
     justify-content: center;
-    color: var(--cr-gold);
-    background: var(--cr-gold-soft);
+
+    color: var(--cr-gold-light);
+    background: linear-gradient(
+        145deg,
+        rgba(212, 175, 55, 0.17),
+        rgba(212, 175, 55, 0.045)
+    );
+
     border: 1px solid var(--cr-gold-border);
-    border-radius: 15px;
+    border-radius: 16px;
+
+    box-shadow: 0 5px 20px rgba(212, 175, 55, 0.07);
+
+    transition: all 0.35s ease;
+}
+
+.user-coupons-heading-icon:hover {
+    transform: rotate(-5deg) scale(1.06);
+    box-shadow: 0 8px 25px rgba(212, 175, 55, 0.16);
 }
 
 .user-coupons-header h2 {
     margin: 0 0 7px;
+
     color: var(--cr-text);
     font-family: "Playfair Display", serif;
-    font-size: 27px;
+    font-size: 29px;
     font-weight: 600;
-    letter-spacing: 0.2px;
+    letter-spacing: 0.25px;
 }
 
 .user-coupons-header p {
     margin: 0;
+
     color: var(--cr-text-secondary);
-    font-size: 13px;
-    line-height: 1.7;
+    font-size: 12px;
+    line-height: 1.8;
 }
 
 
 /* =========================================================
-   04. TAB NAVIGATION
+   05. TAB NAVIGATION
 ========================================================= */
 
 .user-coupons-tabs {
+    position: relative;
+
     width: 100%;
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 9px;
+
     padding: 7px;
     margin-bottom: 28px;
-    background: var(--cr-card);
+
+    background: linear-gradient(
+        145deg,
+        #201f20,
+        #191819
+    );
+
     border: 1px solid var(--cr-border);
-    border-radius: var(--cr-radius-md);
+    border-radius: 13px;
+
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.12);
 }
 
 .user-coupons-tabs button {
-    min-height: 45px;
+    position: relative;
+
+    min-height: 47px;
+    flex: 1;
+
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 9px;
-    padding: 0 22px;
+    gap: 10px;
+
+    padding: 0 20px;
+
     color: var(--cr-text-secondary);
     background: transparent;
+
     border: 1px solid transparent;
     border-radius: 9px;
-    font-size: 13px;
-    font-weight: 600;
+
+    font-size: 12px;
+    font-weight: 700;
+
     cursor: pointer;
+
     transition:
         color var(--cr-transition),
         background var(--cr-transition),
-        border-color var(--cr-transition);
+        border-color var(--cr-transition),
+        box-shadow var(--cr-transition),
+        transform var(--cr-transition);
 }
 
 .user-coupons-tabs button:hover {
     color: var(--cr-gold-light);
-    background: rgba(212, 175, 55, 0.06);
+    background: rgba(212, 175, 55, 0.055);
 }
 
 .user-coupons-tabs button.active {
     color: var(--cr-gold-light);
-    background: var(--cr-gold-soft);
+
+    background: linear-gradient(
+        135deg,
+        rgba(212, 175, 55, 0.16),
+        rgba(212, 175, 55, 0.07)
+    );
+
     border-color: var(--cr-gold-border);
+
+    box-shadow:
+        inset 0 0 15px rgba(212, 175, 55, 0.035),
+        0 3px 12px rgba(0, 0, 0, 0.12);
+}
+
+.user-coupons-tabs button.active svg {
+    color: var(--cr-gold-light);
 }
 
 .user-coupons-tabs button:focus-visible {
@@ -179,134 +339,258 @@
 
 
 /* =========================================================
-   05. COUPON COUNT
+   06. COUPON COUNT
 ========================================================= */
 
 .user-coupons-count {
     width: fit-content;
     min-height: 38px;
+
     display: flex;
     align-items: center;
     gap: 9px;
-    padding: 0 14px;
+
+    padding: 0 15px;
     margin-bottom: 22px;
+
     color: var(--cr-gold-light);
-    background: var(--cr-gold-soft);
+    background: linear-gradient(
+        135deg,
+        rgba(212, 175, 55, 0.15),
+        rgba(212, 175, 55, 0.055)
+    );
+
     border: 1px solid var(--cr-gold-border);
     border-radius: 30px;
-    font-size: 12px;
-    font-weight: 600;
+
+    font-size: 11px;
+    font-weight: 700;
+
+    box-shadow: 0 4px 15px rgba(212, 175, 55, 0.035);
+}
+
+.user-coupons-count svg {
+    color: var(--cr-gold);
 }
 
 
 /* =========================================================
-   06. COUPON GRID
+   07. COUPON GRID
+   DESKTOP: 4 CARDS PER ROW
 ========================================================= */
 
 .user-coupons-grid {
     width: 100%;
+
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+
     gap: 20px;
     align-items: stretch;
 }
 
 
 /* =========================================================
-   07. COUPON CARD
+   08. COUPON CARD
 ========================================================= */
 
 .user-coupon-card {
     position: relative;
+    isolation: isolate;
+
     min-width: 0;
+    min-height: 275px;
+
     display: flex;
     flex-direction: column;
-    padding: 23px;
+
+    padding: 20px;
+
     overflow: hidden;
+
     background:
         linear-gradient(
             145deg,
-            rgba(255, 255, 255, 0.025),
-            transparent 55%
+            rgba(255, 255, 255, 0.035),
+            transparent 45%
         ),
-        var(--cr-card);
+        linear-gradient(
+            160deg,
+            #211f20,
+            #1a191a 75%
+        );
+
     border: 1px solid var(--cr-border);
     border-radius: var(--cr-radius-lg);
+
     box-shadow: var(--cr-shadow);
+
     transition:
-        transform var(--cr-transition),
-        border-color var(--cr-transition),
-        box-shadow var(--cr-transition);
+        transform 0.35s ease,
+        border-color 0.35s ease,
+        box-shadow 0.35s ease,
+        background 0.35s ease;
+
+    animation: cr-card-enter 0.55s ease both;
+}
+
+.user-coupon-card:nth-child(1) {
+    animation-delay: 0.04s;
+}
+
+.user-coupon-card:nth-child(2) {
+    animation-delay: 0.09s;
+}
+
+.user-coupon-card:nth-child(3) {
+    animation-delay: 0.14s;
+}
+
+.user-coupon-card:nth-child(4) {
+    animation-delay: 0.19s;
+}
+
+.user-coupon-card:nth-child(5) {
+    animation-delay: 0.24s;
+}
+
+.user-coupon-card:nth-child(6) {
+    animation-delay: 0.29s;
+}
+
+@keyframes cr-card-enter {
+    from {
+        opacity: 0;
+        transform: translateY(18px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
 .user-coupon-card::before {
     content: "";
+
     position: absolute;
     top: 0;
     left: 0;
+
     width: 100%;
     height: 2px;
+
     background: linear-gradient(
         90deg,
         transparent,
         var(--cr-gold),
         transparent
     );
+
     opacity: 0;
-    transition: opacity var(--cr-transition);
+    transition: opacity 0.35s ease;
+}
+
+.user-coupon-card::after {
+    content: "";
+
+    position: absolute;
+    z-index: -1;
+
+    top: -75px;
+    right: -75px;
+
+    width: 150px;
+    height: 150px;
+
+    border: 1px solid rgba(212, 175, 55, 0.055);
+    border-radius: 50%;
+
+    transition: transform 0.5s ease;
+    pointer-events: none;
 }
 
 .user-coupon-card:hover {
-    transform: translateY(-4px);
+    transform: translateY(-6px);
+
     border-color: var(--cr-border-hover);
-    box-shadow: var(--cr-shadow-gold);
+
+    box-shadow:
+        0 15px 35px rgba(0, 0, 0, 0.28),
+        0 7px 25px rgba(212, 175, 55, 0.07);
 }
 
 .user-coupon-card:hover::before {
     opacity: 1;
 }
 
+.user-coupon-card:hover::after {
+    transform: scale(1.35);
+}
+
 
 /* =========================================================
-   08. COUPON CARD TOP
+   09. COUPON CARD TOP
 ========================================================= */
 
 .user-coupon-card-top {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
-    margin-bottom: 20px;
+    gap: 9px;
+
+    margin-bottom: 18px;
 }
 
 .user-coupon-discount-icon {
-    width: 47px;
-    height: 47px;
+    width: 43px;
+    height: 43px;
+    min-width: 43px;
+
     display: flex;
     align-items: center;
     justify-content: center;
-    color: var(--cr-gold);
-    background: var(--cr-gold-soft);
+
+    color: var(--cr-gold-light);
+
+    background: linear-gradient(
+        145deg,
+        rgba(212, 175, 55, 0.18),
+        rgba(212, 175, 55, 0.055)
+    );
+
     border: 1px solid var(--cr-gold-border);
-    border-radius: 13px;
+    border-radius: 12px;
+
+    transition: all 0.35s ease;
+}
+
+.user-coupon-card:hover .user-coupon-discount-icon {
+    transform: rotate(-6deg) scale(1.07);
+    box-shadow: 0 5px 15px rgba(212, 175, 55, 0.1);
 }
 
 
 /* =========================================================
-   09. COUPON STATUS
+   10. COUPON STATUS
 ========================================================= */
 
 .user-coupon-status {
+    min-height: 25px;
+
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-height: 27px;
-    padding: 5px 11px;
+
+    padding: 4px 9px;
+
     border: 1px solid transparent;
     border-radius: 30px;
-    font-size: 10px;
+
+    font-size: 9px;
     font-weight: 700;
-    letter-spacing: 0.3px;
+    letter-spacing: 0.35px;
+
     white-space: nowrap;
 }
 
@@ -330,45 +614,185 @@
 }
 
 .user-coupon-card.expired {
-    opacity: 0.75;
+    opacity: 0.76;
 }
 
 .user-coupon-card.used,
 .user-coupon-card.fully-used {
-    opacity: 0.82;
+    opacity: 0.84;
 }
 
 
 /* =========================================================
-   10. COUPON DISCOUNT DETAILS
+   11. COUPON DISCOUNT DETAILS
 ========================================================= */
 
 .user-coupon-discount {
-    margin-bottom: 22px;
+    margin-bottom: 19px;
 }
 
 .user-coupon-discount h3 {
-    margin: 0 0 9px;
+    margin: 0 0 8px;
+
     color: var(--cr-gold-light);
     font-family: "Playfair Display", serif;
-    font-size: 29px;
+
+    font-size: 25px;
     font-weight: 700;
-    line-height: 1.3;
+    line-height: 1.35;
     letter-spacing: 0.2px;
+
     overflow-wrap: anywhere;
 }
 
 .user-coupon-discount p {
-    min-height: 40px;
+    min-height: 38px;
+
     margin: 0;
+
     color: var(--cr-text-secondary);
-    font-size: 12px;
-    line-height: 1.7;
+
+    font-size: 10px;
+    line-height: 1.75;
+
+    overflow-wrap: anywhere;
 }
 
 
+
+
+
 /* =========================================================
-   11. COUPON CODE SECTION
+   REFERRAL BOTTOM INFO
+========================================================= */
+
+.user-referral-bottom-info {
+    position: relative;
+    z-index: 1;
+
+    display: grid;
+    grid-template-columns: 22px minmax(180px, 0.8fr) minmax(0, 1.5fr);
+    align-items: center;
+    gap: 16px;
+
+    width: 100%;
+    padding: 17px 20px;
+    margin-top: 5px;
+
+    background: rgba(212, 175, 55, 0.045);
+    border: 1px solid var(--cr-gold-border);
+    border-radius: var(--cr-radius-md);
+}
+
+/* Gift Icon */
+
+.user-referral-bottom-info > svg {
+    width: 19px;
+    height: 19px;
+
+    flex-shrink: 0;
+
+    color: var(--cr-gold-light);
+}
+
+/* Referral Description */
+
+.user-referral-bottom-info .user-referral-code-description {
+    margin: 0;
+    padding: 0;
+
+    color: var(--cr-text-secondary);
+
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1.8;
+}
+
+/* Reward Policy */
+
+.user-referral-bottom-info .user-referal-reward-policy {
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+
+    margin: 0;
+    padding: 0 0 0 17px;
+
+    background: transparent;
+    border: none;
+    border-left: 1px solid var(--cr-gold-border);
+    border-radius: 0;
+
+    color: var(--cr-text-muted);
+
+    font-size: 10px;
+    font-weight: 500;
+    line-height: 1.8;
+}
+.user-referral-bottom-info .user-referral-code-description strong {
+    color: var(--cr-gold-light);
+    background: rgba(212, 175, 55, 0.15);
+
+    padding: 3px 7px;
+    border-radius: 5px;
+
+    text-shadow: 0 0 8px rgba(212, 175, 55, 0.2);
+}
+.user-referral-bottom-info .user-referal-reward-policy svg {
+    width: 17px;
+    height: 17px;
+
+    flex-shrink: 0;
+    margin-top: 2px;
+
+    color: var(--cr-gold);
+}
+
+.user-referral-bottom-info .user-referal-reward-policy span {
+    color: var(--cr-text-muted);
+}
+
+.user-referral-bottom-info .user-referal-reward-policy strong {
+    color: var(--cr-gold-light);
+    font-weight: 700;
+}
+
+/* =========================================================
+   RESPONSIVE
+========================================================= */
+
+@media (max-width: 768px) {
+    .user-referral-bottom-info {
+        grid-template-columns: 22px 1fr;
+        gap: 12px;
+        padding: 15px;
+    }
+
+    .user-referral-bottom-info .user-referal-reward-policy {
+        grid-column: 1 / -1;
+
+        padding: 12px 0 0;
+        border-left: none;
+        border-top: 1px solid var(--cr-gold-border);
+    }
+}
+
+@media (max-width: 480px) {
+    .user-referral-bottom-info {
+        gap: 10px;
+        padding: 13px;
+    }
+
+    .user-referral-bottom-info .user-referral-code-description {
+        font-size: 10px;
+    }
+
+    .user-referral-bottom-info .user-referal-reward-policy {
+        font-size: 10px;
+    }
+}
+/* =========================================================
+   12. COUPON CODE SECTION
 ========================================================= */
 
 .user-coupon-code-section {
@@ -376,15 +800,19 @@
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    padding: 14px;
+
+    padding: 12px;
     margin-top: auto;
-    background: rgba(0, 0, 0, 0.17);
-    border: 1px dashed rgba(212, 175, 55, 0.3);
-    border-radius: var(--cr-radius-md);
+
+    background: rgba(0, 0, 0, 0.19);
+
+    border: 1px dashed rgba(212, 175, 55, 0.32);
+    border-radius: 10px;
 }
 
 .user-coupon-code {
     min-width: 0;
+
     display: flex;
     flex-direction: column;
     gap: 6px;
@@ -392,50 +820,68 @@
 
 .user-coupon-code span {
     color: var(--cr-text-muted);
-    font-size: 9px;
+
+    font-size: 8px;
     font-weight: 700;
-    letter-spacing: 1.1px;
+    letter-spacing: 1px;
 }
 
 .user-coupon-code strong {
     color: var(--cr-text);
-    font-size: 14px;
+
+    font-size: 11px;
     font-weight: 700;
-    letter-spacing: 1.3px;
+    letter-spacing: 1px;
+
     overflow-wrap: anywhere;
 }
 
 
 /* =========================================================
-   12. COUPON COPY BUTTON
+   13. COUPON COPY BUTTON
 ========================================================= */
 
 .user-coupon-copy-btn {
-    min-height: 37px;
+    min-height: 34px;
+
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 7px;
-    padding: 0 13px;
+    gap: 5px;
+
+    padding: 0 9px;
     flex-shrink: 0;
+
     color: var(--cr-gold-light);
     background: var(--cr-gold-soft);
+
     border: 1px solid var(--cr-gold-border);
-    border-radius: 8px;
-    font-size: 11px;
+    border-radius: 7px;
+
+    font-size: 9px;
     font-weight: 700;
+
     cursor: pointer;
-    transition: all var(--cr-transition);
+
+    transition: all 0.3s ease;
 }
 
 .user-coupon-copy-btn:hover:not(:disabled) {
     color: #171512;
     background: var(--cr-gold);
     border-color: var(--cr-gold);
+
+    transform: translateY(-2px);
+
+    box-shadow: 0 5px 13px rgba(212, 175, 55, 0.14);
+}
+
+.user-coupon-copy-btn:active:not(:disabled) {
+    transform: scale(0.96);
 }
 
 .user-coupon-copy-btn:disabled {
-    opacity: 0.4;
+    opacity: 0.38;
     cursor: not-allowed;
 }
 
@@ -446,99 +892,130 @@
 
 
 /* =========================================================
-   13. COUPON FOOTER
+   14. COUPON FOOTER
 ========================================================= */
 
 .user-coupon-footer {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     justify-content: space-between;
     flex-wrap: wrap;
-    gap: 10px;
-    padding-top: 17px;
-    margin-top: 17px;
+    gap: 8px;
+
+    padding-top: 14px;
+    margin-top: 14px;
+
     border-top: 1px solid var(--cr-border);
 }
 
 .user-coupon-expiry {
     display: flex;
     align-items: center;
-    gap: 7px;
+    gap: 6px;
+
     color: var(--cr-text-secondary);
-    font-size: 10px;
+
+    font-size: 9px;
+    line-height: 1.5;
 }
 
 .user-coupon-expiry svg {
-    color: var(--cr-text-muted);
     flex-shrink: 0;
+    color: var(--cr-text-muted);
 }
 
 .user-coupon-remaining {
     color: var(--cr-gold-light);
-    font-size: 10px;
+
+    font-size: 9px;
     font-weight: 600;
+
+    text-align: right;
 }
 
 
 /* =========================================================
-   14. COUPON EMPTY STATE
+   15. COUPON EMPTY STATE
 ========================================================= */
 
 .user-coupons-empty {
     min-height: 270px;
+
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
+
     padding: 35px 20px;
+
     text-align: center;
-    background: var(--cr-card);
+
+    background: linear-gradient(
+        145deg,
+        rgba(255, 255, 255, 0.025),
+        transparent
+    ), var(--cr-card);
+
     border: 1px dashed var(--cr-border-hover);
     border-radius: var(--cr-radius-lg);
 }
 
 .user-coupons-empty-icon {
-    width: 75px;
-    height: 75px;
+    width: 73px;
+    height: 73px;
+
     display: flex;
     align-items: center;
     justify-content: center;
+
     margin-bottom: 18px;
+
     color: var(--cr-gold);
+
     background: var(--cr-gold-soft);
     border: 1px solid var(--cr-gold-border);
     border-radius: 50%;
+
+    animation: cr-float 3s ease-in-out infinite;
 }
 
 .user-coupons-empty h3 {
     margin: 0 0 9px;
+
     color: var(--cr-text);
-    font-size: 17px;
-    font-weight: 700;
+
+    font-family: "Playfair Display", serif;
+    font-size: 18px;
+    font-weight: 600;
 }
 
 .user-coupons-empty p {
     max-width: 390px;
     margin: 0;
+
     color: var(--cr-text-secondary);
-    font-size: 12px;
+
+    font-size: 11px;
     line-height: 1.8;
 }
 
 
 /* =========================================================
-   15. COUPON LOADING
+   16. LOADING STATES
 ========================================================= */
 
 .user-coupons-loading,
 .user-referral-loading {
     min-height: 260px;
+
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 15px;
+    gap: 16px;
+
     color: var(--cr-text-secondary);
+
     background: var(--cr-card);
     border: 1px solid var(--cr-border);
     border-radius: var(--cr-radius-lg);
@@ -547,15 +1024,18 @@
 .user-coupons-loading p,
 .user-referral-loading p {
     margin: 0;
-    font-size: 12px;
+    font-size: 11px;
 }
 
 .coupon-loader {
-    width: 37px;
-    height: 37px;
+    width: 38px;
+    height: 38px;
+
     border: 3px solid rgba(212, 175, 55, 0.15);
     border-top-color: var(--cr-gold);
+
     border-radius: 50%;
+
     animation: cr-spin 0.8s linear infinite;
 }
 
@@ -567,20 +1047,25 @@
 
 
 /* =========================================================
-   16. ERROR MESSAGES
+   17. ERROR MESSAGES
 ========================================================= */
 
 .user-coupons-message,
 .user-referral-message {
     min-height: 180px;
+
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     gap: 15px;
+
     padding: 25px;
+
     text-align: center;
+
     background: var(--cr-card);
+
     border: 1px solid rgba(228, 119, 119, 0.2);
     border-radius: var(--cr-radius-lg);
 }
@@ -588,22 +1073,30 @@
 .user-coupons-message p,
 .user-referral-message p {
     margin: 0;
+
     color: var(--cr-danger);
-    font-size: 13px;
+
+    font-size: 12px;
     line-height: 1.7;
 }
 
 .user-coupons-message button,
 .user-referral-message button {
     min-height: 39px;
+
     padding: 0 20px;
+
     color: var(--cr-gold-light);
     background: var(--cr-gold-soft);
+
     border: 1px solid var(--cr-gold-border);
     border-radius: 8px;
-    font-size: 12px;
+
+    font-size: 11px;
     font-weight: 700;
+
     cursor: pointer;
+
     transition: all var(--cr-transition);
 }
 
@@ -611,44 +1104,53 @@
 .user-referral-message button:hover {
     color: #171512;
     background: var(--cr-gold);
+    border-color: var(--cr-gold);
 }
 
 
 /* =========================================================
-   17. COPY ERROR
+   18. COPY ERROR
 ========================================================= */
 
 .coupon-copy-error {
     display: flex;
     align-items: center;
-    gap: 9px;
+    gap: 10px;
+
     padding: 12px 15px;
-    margin-bottom: 18px;
+    margin-bottom: 19px;
+
     color: var(--cr-danger);
     background: var(--cr-danger-bg);
+
     border: 1px solid rgba(228, 119, 119, 0.2);
     border-radius: var(--cr-radius-sm);
-    font-size: 12px;
+
+    font-size: 11px;
     line-height: 1.6;
+
+    animation: cr-fade-up 0.3s ease both;
 }
 
 
 /* =========================================================
-   18. REFERRAL CONTENT
+   19. REFERRAL CONTENT
 ========================================================= */
 
 .user-referral-content {
     width: 100%;
+
     display: flex;
     flex-direction: column;
     gap: 22px;
-    animation: cr-fade-up 0.35s ease both;
+
+    animation: cr-fade-up 0.4s ease both;
 }
 
 @keyframes cr-fade-up {
     from {
         opacity: 0;
-        transform: translateY(8px);
+        transform: translateY(10px);
     }
 
     to {
@@ -659,91 +1161,141 @@
 
 
 /* =========================================================
-   19. REFERRAL CODE CARD
+   20. REFERRAL CODE CARD
 ========================================================= */
 
 .user-referral-code-card {
     position: relative;
+    isolation: isolate;
+
     display: flex;
     flex-direction: column;
     gap: 19px;
-    padding: 25px;
+
+    padding: 27px;
+
     overflow: hidden;
+
     background:
         radial-gradient(
             circle at 90% 10%,
-            rgba(212, 175, 55, 0.13),
+            rgba(212, 175, 55, 0.16),
             transparent 38%
         ),
         linear-gradient(
             135deg,
-            #211f1b,
-            #1c1b1c 60%
+            #242119,
+            #1c1b1c 62%
         );
+
     border: 1px solid var(--cr-gold-border);
     border-radius: var(--cr-radius-lg);
+
     box-shadow: var(--cr-shadow-gold);
+}
+
+.user-referral-code-card::before {
+    content: "";
+
+    position: absolute;
+    z-index: -1;
+
+    top: -85px;
+    right: -70px;
+
+    width: 200px;
+    height: 200px;
+
+    border: 1px solid rgba(212, 175, 55, 0.09);
+    border-radius: 50%;
+
+    animation: cr-orbit 15s linear infinite;
+    pointer-events: none;
 }
 
 .user-referral-code-card::after {
     content: "";
+
     position: absolute;
-    top: -80px;
-    right: -70px;
-    width: 190px;
-    height: 190px;
-    border: 1px solid rgba(212, 175, 55, 0.08);
+    z-index: -1;
+
+    top: -55px;
+    right: -40px;
+
+    width: 135px;
+    height: 135px;
+
+    border: 1px solid rgba(212, 175, 55, 0.06);
     border-radius: 50%;
+
     pointer-events: none;
+}
+
+@keyframes cr-orbit {
+    to {
+        transform: rotate(360deg);
+    }
 }
 
 .user-referral-code-info {
     position: relative;
     z-index: 1;
+
     display: flex;
     align-items: center;
-    gap: 15px;
+    gap: 16px;
 }
 
 .user-referral-icon {
-    width: 52px;
-    height: 52px;
-    min-width: 52px;
+    width: 53px;
+    height: 53px;
+    min-width: 53px;
+
     display: flex;
     align-items: center;
     justify-content: center;
+
     color: var(--cr-gold-light);
     background: rgba(212, 175, 55, 0.13);
+
     border: 1px solid var(--cr-gold-border);
     border-radius: 14px;
+
+    box-shadow: 0 5px 18px rgba(212, 175, 55, 0.07);
 }
 
 .user-referral-code-info span {
     display: block;
     margin-bottom: 7px;
+
     color: var(--cr-text-secondary);
-    font-size: 11px;
+
+    font-size: 10px;
     font-weight: 600;
 }
 
 .user-referral-code-info h3 {
     margin: 0;
+
     color: var(--cr-gold-light);
     font-family: "Playfair Display", serif;
-    font-size: 25px;
+
+    font-size: 27px;
     font-weight: 700;
     letter-spacing: 2px;
+
     overflow-wrap: anywhere;
 }
 
 
 /* =========================================================
-   20. REFERRAL CODE ACTION BUTTONS
+   21. REFERRAL CODE ACTIONS
 ========================================================= */
 
 .user-referral-code-actions {
     position: relative;
     z-index: 1;
+
     display: flex;
     flex-wrap: wrap;
     gap: 11px;
@@ -751,26 +1303,36 @@
 
 .user-referral-code-actions button {
     min-height: 42px;
+
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 8px;
+
     padding: 0 18px;
+
     color: var(--cr-gold-light);
     background: rgba(212, 175, 55, 0.1);
+
     border: 1px solid var(--cr-gold-border);
     border-radius: 9px;
-    font-size: 12px;
+
+    font-size: 11px;
     font-weight: 700;
+
     cursor: pointer;
-    transition: all var(--cr-transition);
+
+    transition: all 0.3s ease;
 }
 
 .user-referral-code-actions button:hover:not(:disabled) {
     color: #171512;
     background: var(--cr-gold);
     border-color: var(--cr-gold);
+
     transform: translateY(-2px);
+
+    box-shadow: 0 6px 16px rgba(212, 175, 55, 0.13);
 }
 
 .user-referral-code-actions button:disabled {
@@ -786,43 +1348,56 @@
 .user-referral-code-description {
     position: relative;
     z-index: 1;
+
     margin: 0;
+
     color: var(--cr-text-secondary);
-    font-size: 11px;
-    line-height: 1.7;
+
+    font-size: 10px;
+    line-height: 1.8;
 }
 
 
 /* =========================================================
-   21. REFERRAL REWARD INFORMATION
+   22. REFERRAL REWARD INFORMATION
 ========================================================= */
 
 .user-referral-reward-info {
     display: flex;
     align-items: center;
-    gap: 11px;
-    padding: 14px 17px;
+    gap: 12px;
+
+    padding: 15px 18px;
+
     color: var(--cr-gold-light);
-    background: var(--cr-gold-soft);
+    background: linear-gradient(
+        135deg,
+        rgba(212, 175, 55, 0.13),
+        rgba(212, 175, 55, 0.045)
+    );
+
     border: 1px solid var(--cr-gold-border);
     border-radius: var(--cr-radius-md);
 }
 
 .user-referral-reward-info svg {
     flex-shrink: 0;
+    color: var(--cr-gold);
 }
 
 .user-referral-reward-info p {
     margin: 0;
+
     color: var(--cr-text);
-    font-size: 12px;
+
+    font-size: 11px;
     font-weight: 600;
-    line-height: 1.6;
+    line-height: 1.7;
 }
 
 
 /* =========================================================
-   22. REFERRAL STATISTICS
+   23. REFERRAL STATISTICS
 ========================================================= */
 
 .user-referral-stats {
@@ -832,36 +1407,77 @@
 }
 
 .user-referral-stat-card {
+    position: relative;
+    isolation: isolate;
+
     min-width: 0;
     min-height: 112px;
+
     display: flex;
     align-items: center;
     gap: 15px;
+
     padding: 19px;
-    background: var(--cr-card);
+
+    overflow: hidden;
+
+    background: linear-gradient(
+        145deg,
+        rgba(255, 255, 255, 0.025),
+        transparent
+    ), var(--cr-card);
+
     border: 1px solid var(--cr-border);
     border-radius: var(--cr-radius-lg);
+
     transition:
-        border-color var(--cr-transition),
-        transform var(--cr-transition),
-        box-shadow var(--cr-transition);
+        border-color 0.3s ease,
+        transform 0.3s ease,
+        box-shadow 0.3s ease;
+}
+
+.user-referral-stat-card::after {
+    content: "";
+
+    position: absolute;
+    z-index: -1;
+
+    right: -30px;
+    bottom: -40px;
+
+    width: 100px;
+    height: 100px;
+
+    border: 1px solid rgba(212, 175, 55, 0.055);
+    border-radius: 50%;
+
+    transition: transform 0.4s ease;
 }
 
 .user-referral-stat-card:hover {
-    transform: translateY(-3px);
+    transform: translateY(-4px);
+
     border-color: var(--cr-border-hover);
+
     box-shadow: var(--cr-shadow-gold);
+}
+
+.user-referral-stat-card:hover::after {
+    transform: scale(1.4);
 }
 
 .user-referral-stat-icon {
     width: 46px;
     height: 46px;
     min-width: 46px;
+
     display: flex;
     align-items: center;
     justify-content: center;
+
     color: var(--cr-gold);
     background: var(--cr-gold-soft);
+
     border: 1px solid var(--cr-gold-border);
     border-radius: 13px;
 }
@@ -869,32 +1485,45 @@
 .user-referral-stat-card span {
     display: block;
     margin-bottom: 7px;
+
     color: var(--cr-text-secondary);
-    font-size: 11px;
+
+    font-size: 10px;
     font-weight: 600;
     line-height: 1.5;
 }
 
 .user-referral-stat-card h3 {
     margin: 0;
+
     color: var(--cr-gold-light);
     font-family: "Playfair Display", serif;
-    font-size: 23px;
+
+    font-size: 24px;
     font-weight: 700;
+
     overflow-wrap: anywhere;
 }
 
 
 /* =========================================================
-   23. REFERRAL HISTORY CONTAINER
+   24. REFERRAL HISTORY
 ========================================================= */
 
 .user-referral-history {
     min-width: 0;
-    padding: 23px;
-    background: var(--cr-card);
+
+    padding: 24px;
+
+    background: linear-gradient(
+        145deg,
+        rgba(255, 255, 255, 0.018),
+        transparent
+    ), var(--cr-card);
+
     border: 1px solid var(--cr-border);
     border-radius: var(--cr-radius-lg);
+
     box-shadow: var(--cr-shadow);
 }
 
@@ -903,59 +1532,77 @@
     align-items: center;
     justify-content: space-between;
     gap: 15px;
+
     margin-bottom: 21px;
 }
 
 .user-referral-history-header h3 {
     margin: 0 0 7px;
+
     color: var(--cr-text);
     font-family: "Playfair Display", serif;
+
     font-size: 21px;
     font-weight: 600;
 }
 
 .user-referral-history-header p {
     margin: 0;
+
     color: var(--cr-text-secondary);
-    font-size: 11px;
+
+    font-size: 10px;
     line-height: 1.7;
 }
 
 .user-referral-total-count {
     flex-shrink: 0;
+
     padding: 8px 12px;
+
     color: var(--cr-gold-light);
     background: var(--cr-gold-soft);
+
     border: 1px solid var(--cr-gold-border);
     border-radius: 30px;
-    font-size: 10px;
+
+    font-size: 9px;
     font-weight: 700;
+
     white-space: nowrap;
 }
 
 
 /* =========================================================
-   24. REFERRAL SEARCH
+   25. REFERRAL SEARCH
 ========================================================= */
 
 .user-referral-search {
     width: 100%;
     max-width: 430px;
     min-height: 44px;
+
     display: flex;
     align-items: center;
-    gap: 10px;
-    padding: 0 13px;
+    gap: 11px;
+
+    padding: 0 14px;
     margin-bottom: 20px;
+
     background: #171617;
+
     border: 1px solid var(--cr-border);
     border-radius: 9px;
-    transition: border-color var(--cr-transition);
+
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
 }
 
 .user-referral-search:focus-within {
     border-color: var(--cr-gold);
-    box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.08);
+
+    box-shadow:
+        0 0 0 3px rgba(212, 175, 55, 0.075),
+        0 5px 15px rgba(0, 0, 0, 0.12);
 }
 
 .user-referral-search svg {
@@ -967,12 +1614,16 @@
     width: 100%;
     min-width: 0;
     height: 42px;
+
     padding: 0;
+
     color: var(--cr-text);
     background: transparent;
+
     border: none;
     outline: none;
-    font-size: 12px;
+
+    font-size: 11px;
 }
 
 .user-referral-search input::placeholder {
@@ -986,14 +1637,17 @@
 
 
 /* =========================================================
-   25. REFERRAL TABLE WRAPPER
+   26. REFERRAL TABLE WRAPPER
 ========================================================= */
 
 .user-referral-table-wrapper {
     width: 100%;
+
     overflow-x: auto;
+
     border: 1px solid var(--cr-border);
     border-radius: var(--cr-radius-md);
+
     scrollbar-width: thin;
     scrollbar-color: var(--cr-gold) #242224;
 }
@@ -1014,45 +1668,57 @@
 
 
 /* =========================================================
-   26. REFERRAL TABLE
+   27. REFERRAL TABLE
 ========================================================= */
 
 .user-referral-table {
     width: 100%;
     min-width: 650px;
+
     border-collapse: collapse;
     text-align: left;
 }
 
 .user-referral-table thead {
-    background: #242224;
+    background: linear-gradient(
+        135deg,
+        #292629,
+        #222022
+    );
 }
 
 .user-referral-table th {
     padding: 15px 17px;
+
     color: var(--cr-gold-light);
+
     border-bottom: 1px solid var(--cr-gold-border);
-    font-size: 10px;
+
+    font-size: 9px;
     font-weight: 700;
-    letter-spacing: 0.55px;
+    letter-spacing: 0.65px;
+
     text-transform: uppercase;
     white-space: nowrap;
 }
 
 .user-referral-table td {
     padding: 16px 17px;
+
     color: var(--cr-text-secondary);
+
     border-bottom: 1px solid var(--cr-border);
-    font-size: 11px;
+
+    font-size: 10px;
     vertical-align: middle;
 }
 
 .user-referral-table tbody tr {
-    transition: background var(--cr-transition);
+    transition: background 0.25s ease;
 }
 
 .user-referral-table tbody tr:hover {
-    background: rgba(212, 175, 55, 0.035);
+    background: rgba(212, 175, 55, 0.04);
 }
 
 .user-referral-table tbody tr:last-child td {
@@ -1061,35 +1727,46 @@
 
 .user-referral-email {
     display: inline-block;
+
     max-width: 260px;
+
     color: var(--cr-text);
-    font-size: 11px;
+
+    font-size: 10px;
     font-weight: 600;
+
     overflow-wrap: anywhere;
 }
 
 .user-referral-reward-amount {
     color: var(--cr-gold-light);
-    font-size: 12px;
+
+    font-size: 11px;
     font-weight: 700;
+
     white-space: nowrap;
 }
 
 
 /* =========================================================
-   27. REFERRAL REWARD STATUS
+   28. REFERRAL REWARD STATUS
 ========================================================= */
 
 .user-referral-status {
+    min-height: 26px;
+
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-height: 26px;
-    padding: 5px 11px;
+
+    padding: 5px 10px;
+
     border: 1px solid transparent;
     border-radius: 30px;
-    font-size: 10px;
+
+    font-size: 9px;
     font-weight: 700;
+
     white-space: nowrap;
 }
 
@@ -1107,18 +1784,23 @@
 
 
 /* =========================================================
-   28. REFERRAL EMPTY STATE
+   29. REFERRAL EMPTY STATE
 ========================================================= */
 
 .user-referral-empty {
     min-height: 230px;
+
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
+
     padding: 30px 20px;
+
     text-align: center;
-    background: rgba(0, 0, 0, 0.1);
+
+    background: rgba(0, 0, 0, 0.12);
+
     border: 1px dashed var(--cr-border-hover);
     border-radius: var(--cr-radius-md);
 }
@@ -1126,98 +1808,124 @@
 .user-referral-empty-icon {
     width: 67px;
     height: 67px;
+
     display: flex;
     align-items: center;
     justify-content: center;
+
     margin-bottom: 15px;
+
     color: var(--cr-gold);
     background: var(--cr-gold-soft);
+
     border: 1px solid var(--cr-gold-border);
     border-radius: 50%;
 }
 
 .user-referral-empty h3 {
     margin: 0 0 9px;
+
     color: var(--cr-text);
-    font-size: 15px;
-    font-weight: 700;
+
+    font-family: "Playfair Display", serif;
+    font-size: 16px;
+    font-weight: 600;
 }
 
 .user-referral-empty p {
     max-width: 380px;
     margin: 0;
+
     color: var(--cr-text-secondary);
-    font-size: 11px;
+
+    font-size: 10px;
     line-height: 1.8;
 }
 
 
 /* =========================================================
-   29. REFERRAL PAGINATION
+   30. REFERRAL PAGINATION
+========================================================= */
+/* =========================================================
+   30. REFERRAL PAGINATION
 ========================================================= */
 
 .user-referral-pagination {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 12px;
+    justify-content: center;
+    gap: 15px;
+
     padding-top: 19px;
     margin-top: 17px;
+
     border-top: 1px solid var(--cr-border);
 }
 
 .user-referral-pagination span {
     color: var(--cr-text-secondary);
-    font-size: 11px;
+    font-size: 10px;
     font-weight: 600;
     text-align: center;
+    white-space: nowrap;
 }
 
 .user-referral-pagination button {
     min-height: 37px;
+
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 6px;
+
     padding: 0 13px;
+
     color: var(--cr-gold-light);
     background: var(--cr-gold-soft);
+
     border: 1px solid var(--cr-gold-border);
     border-radius: 8px;
-    font-size: 11px;
+
+    font-size: 10px;
     font-weight: 700;
+
     cursor: pointer;
-    transition: all var(--cr-transition);
+
+    transition: all 0.3s ease;
 }
 
 .user-referral-pagination button:hover:not(:disabled) {
     color: #171512;
     background: var(--cr-gold);
     border-color: var(--cr-gold);
+    transform: translateY(-2px);
 }
 
 .user-referral-pagination button:disabled {
     color: var(--cr-text-muted);
     background: rgba(255, 255, 255, 0.025);
     border-color: var(--cr-border);
-    opacity: 0.55;
+    opacity: 0.5;
     cursor: not-allowed;
 }
-
-
 /* =========================================================
-   30. REFERRAL PROGRAM DISABLED
+   31. REFERRAL PROGRAM DISABLED
 ========================================================= */
 
 .user-referral-disabled {
     min-height: 310px;
+
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
+
     padding: 35px 22px;
+
     text-align: center;
+
     background: var(--cr-card);
+
     border: 1px dashed var(--cr-border-hover);
     border-radius: var(--cr-radius-lg);
 }
@@ -1225,20 +1933,38 @@
 .user-referral-disabled-icon {
     width: 76px;
     height: 76px;
+
     display: flex;
     align-items: center;
     justify-content: center;
+
     margin-bottom: 19px;
+
     color: var(--cr-gold);
     background: var(--cr-gold-soft);
+
     border: 1px solid var(--cr-gold-border);
     border-radius: 50%;
+
+    animation: cr-float 3s ease-in-out infinite;
+}
+
+@keyframes cr-float {
+    0%, 100% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(-7px);
+    }
 }
 
 .user-referral-disabled h3 {
     margin: 0 0 9px;
+
     color: var(--cr-text);
     font-family: "Playfair Display", serif;
+
     font-size: 21px;
     font-weight: 600;
 }
@@ -1246,59 +1972,78 @@
 .user-referral-disabled p {
     max-width: 400px;
     margin: 0;
+
     color: var(--cr-text-secondary);
-    font-size: 12px;
+
+    font-size: 11px;
     line-height: 1.8;
 }
 
 
 /* =========================================================
-   31. RESPONSIVE - LARGE TABLETS
+   32. LARGE DESKTOP
+   FOUR COUPONS PER ROW
+========================================================= */
+/* =========================================================
+   32. LARGE DESKTOP
 ========================================================= */
 
-@media (max-width: 1100px) {
+@media (min-width: 1400px) {
 
     .user-coupons-page {
-        padding: 24px;
+        padding: 110px 30px 60px;
     }
 
     .user-coupons-grid {
-        gap: 16px;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 23px;
     }
 
     .user-coupon-card {
-        padding: 20px;
+        min-height: 290px;
+        padding: 22px;
     }
 
-    .user-referral-stats {
-        gap: 12px;
+    .user-coupon-discount h3 {
+        font-size: 27px;
     }
-
-    .user-referral-stat-card {
-        gap: 11px;
-        padding: 15px;
-    }
-
-    .user-referral-stat-card h3 {
-        font-size: 21px;
-    }
-
 }
 
 
 /* =========================================================
-   32. RESPONSIVE - TABLETS
+   33. LAPTOP
 ========================================================= */
 
-@media (max-width: 850px) {
+@media (max-width: 1200px) {
 
     .user-coupons-page {
-        padding: 20px;
+        padding: 110px 28px 50px;
+    }
+
+    .user-coupons-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 17px;
+    }
+
+    .user-coupon-card {
+        padding: 18px;
+    }
+}
+
+
+/* =========================================================
+   34. TABLET
+========================================================= */
+
+@media (max-width: 900px) {
+
+    .user-coupons-page {
+        padding: 100px 24px 45px;
     }
 
     .user-coupons-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 14px;
+        gap: 16px;
     }
 
     .user-referral-stats {
@@ -1310,62 +2055,70 @@
     }
 
     .user-referral-history {
-        padding: 19px;
+        padding: 20px;
     }
-
-    .user-coupon-discount h3 {
-        font-size: 25px;
-    }
-
 }
 
 
 /* =========================================================
-   33. RESPONSIVE - SMALL TABLETS / LARGE PHONES
+   35. SMALL TABLET / LARGE MOBILE
 ========================================================= */
 
 @media (max-width: 650px) {
 
     .user-coupons-page {
-        padding: 17px;
+        padding: 95px 18px 40px;
+    }
+
+    .user-coupons-breadcrumb {
+        gap: 9px;
+        margin-bottom: 22px;
+        font-size: 12px;
     }
 
     .user-coupons-header {
         gap: 13px;
-        margin-bottom: 22px;
+        margin-bottom: 23px;
+        padding-bottom: 20px;
     }
 
     .user-coupons-heading-icon {
-        width: 47px;
-        height: 47px;
-        min-width: 47px;
-        border-radius: 12px;
+        width: 48px;
+        height: 48px;
+        min-width: 48px;
+        border-radius: 13px;
     }
 
     .user-coupons-header h2 {
-        font-size: 23px;
+        font-size: 24px;
     }
 
     .user-coupons-header p {
-        font-size: 11px;
+        font-size: 10px;
     }
 
     .user-coupons-tabs {
-        margin-bottom: 22px;
+        margin-bottom: 23px;
     }
 
     .user-coupons-tabs button {
-        flex: 1;
+        min-height: 43px;
         padding: 0 10px;
-        font-size: 11px;
+        font-size: 10px;
     }
 
     .user-coupons-grid {
-        grid-template-columns: 1fr;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 13px;
     }
 
     .user-coupon-card {
-        padding: 21px;
+        min-height: 270px;
+        padding: 16px;
+    }
+
+    .user-coupon-discount h3 {
+        font-size: 23px;
     }
 
     .user-referral-code-card {
@@ -1383,18 +2136,21 @@
     .user-referral-total-count {
         font-size: 9px;
     }
-
 }
 
 
 /* =========================================================
-   34. RESPONSIVE - MOBILE
+   36. MOBILE
 ========================================================= */
 
 @media (max-width: 480px) {
 
     .user-coupons-page {
-        padding: 13px;
+        padding: 90px 14px 35px;
+    }
+
+    .user-coupons-breadcrumb {
+        font-size: 11px;
     }
 
     .user-coupons-header {
@@ -1418,8 +2174,8 @@
     }
 
     .user-coupons-header p {
-        font-size: 10px;
-        line-height: 1.6;
+        font-size: 9px;
+        line-height: 1.7;
     }
 
     .user-coupons-tabs {
@@ -1428,10 +2184,10 @@
     }
 
     .user-coupons-tabs button {
-        min-height: 42px;
+        min-height: 41px;
         gap: 6px;
         padding: 0 7px;
-        font-size: 10px;
+        font-size: 9px;
     }
 
     .user-coupons-tabs button svg {
@@ -1441,11 +2197,17 @@
 
     .user-coupons-count {
         min-height: 34px;
-        font-size: 10px;
+        font-size: 9px;
+    }
+
+    .user-coupons-grid {
+        grid-template-columns: 1fr;
+        gap: 15px;
     }
 
     .user-coupon-card {
-        padding: 17px;
+        min-height: 0;
+        padding: 19px;
     }
 
     .user-coupon-discount h3 {
@@ -1453,13 +2215,14 @@
     }
 
     .user-coupon-discount p {
-        font-size: 11px;
+        min-height: 0;
+        font-size: 10px;
     }
 
     .user-coupon-code-section {
-        align-items: flex-start;
+        align-items: center;
         gap: 8px;
-        padding: 11px;
+        padding: 12px;
     }
 
     .user-coupon-code strong {
@@ -1467,14 +2230,9 @@
     }
 
     .user-coupon-copy-btn {
-        min-height: 34px;
+        min-height: 35px;
         padding: 0 9px;
-        font-size: 10px;
-    }
-
-    .user-coupon-copy-btn svg {
-        width: 14px;
-        height: 14px;
+        font-size: 9px;
     }
 
     .user-coupon-footer {
@@ -1483,7 +2241,7 @@
     }
 
     .user-referral-code-card {
-        padding: 17px;
+        padding: 18px;
         gap: 16px;
     }
 
@@ -1492,14 +2250,14 @@
     }
 
     .user-referral-icon {
-        width: 44px;
-        height: 44px;
-        min-width: 44px;
+        width: 45px;
+        height: 45px;
+        min-width: 45px;
     }
 
     .user-referral-code-info h3 {
         font-size: 21px;
-        letter-spacing: 1.5px;
+        letter-spacing: 1.3px;
     }
 
     .user-referral-code-actions {
@@ -1517,7 +2275,7 @@
     }
 
     .user-referral-reward-info p {
-        font-size: 11px;
+        font-size: 10px;
     }
 
     .user-referral-stats {
@@ -1528,7 +2286,7 @@
     .user-referral-stat-card,
     .user-referral-stat-card:last-child {
         grid-column: auto;
-        min-height: 90px;
+        min-height: 88px;
         padding: 15px;
     }
 
@@ -1561,7 +2319,7 @@
     }
 
     .user-referral-search input {
-        font-size: 11px;
+        font-size: 10px;
     }
 
     .user-referral-pagination {
@@ -1572,7 +2330,7 @@
         min-height: 34px;
         gap: 3px;
         padding: 0 8px;
-        font-size: 10px;
+        font-size: 9px;
     }
 
     .user-referral-pagination button svg {
@@ -1581,20 +2339,19 @@
     }
 
     .user-referral-pagination span {
-        font-size: 10px;
+        font-size: 9px;
     }
-
 }
 
 
 /* =========================================================
-   35. VERY SMALL MOBILE
+   37. VERY SMALL MOBILE
 ========================================================= */
 
 @media (max-width: 350px) {
 
     .user-coupons-page {
-        padding: 10px;
+        padding: 85px 12px 30px;
     }
 
     .user-coupons-header h2 {
@@ -1604,10 +2361,11 @@
     .user-coupons-tabs button {
         gap: 4px;
         padding: 0 5px;
-        font-size: 9px;
+        font-size: 8px;
     }
 
     .user-coupon-code-section {
+        align-items: flex-start;
         flex-direction: column;
     }
 
@@ -1621,19 +2379,17 @@
 
     .user-referral-pagination button {
         padding: 0 6px;
-        font-size: 9px;
+        font-size: 8px;
     }
-
 }
-
-
 /* =========================================================
-   36. ACCESSIBILITY
+   38. ACCESSIBILITY
 ========================================================= */
 
 .user-coupons-page button:focus-visible,
 .user-coupons-page input:focus-visible {
-    outline-color: var(--cr-gold);
+    outline: 2px solid var(--cr-gold);
+    outline-offset: 3px;
 }
 
 @media (prefers-reduced-motion: reduce) {

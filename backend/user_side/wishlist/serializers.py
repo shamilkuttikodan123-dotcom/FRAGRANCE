@@ -1,6 +1,6 @@
 
 from rest_framework import serializers
-
+from decimal import Decimal
 from .models import Wishlist, WishlistItem
 from admin_side.products.models import (
     Product,
@@ -51,6 +51,17 @@ class WishlistProductDetailsSerializer(serializers.ModelSerializer):
 
     sizes = serializers.SerializerMethodField()
     is_product_unavailable = serializers.SerializerMethodField()
+    is_category_offer_active = serializers.SerializerMethodField()
+
+    category_offer_percentage = serializers.SerializerMethodField()
+
+    discount_percentage = serializers.DecimalField(
+        max_digits=5,
+        decimal_places=2,
+        read_only=True
+    )
+
+    
 
     class Meta:
         model = Product
@@ -65,6 +76,9 @@ class WishlistProductDetailsSerializer(serializers.ModelSerializer):
             "product_total_quantity",
             "max_purchase_quantity",
             "is_product_unavailable",
+            "is_category_offer_active",
+            "category_offer_percentage",
+            "discount_percentage",
             "status",
             "images",
             "sizes",
@@ -91,6 +105,25 @@ class WishlistProductDetailsSerializer(serializers.ModelSerializer):
             not obj.is_active
             or obj.category.status != "Active"
         )
+
+
+
+    def get_is_category_offer_active(self, obj):
+        return (
+            obj.category.status == "Active"
+            and obj.category.is_category_offer_active
+        )
+
+
+    def get_category_offer_percentage(self, obj):
+
+        if (
+            obj.category.status == "Active"
+            and obj.category.is_category_offer_active
+        ):
+            return obj.category.category_offer_percentage or Decimal("0.00")
+
+        return Decimal("0.00")
 
 
 # Wishlist Item Serializer(each)

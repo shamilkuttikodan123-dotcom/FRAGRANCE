@@ -1,5 +1,5 @@
 
-import { Outlet,Navigate,useLocation } from "react-router-dom";
+import { Outlet, Navigate, useLocation, matchPath } from "react-router-dom";
 import LandingNavbar from "./LandigNavbar";
 import HomeNavbar from "./HomeNavbar";
 import { useSelector } from "react-redux";
@@ -32,9 +32,14 @@ function CustomerLayout() {
         "/profile/forgot-password/verify",
         "/profile/forgot-password/reset",
         "/checkout/order-success",
+        "/checkout/retry-payment",
+        "/my-orders/:orderId/invoice"
     ];
 
-    const hideFooter = hideFooterRoutes.includes(location.pathname);
+    const hideFooter =
+    hideFooterRoutes.some((route) =>
+        matchPath({ path: route, end: true }, location.pathname)
+    );
 
     return (
         <>

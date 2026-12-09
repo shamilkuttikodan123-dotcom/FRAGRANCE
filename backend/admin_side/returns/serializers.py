@@ -2,7 +2,7 @@
 from django.contrib.auth import get_user_model
 
 from rest_framework import serializers
-
+from decimal import Decimal
 from user_side.checkout.models import (
     ReturnRequest,
     OrderItem,
@@ -56,6 +56,7 @@ class AdminReturnShippingAddressSerializer(serializers.ModelSerializer):
 class AdminReturnOrderItemSerializer(serializers.ModelSerializer):
 
     product_image = serializers.SerializerMethodField()
+    refund_amount = serializers.SerializerMethodField()
 
     class Meta:
         model = OrderItem
@@ -69,6 +70,7 @@ class AdminReturnOrderItemSerializer(serializers.ModelSerializer):
             'unit_price',
             'coupon_discount_amount',
             'subtotal',
+            'refund_amount',
             'status',
             'delivered_at',
         ]
@@ -96,6 +98,19 @@ class AdminReturnOrderItemSerializer(serializers.ModelSerializer):
             if first_image
             else None
         )
+
+    def get_refund_amount(self, obj):
+
+        subtotal = Decimal(str(obj.subtotal or 0))
+
+        coupon_discount = Decimal(
+            str(obj.coupon_discount_amount or 0)
+        )
+
+        return max(
+            subtotal - coupon_discount,
+            Decimal("0.00")
+        ).quantize(Decimal("0.01"))
 
 
 # 3. ADMIN RETURN LIST SERIALIZER

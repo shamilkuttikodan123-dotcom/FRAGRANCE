@@ -28,6 +28,7 @@ urlpatterns = [
     path('admin/', include('admin_side.review_management.urls')),
     path('admin/', include('admin_side.coupons.urls')),
     path('admin/', include('admin_side.referral.urls')),
+    path('admin/', include('admin_side.dashboard.urls')),
     path('token/refresh/', TokenRefreshView.as_view(), name='token_refresh'),
     # path('admin/', admin.site.urls),
     path('', include('user_side.home.urls')),

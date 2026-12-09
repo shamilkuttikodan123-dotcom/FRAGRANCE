@@ -192,6 +192,7 @@ const ReferralSetting = ({ onBack }) => {
             await dispatch(
                 updateAdminReferralSettings(settingsData)
             ).unwrap();
+            onBack()
 
         } catch (error) {
 

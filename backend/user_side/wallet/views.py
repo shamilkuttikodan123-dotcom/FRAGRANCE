@@ -35,7 +35,7 @@ logger = logging.getLogger(__name__)
 
 class WalletTransactionPagination(PageNumberPagination):
 
-    page_size = 10
+    page_size = 5
     page_size_query_param = 'page_size'
     max_page_size = 50
 from user_side.checkout.coupons_utils import (
@@ -563,16 +563,15 @@ class WalletPayAPIView(APIView):
 
                     unit_price = original_price
 
-                    if product.is_product_offer_active:
+                    discount_percentage = product.discount_percentage
 
-                        discount = (
-                            original_price
-                            * product.product_offer_percentage
-                        ) / Decimal('100')
+                    discount = (
+                        original_price * discount_percentage
+                    ) / Decimal('100')
 
-                        unit_price = (
-                            original_price - discount
-                        ).quantize(Decimal('0.01'))
+                    unit_price = (
+                        original_price - discount
+                    ).quantize(Decimal('0.01'))
 
                     item_subtotal = (
                         original_price * item.quantity

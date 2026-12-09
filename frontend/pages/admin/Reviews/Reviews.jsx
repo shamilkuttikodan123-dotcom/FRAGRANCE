@@ -2,7 +2,7 @@
 import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Eye, X} from "lucide-react";
-
+import { createPortal } from "react-dom";
 import {
     fetchAdminReviews,
     updateAdminReviewStatus
@@ -517,7 +517,7 @@ const [selectedReview, setSelectedReview] = useState(null);
 
             {/* REVIEW DETAILS MODAL */}
 
-                {selectedReview && (
+                {selectedReview &&createPortal (
 
                     <div
                         className="review-modal-overlay"
@@ -644,7 +644,7 @@ const [selectedReview, setSelectedReview] = useState(null);
 
                         </div>
 
-                    </div>
+                    </div>,document.body
 
                 )}
 

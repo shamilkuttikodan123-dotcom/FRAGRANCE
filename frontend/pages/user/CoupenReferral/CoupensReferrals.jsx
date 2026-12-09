@@ -1,7 +1,7 @@
 
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-
+import { Link } from "react-router-dom";
 import {
     Ticket,
     Copy,
@@ -16,6 +16,7 @@ import {
     Search,
     ChevronLeft,
     ChevronRight,
+    ShieldCheck,
     
 } from "lucide-react";
 
@@ -438,12 +439,12 @@ function CoupensReferrals() {
                                             {isCopied ? (
                                                 <>
                                                     <Check size={16} />
-                                                    Copied!
+                                                    
                                                 </>
                                             ) : (
                                                 <>
                                                     <Copy size={16} />
-                                                    Copy Code
+                                                  
                                                 </>
                                             )}
 
@@ -616,15 +617,25 @@ function CoupensReferrals() {
 
                 {/* REFERRAL REWARD INFO */}
 
-                <div className="user-referral-reward-info">
+               <div className="user-referral-bottom-info">
+                <Gift size={17}/>
 
-                    <Gift size={17} />
-
-                    <p>
-                        Earn ₹{referrerReward} for every successful referral.
-                    </p>
-
+                <div className="user-referral-code-description">
+                    Share your referral code with friends and earn rewards of{" "}
+                    <strong>₹{referrerReward}</strong>
                 </div>
+
+                <div className="user-referal-reward-policy">
+                    <ShieldCheck size={17} />
+                    <span>
+                        <strong>Reward Policy:</strong> When someone creates an
+                        account using your referral code, ₹{referrerReward}
+                        will be credited to your wallet immediately after
+                        successful registration.
+                    </span>
+                </div>
+
+            </div>
 
 
                 {/* REFERRAL STATISTICS */}
@@ -822,7 +833,6 @@ function CoupensReferrals() {
 
                     {/* PAGINATION */}
 
-                    {totalCount > 5 && (
 
                         <div className="user-referral-pagination">
 
@@ -852,7 +862,7 @@ function CoupensReferrals() {
 
                         </div>
 
-                    )}
+                    
 
                 </div>
 
@@ -870,7 +880,14 @@ function CoupensReferrals() {
     return (
 
         <div className="user-coupons-page">
+            
 
+        {/* BREADCRUMB */}
+        <div className="user-coupons-breadcrumb">
+            <Link to="/">Home</Link>
+            <span>/</span>
+            <span className="current">Coupons & Referrals</span>
+        </div>
 
             {/* PAGE HEADER */}
 

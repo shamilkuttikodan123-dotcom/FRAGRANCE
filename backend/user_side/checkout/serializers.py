@@ -283,22 +283,17 @@ class CheckoutCartItemSerializer(serializers.ModelSerializer):
         if not obj.product or not obj.product_size:
             return Decimal('0.00')
 
-        product = obj.product
         original_price = obj.product_size.price
 
-        if product.is_product_offer_active:
+        percentage = obj.product.discount_percentage
 
-            percentage = product.product_offer_percentage
+        discount = (
+            original_price * percentage
+        ) / Decimal('100')
 
-            discount = (
-                original_price * percentage
-            ) / Decimal('100')
-
-            return (
-                original_price - discount
-            ).quantize(Decimal('0.01'))
-
-        return original_price.quantize(Decimal('0.01'))
+        return (
+            original_price - discount
+        ).quantize(Decimal('0.01'))
 
     # Discount Amount
 

@@ -40,7 +40,7 @@ const WalletTransactionHistory = () => {
         dispatch(
             fetchWalletTransactions({
                 page: 1,
-                page_size: 10,
+                page_size: 5,
             })
         );
 
@@ -64,7 +64,7 @@ const WalletTransactionHistory = () => {
         dispatch(
             fetchWalletTransactions({
                 page,
-                page_size: 10,
+                page_size: 5,
             })
         );
 
@@ -247,7 +247,7 @@ const getTransactionTitle = (transaction) => {
                         dispatch(
                             fetchWalletTransactions({
                                 page: pagination.current_page || 1,
-                                page_size: 10,
+                                page_size: 5,
                             })
                         );
 
@@ -486,77 +486,41 @@ const getTransactionTitle = (transaction) => {
 
                         {/* PAGINATION */}
 
-                        {pagination.total_pages > 1 && (
+                                    {pagination.count > 0 && (
 
-                            <div className="wallet-pagination">
+                                        <div className="category-pagination">
 
-                                <button
-                                    type="button"
-                                    onClick={() => handlePageChange(
-                                        pagination.current_page - 1
+                                            <button
+                                                type="button"
+                                                onClick={() =>
+                                                    handlePageChange(pagination.current_page - 1)
+                                                }
+                                                disabled={!pagination.previous || historyLoading}
+                                            >
+                                                ← PREVIOUS
+                                            </button>
+
+
+                                            <span>
+                                                Page {pagination.current_page} of {pagination.total_pages}
+                                            </span>
+
+
+                                            <button
+                                                type="button"
+                                                onClick={() =>
+                                                    handlePageChange(pagination.current_page + 1)
+                                                }
+                                                disabled={!pagination.next || historyLoading}
+                                            >
+                                                NEXT →
+                                            </button>
+
+                                        </div>
+
                                     )}
-                                    disabled={
-                                        !pagination.previous ||
-                                        historyLoading
-                                    }
-                                    aria-label="Previous page"
-                                >
 
-                                    <ChevronLeft size={19} />
-
-                                </button>
-
-
-                                {getPageNumbers().map((page) => (
-
-                                    <button
-                                        type="button"
-                                        key={page}
-                                        onClick={() => handlePageChange(page)}
-                                        className={
-                                            pagination.current_page === page
-                                                ? 'active'
-                                                : ''
-                                        }
-                                        disabled={historyLoading}
-                                    >
-
-                                        {page}
-
-                                    </button>
-
-                                ))}
-
-
-                                <button
-                                    type="button"
-                                    onClick={() => handlePageChange(
-                                        pagination.current_page + 1
-                                    )}
-                                    disabled={
-                                        !pagination.next ||
-                                        historyLoading
-                                    }
-                                    aria-label="Next page"
-                                >
-
-                                    <ChevronRight size={19} />
-
-                                </button>
-
-                            </div>
-
-                        )}
-
-
-                        {/* PAGINATION INFO */}
-
-                        <p className="wallet-pagination-info">
-
-                            Showing {transactions.length} of {pagination.count} transactions
-
-                        </p>
-
+                      
                     </>
 
                 )}

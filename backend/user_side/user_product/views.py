@@ -155,11 +155,14 @@ class UserProductDetailView(APIView):
     def get(self, request, product_id):
 
         # 1. Get selected active product
+        
         product = get_object_or_404(
             add_review_summary(
                 Product.objects.filter(
                     is_active=True,
                     category__status='Active'
+                ).select_related(
+                    'category'
                 ).prefetch_related(
                     'images',
                     Prefetch(
@@ -171,7 +174,9 @@ class UserProductDetailView(APIView):
                 )
             ),
             id=product_id
-)
+        )
+
+        
         # 2. Serialize product details
         serializer = UserProductDetailSerializer(product)
 

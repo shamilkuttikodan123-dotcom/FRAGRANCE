@@ -89,12 +89,10 @@ function Wishlist() {
             );
 
 
-            // PRODUCT OFFER
 
-            const discount = product.is_product_offer_active
-                ? Number(product.product_offer_percentage || 0)
-                : 0;
+            // FINAL DISCOUNT (PRODUCT OFFER OR CATEGORY OFFER)
 
+            const discount = Number(product.discount_percentage || 0);
 
             // OFFER PRICE
 

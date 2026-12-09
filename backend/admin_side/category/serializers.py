@@ -27,6 +27,8 @@ class CategorySerializer(serializers.ModelSerializer):
             'status',
             'image',
             'image_url',
+            'is_category_offer_active',
+            'category_offer_percentage',
             'created_at',
             'updated_at',
             
@@ -87,10 +89,6 @@ class CategorySerializer(serializers.ModelSerializer):
 
 
 
-            if not re.fullmatch(r'[a-zA-Z0-9 ]+', value):
-                raise serializers.ValidationError(
-                    "Description can only contain letters, numbers and spaces."
-                )
 
             if len(value) < 3:
                 raise serializers.ValidationError(
@@ -131,6 +129,38 @@ class CategorySerializer(serializers.ModelSerializer):
             )
 
         return value
+
+
+    # Category Offer Validation
+    def validate_category_offer_percentage(self, value):
+
+        if value < 0 or value > 100:
+            raise serializers.ValidationError(
+                "Category offer percentage must be between 0 and 100."
+            )
+
+        return value
+
+
+    def validate(self, attrs):
+
+        is_offer_active = attrs.get(
+            'is_category_offer_active',
+            self.instance.is_category_offer_active if self.instance else False
+        )
+
+        offer_percentage = attrs.get(
+            'category_offer_percentage',
+            self.instance.category_offer_percentage if self.instance else 0
+        )
+
+        if is_offer_active and offer_percentage <= 0:
+            raise serializers.ValidationError({
+                'category_offer_percentage':
+                "Offer percentage must be greater than 0 when offer is active."
+            })
+
+        return attrs
 
     # Create Category
     def create(self, validated_data):

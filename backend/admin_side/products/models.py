@@ -29,6 +29,30 @@ class Product(models.Model):
     created_at = models.DateTimeField(auto_now_add=True )
     updated_at = models.DateTimeField(auto_now=True)
 
+
+    @property
+    def discount_percentage(self):
+
+        product_offer = (
+            self.product_offer_percentage
+            if self.is_product_offer_active
+            else Decimal('0.00')
+        )
+
+        category_offer = Decimal('0.00')
+
+        if (
+            self.category
+            and self.category.status == 'Active'
+            and self.category.is_category_offer_active
+        ):
+            category_offer = (
+                self.category.category_offer_percentage
+                or Decimal('0.00')
+            )
+
+        return max(product_offer, category_offer)
+
     class Meta:
         db_table = 'products'
         ordering = ['-created_at']

@@ -206,6 +206,7 @@ function Category() {
                             <div>Category ID</div>
                             <div>Category Name</div>
                             <div>Status</div>
+                            <div>Offer</div>
                             <div>Created Date</div>
                         </div>
 
@@ -259,6 +260,30 @@ function Category() {
 
                                 </div>
 
+                                {/* Category Offer */}
+
+                                    <div className="category-field">
+
+                                        {category.is_category_offer_active ? (
+
+                                            <span className="category-offer-active">
+                                                {category.category_offer_percentage}% OFF
+                                            </span>
+
+                                        ) : (
+
+                                            <span className="category-no-offer">
+                                                No Offer
+                                            </span>
+
+                                        )}
+
+                                    </div>
+
+
+
+
+                                
                                 <div className="category-field">
                                     <p>
                                         {category.created_at

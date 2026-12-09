@@ -1,8 +1,9 @@
 
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate, useParams } from "react-router-dom";
-
+import { AlertTriangle } from "lucide-react";
+import { createPortal } from "react-dom";
 import {
     fetchAdminReturnDetail,
     updateAdminReturnStatus,
@@ -22,6 +23,8 @@ const ReturnsDetails = () => {
     const { Id } = useParams();
 
     const { showToast } = useToast();
+    const [showApproveModal, setShowApproveModal] = useState(false);
+    const [showRejectModal, setShowRejectModal] = useState(false);
 
 
 
@@ -128,23 +131,18 @@ const handleStatusUpdate = async (newStatus) => {
             })
         ).unwrap();
 
-        // SUCCESS MESSAGE
-
         const successMessages = {
             Approved: "Return request approved successfully.",
             Rejected: "Return request rejected successfully.",
         };
 
-        showToast(
-            successMessages[newStatus],
-            "success"
-        );
-
-        // REFRESH RETURN DETAILS
+        showToast(successMessages[newStatus], "success");
 
         await dispatch(
             fetchAdminReturnDetail(Id)
         ).unwrap();
+
+        return true;
 
     } catch (error) {
 
@@ -155,9 +153,32 @@ const handleStatusUpdate = async (newStatus) => {
             "error"
         );
 
+        return false;
+
     }
 
 };
+
+
+        const handleApproveConfirm = async () => {
+
+            const success = await handleStatusUpdate("Approved");
+
+            if (success) {
+                setShowApproveModal(false);
+            }
+
+        };
+
+        const handleRejectConfirm = async () => {
+
+            const success = await handleStatusUpdate("Rejected");
+
+            if (success) {
+                setShowRejectModal(false);
+            }
+
+        };
 
     // =========================================
     // BACK TO RETURNS
@@ -212,6 +233,9 @@ const handleStatusUpdate = async (newStatus) => {
                 </button>
 
             </div>
+
+
+
 
         );
 
@@ -589,61 +613,51 @@ const handleStatusUpdate = async (newStatus) => {
 
                     {/* PRODUCT INFORMATION */}
 
-                    <div className="return-detail-product-content">
+                   <div className="return-detail-product-grid">
 
-                        <h4>
-                            {orderItem.product_name || "N/A"}
-                        </h4>
+                        <div>
+                            <span>Size</span>
+                            <strong>
+                                {orderItem.product_size_value || "N/A"}
+                            </strong>
+                        </div>
 
-                        <div className="return-detail-product-grid">
+                        <div>
+                            <span>Ordered Quantity</span>
+                            <strong>
+                                {orderItem.quantity ?? "N/A"}
+                            </strong>
+                        </div>
 
-                            <div>
+                        <div>
+                            <span>Unit Price</span>
+                            <strong>
+                                ₹{orderItem.unit_price ?? "0.00"}
+                            </strong>
+                        </div>
 
-                                <span>Size</span>
+                        <div>
+                            <span>Subtotal</span>
+                            <strong>
+                                ₹{orderItem.subtotal ?? "0.00"}
+                            </strong>
+                        </div>
 
-                                <strong>
-                                    {orderItem.product_size_value || "N/A"}
-                                </strong>
+                        <div>
+                            <span>Coupon Discount</span>
+                            <strong>
+                                - ₹{orderItem.coupon_discount_amount ?? "0.00"}
+                            </strong>
+                        </div>
 
-                            </div>
-
-
-                            <div>
-
-                                <span>Ordered Quantity</span>
-
-                                <strong>
-                                    {orderItem.quantity ?? "N/A"}
-                                </strong>
-
-                            </div>
-
-
-                            <div>
-
-                                <span>Unit Price</span>
-
-                                <strong>
-                                    ₹{orderItem.unit_price ?? "0.00"}
-                                </strong>
-
-                            </div>
-
-
-                            <div>
-
-                                <span>Subtotal</span>
-
-                                <strong>
-                                    ₹{orderItem.subtotal ?? "0.00"}
-                                </strong>
-
-                            </div>
-
+                        <div>
+                            <span>Return Amount</span>
+                            <strong>
+                                ₹{orderItem.refund_amount ?? "0.00"}
+                            </strong>
                         </div>
 
                     </div>
-
                 </div>
 
             </div>
@@ -782,28 +796,20 @@ const handleStatusUpdate = async (newStatus) => {
                             <button
                                 type="button"
                                 className="return-approve-btn"
-                                onClick={() => handleStatusUpdate("Approved")}
+                                onClick={() => setShowApproveModal(true)}
                                 disabled={statusUpdateLoading}
                             >
-
-                                {statusUpdateLoading
-                                    ? "Updating..."
-                                    : "Approve Return"}
-
+                                Approve Return
                             </button>
 
 
                             <button
                                 type="button"
                                 className="return-reject-btn"
-                                onClick={() => handleStatusUpdate("Rejected")}
+                                onClick={() => setShowRejectModal(true)}
                                 disabled={statusUpdateLoading}
                             >
-
-                                {statusUpdateLoading
-                                    ? "Updating..."
-                                    : "Reject Return"}
-
+                                Reject Return
                             </button>
 
                         </div>
@@ -823,7 +829,145 @@ const handleStatusUpdate = async (newStatus) => {
             </div>
 
 
+            {/* APPROVE CONFIRMATION MODAL */}
+
+            {showApproveModal &&createPortal (
+
+                <div
+                    className="return-approve-overlay"
+                    onClick={() => {
+                        if (!statusUpdateLoading) {
+                            setShowApproveModal(false);
+                        }
+                    }}
+                >
+
+                    <div
+                        className="return-approve-modal"
+                        onClick={(e) => e.stopPropagation()}
+                    >
+
+                        <div className="return-approve-modal-icon">
+                            <AlertTriangle size={24} />
+                        </div>
+
+                        <h3>Approve Return Request?</h3>
+
+                        <p>
+                            Are you sure you want to approve this return request?
+                        </p>
+
+                        <div className="return-approve-policy">
+
+                            <strong>Refund Policy</strong>
+
+                            <p>
+                                Once this return request is approved, the eligible
+                                refund amount for the returned order item will be
+                                automatically credited to the customer's wallet.
+                            </p>
+
+                        </div>
+
+                        <div className="return-approve-modal-actions">
+
+                            <button
+                                type="button"
+                                className="return-approve-cancel-btn"
+                                onClick={() => setShowApproveModal(false)}
+                                disabled={statusUpdateLoading}
+                            >
+                                Cancel
+                            </button>
+
+                            <button
+                                type="button"
+                                className="return-approve-confirm-btn"
+                                onClick={handleApproveConfirm}
+                                disabled={statusUpdateLoading}
+                            >
+                                {statusUpdateLoading
+                                    ? "Approving..."
+                                    : "Approve Return"}
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                </div>,document.body
+
+            )}
+
+
+            {/* REJECT CONFIRMATION MODAL */}
+
+                {showRejectModal && createPortal(
+
+                    <div
+                        className="return-reject-overlay"
+                        onClick={() => {
+                            if (!statusUpdateLoading) {
+                                setShowRejectModal(false);
+                            }
+                        }}
+                    >
+
+                        <div
+                            className="return-reject-modal"
+                            onClick={(e) => e.stopPropagation()}
+                        >
+
+                            <div className="return-reject-modal-icon">
+                                <AlertTriangle size={24} />
+                            </div>
+
+                            <h3>Reject Return Request?</h3>
+
+                            <p>
+                                Are you sure you want to reject this return request?
+                            </p>
+
+
+                            <div className="return-reject-modal-actions">
+
+                                <button
+                                    type="button"
+                                    className="return-reject-cancel-btn"
+                                    onClick={() => setShowRejectModal(false)}
+                                    disabled={statusUpdateLoading}
+                                >
+                                    Cancel
+                                </button>
+
+                                <button
+                                    type="button"
+                                    className="return-reject-confirm-btn"
+                                    onClick={handleRejectConfirm}
+                                    disabled={statusUpdateLoading}
+                                >
+                                    {statusUpdateLoading
+                                        ? "Rejecting..."
+                                        : "Reject Return"}
+                                </button>
+
+                            </div>
+
+                        </div>
+
+                    </div>,
+
+                    document.body
+
+                )}
+
+            
+
+
         </div>
+
+
+
 
     );
 

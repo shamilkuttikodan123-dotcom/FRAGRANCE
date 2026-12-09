@@ -55,6 +55,8 @@ function CategoryProducts() {
     const [showCartConfirm, setShowCartConfirm] = useState(false);
     const [selectedCartProduct, setSelectedCartProduct] = useState(null);
 
+    const [hasLoaded, setHasLoaded] = useState(false);
+
 
     // FILTER STATES
 
@@ -66,32 +68,44 @@ function CategoryProducts() {
 
     // FETCH PRODUCTS
 
-    useEffect(() => {
+        useEffect(() => {
 
-        if (!categoryId) return;
+            if (!categoryId) return;
 
-        const timer = setTimeout(() => {
+            setHasLoaded(false);
 
-            dispatch(fetchCategoryProducts({
-                categoryId,
-                search,
-                nameSort,
-                priceSort,
-                page
-            }));
+            const timer = setTimeout(async () => {
 
-        }, 400);
+                try {
+                    await dispatch(fetchCategoryProducts({
+                        categoryId,
+                        search,
+                        nameSort,
+                        priceSort,
+                        page
+                    })).unwrap();
 
-        return () => clearTimeout(timer);
+                } catch (error) {
+                    console.error("Failed to fetch category products:", error);
+                } finally {
+                    setHasLoaded(true);
+                }
 
-    }, [
-        dispatch,
-        categoryId,
-        search,
-        nameSort,
-        priceSort,
-        page
-    ]);
+            }, 400);
+
+            return () => clearTimeout(timer);
+
+        }, [
+            dispatch,
+            categoryId,
+            search,
+            nameSort,
+            priceSort,
+            page
+        ]);
+
+
+
 
             
         useEffect(() => {
@@ -206,9 +220,9 @@ function CategoryProducts() {
 
             // PRODUCT OFFER
 
-            const discount = product.is_product_offer_active
-                ? Number(product.product_offer_percentage || 0)
-                : 0;
+            // FINAL DISCOUNT (PRODUCT OFFER OR CATEGORY OFFER)
+
+            const discount = Number(product.discount_percentage || 0);
 
 
             // OFFER PRICE
@@ -260,7 +274,7 @@ function CategoryProducts() {
 
     // LOADING
 
-    if (loading && products.length === 0) {
+    if ((loading || !hasLoaded)  && products.length === 0) {
 
         return (
             <Loading/>
@@ -523,7 +537,7 @@ const handleWishlistToggle = async (productId) => {
 
             {/* PRODUCT GRID */}
 
-            {!loading && formattedProducts.length === 0 ? (
+            {hasLoaded && !loading&& formattedProducts.length === 0 ? (
 
                <div className="empty-category">
 

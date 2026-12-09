@@ -22,6 +22,7 @@ import adminReturnsReducer from '../features/adminfeatures/adminReturnSlice'
 import adminReviewReducer from '../features/adminfeatures/adminReviewSlice'
 import adminCouponReducer from '../features/adminfeatures/couponSlice'
 import adminReferralsReducer from "../features/adminfeatures/referralSlice";
+import dashboardReducer from "../features/adminfeatures/adminDashboardSlice"
 const store =configureStore({
     reducer:{
         banner:bannerreducer,
@@ -46,6 +47,7 @@ const store =configureStore({
         userCoupons: userCouponReducer,
         adminReferrals: adminReferralsReducer,
         userReferral: userReferralReducer,
+        dashboard: dashboardReducer,
 
 
     }

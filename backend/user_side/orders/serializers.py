@@ -2,7 +2,7 @@
 from datetime import timedelta
 
 from django.utils import timezone
-
+from decimal import Decimal
 from rest_framework import serializers
 from decimal import Decimal
 from datetime import timedelta
@@ -81,6 +81,8 @@ class UserOrderItemSerializer(serializers.ModelSerializer):
             'unit_price',
             'original_unit_price',
             'subtotal',
+            'coupon_discount_amount',
+
 
             'status',
             'status_history',
@@ -484,6 +486,7 @@ class UserReturnDetailSerializer(serializers.ModelSerializer):
     order_item = UserOrderItemSerializer(
         read_only=True
     )
+    refund_amount = serializers.SerializerMethodField()
 
     class Meta:
         model = ReturnRequest
@@ -504,6 +507,8 @@ class UserReturnDetailSerializer(serializers.ModelSerializer):
             'reason',
             'additional_comments',
             'return_status',
+            'refund_amount',
+
 
             # Dates
             'requested_at',
@@ -513,3 +518,19 @@ class UserReturnDetailSerializer(serializers.ModelSerializer):
         ]
 
         read_only_fields = fields
+    def get_refund_amount(self, obj):
+
+        order_item = obj.order_item
+
+        subtotal = Decimal(
+            str(order_item.subtotal or 0)
+        )
+
+        coupon_discount = Decimal(
+            str(order_item.coupon_discount_amount or 0)
+        )
+
+        return max(
+            subtotal - coupon_discount,
+            Decimal("0.00")
+        ).quantize(Decimal("0.01"))

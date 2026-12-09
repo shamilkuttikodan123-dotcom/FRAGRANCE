@@ -933,23 +933,17 @@ class PlaceOrderAPIView(APIView):
                     # Apply Product Offer
                     # ---------------------------------
 
-                    if product.is_product_offer_active:
+                    # Apply Highest Product / Category Offer
 
-                        percentage = product.product_offer_percentage
+                    percentage = product.discount_percentage
 
-                        discount = (
-                            original_price * percentage
-                        ) / Decimal('100')
+                    discount = (
+                        original_price * percentage
+                    ) / Decimal('100')
 
-                        unit_price = (
-                            original_price - discount
-                        ).quantize(Decimal('0.01'))
-
-                    else:
-
-                        unit_price = original_price.quantize(
-                            Decimal('0.01')
-                        )
+                    unit_price = (
+                        original_price - discount
+                    ).quantize(Decimal('0.01'))
 
                     # ---------------------------------
                     # Calculate Item Amounts
@@ -1729,23 +1723,15 @@ class CreateRazorpayOrderAPIView(APIView):
 
                     unit_price = original_price
 
-                    if product.is_product_offer_active:
+                    percentage = product.discount_percentage
 
-                        percentage = product.product_offer_percentage
+                    discount = (
+                        original_price * percentage
+                    ) / Decimal('100')
 
-                        discount = (
-                            original_price * percentage
-                        ) / Decimal('100')
-
-                        unit_price = (
-                            original_price - discount
-                        ).quantize(Decimal('0.01'))
-
-                    else:
-
-                        unit_price = original_price.quantize(
-                            Decimal('0.01')
-                        )
+                    unit_price = (
+                        original_price - discount
+                    ).quantize(Decimal('0.01'))
 
                     item_subtotal = (
                         original_price * item.quantity

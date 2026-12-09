@@ -1691,3 +1691,64 @@
     font-weight: 600;
     cursor: default;
 }
+/* =========================================
+   MOVING GOLD LIGHT AROUND ORDER CARD
+========================================= */
+
+@property --border-angle {
+    syntax: "<angle>";
+    initial-value: 0deg;
+    inherits: false;
+}
+
+.order-card {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+}
+
+.order-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    padding: 2px;
+    border-radius: inherit;
+
+    background: conic-gradient(
+        from var(--border-angle),
+        transparent 0deg,
+        transparent 270deg,
+        #d4af37 310deg,
+        #fff4b0 330deg,
+        #d4af37 345deg,
+        transparent 360deg
+    );
+
+    -webkit-mask:
+        linear-gradient(#fff 0 0) content-box,
+        linear-gradient(#fff 0 0);
+
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+
+    opacity: 0;
+    pointer-events: none;
+    z-index: 5;
+}
+
+.order-card:hover::before {
+    opacity: 1;
+    animation: moveGoldBorder 4s linear infinite;
+}
+
+@keyframes moveGoldBorder {
+    to {
+        --border-angle: 360deg;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .order-card:hover::before {
+        animation: none;
+    }
+}

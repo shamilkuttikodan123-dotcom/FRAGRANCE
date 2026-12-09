@@ -1,17 +1,38 @@
 
 /* =====================================================
-   FRAGRANCE - WALLET PAGE
-   Luxury Dark & Gold Theme
+   FRAGRANCE
+   MY WALLET PAGE
+   Premium Luxury Dark & Gold Theme
+===================================================== */
+
+
+/* =====================================================
+   ROOT PAGE
 ===================================================== */
 
 .wallet-page {
+    --wallet-bg: #131314;
+    --wallet-card: #1c1b1c;
+    --wallet-card-light: #222122;
+
+    --wallet-gold: #d4af37;
+    --wallet-gold-light: #f2ca50;
+
+    --wallet-text: #e5e2e3;
+    --wallet-muted: #999596;
+
+    --wallet-green: #4fd18b;
+    --wallet-red: #ff8585;
+
     width: 100%;
     min-height: 100vh;
-    padding: 40px 24px 70px;
+    padding: 105px 24px 70px;
+
     background: #131314;
-    color: #e5e2e3;
+
+    color: var(--wallet-text);
+
     font-family: 'Plus Jakarta Sans', sans-serif;
-    box-sizing: border-box;
 }
 
 .wallet-page *,
@@ -20,10 +41,30 @@
     box-sizing: border-box;
 }
 
+
+/* =====================================================
+   MAIN CONTAINER
+===================================================== */
+
 .wallet-container {
     width: 100%;
-    max-width: 1100px;
+    max-width: 1150px;
+
     margin: 0 auto;
+
+    animation: walletPageReveal 0.65s ease both;
+}
+
+@keyframes walletPageReveal {
+    from {
+        opacity: 0;
+        transform: translateY(18px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
 
@@ -34,33 +75,46 @@
 .wallet-header {
     display: flex;
     justify-content: space-between;
-    align-items: center;
-    margin-bottom: 32px;
+    align-items: flex-end;
+
+    margin-bottom: 30px;
+    padding-bottom: 22px;
+
+    border-bottom: 1px solid rgba(212, 175, 55, 0.16);
 }
 
 .wallet-eyebrow {
     margin: 0 0 10px;
-    color: #d4af37;
-    font-size: 11px;
+
+    color: var(--wallet-gold);
+
+    font-size: 10px;
     font-weight: 700;
+
     letter-spacing: 2.5px;
     text-transform: uppercase;
 }
 
 .wallet-header h1 {
-    margin: 0;
+    margin: 0 0 9px;
+
     color: #f2ca50;
+
     font-family: 'Playfair Display', serif;
-    font-size: 36px;
+    font-size: 34px;
     font-weight: 600;
+
     line-height: 1.25;
+    letter-spacing: 0.2px;
 }
 
 .wallet-subtitle {
-    margin: 10px 0 0;
-    color: #a5a2a3;
-    font-size: 14px;
-    line-height: 1.6;
+    margin: 0;
+
+    color: var(--wallet-muted);
+
+    font-size: 12px;
+    line-height: 1.7;
 }
 
 
@@ -71,821 +125,475 @@
 .wallet-balance-card {
     position: relative;
     overflow: hidden;
+
     width: 100%;
-    min-height: 215px;
-    padding: 32px 36px;
-    margin-bottom: 30px;
-    border: 1px solid rgba(255, 220, 120, 0.35);
-    border-radius: 18px;
+    padding: 30px 34px;
+
+    margin-bottom: 32px;
+
+    border: 1px solid rgba(242, 202, 80, 0.32);
+    border-radius: 13px;
+
     background:
         radial-gradient(
             circle at 90% 10%,
-            rgba(255, 235, 160, 0.22),
-            transparent 30%
+            rgba(242, 202, 80, 0.16),
+            transparent 32%
         ),
         linear-gradient(
-            125deg,
-            #4a3710 0%,
-            #9a7624 38%,
-            #5c4416 72%,
-            #34280f 100%
+            115deg,
+            #29251a 0%,
+            #211f1b 45%,
+            #1c1b1c 100%
         );
+
     box-shadow:
-        0 14px 35px rgba(0, 0, 0, 0.28),
-        inset 0 1px 0 rgba(255, 255, 255, 0.12);
+        0 12px 35px rgba(0, 0, 0, 0.24),
+        inset 0 1px 0 rgba(255, 255, 255, 0.035);
+
+    transition:
+        transform 0.3s ease,
+        border-color 0.3s ease,
+        box-shadow 0.3s ease;
+
+    animation: walletCardReveal 0.7s ease both;
 }
 
 .wallet-balance-card::before {
-    content: '';
+    content: "";
+
     position: absolute;
-    width: 250px;
-    height: 250px;
-    top: -140px;
-    right: -60px;
-    border: 1px solid rgba(255, 235, 170, 0.18);
+    top: -100px;
+    right: 100px;
+
+    width: 220px;
+    height: 220px;
+
     border-radius: 50%;
+
+    background: rgba(212, 175, 55, 0.055);
+
+    filter: blur(35px);
     pointer-events: none;
 }
 
 .wallet-balance-card::after {
-    content: '';
+    content: "";
+
     position: absolute;
-    width: 190px;
-    height: 190px;
-    right: 40px;
-    bottom: -140px;
-    border: 1px solid rgba(255, 235, 170, 0.15);
-    border-radius: 50%;
-    pointer-events: none;
+    bottom: 0;
+    left: 0;
+
+    width: 100%;
+    height: 2px;
+
+    background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(212, 175, 55, 0.65),
+        transparent
+    );
 }
+
+@keyframes walletCardReveal {
+    from {
+        opacity: 0;
+        transform: translateY(15px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.wallet-balance-card:hover {
+    border-color: rgba(242, 202, 80, 0.5);
+
+    box-shadow:
+        0 16px 42px rgba(0, 0, 0, 0.3),
+        0 0 25px rgba(212, 175, 55, 0.045);
+}
+
+
+/* =====================================================
+   BALANCE TOP
+===================================================== */
 
 .wallet-balance-top {
     position: relative;
     z-index: 1;
+
     display: flex;
     justify-content: space-between;
-    align-items: flex-start;
+    align-items: center;
+
     gap: 20px;
 }
 
 .wallet-card-label {
     display: block;
-    margin-bottom: 14px;
-    color: rgba(255, 255, 255, 0.78);
-    font-size: 11px;
+
+    margin-bottom: 12px;
+
+    color: #c3ad70;
+
+    font-size: 10px;
     font-weight: 700;
-    letter-spacing: 2px;
+
+    letter-spacing: 1.8px;
 }
 
 .wallet-balance-top h2 {
     margin: 0;
-    color: #fff8df;
+
+    color: #f5d46c;
+
     font-family: 'Playfair Display', serif;
-    font-size: 38px;
+    font-size: 35px;
     font-weight: 600;
-    letter-spacing: 0.5px;
-    overflow-wrap: anywhere;
+
+    line-height: 1.35;
+    letter-spacing: 0.4px;
+
+    font-variant-numeric: tabular-nums;
 }
+
+
+/* =====================================================
+   WALLET ICON
+===================================================== */
 
 .wallet-icon {
     display: flex;
     justify-content: center;
     align-items: center;
-    width: 58px;
-    height: 58px;
+
+    width: 62px;
+    height: 62px;
+
     flex-shrink: 0;
-    border: 1px solid rgba(255, 255, 255, 0.25);
-    border-radius: 15px;
-    background: rgba(255, 255, 255, 0.12);
-    color: #fff3c4;
-    font-size: 24px;
-    backdrop-filter: blur(8px);
-}
 
-.wallet-balance-bottom {
-    position: relative;
-    z-index: 1;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 15px;
-    margin-top: 32px;
-    padding-top: 18px;
-    border-top: 1px solid rgba(255, 255, 255, 0.17);
-}
-
-.wallet-currency {
-    color: rgba(255, 255, 255, 0.8);
-    font-size: 12px;
-    letter-spacing: 0.5px;
-}
-
-.wallet-status {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 7px 12px;
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    border-radius: 30px;
-    background: rgba(0, 0, 0, 0.15);
-    color: #fff;
-    font-size: 11px;
-    font-weight: 600;
-}
-
-.wallet-status-dot {
-    width: 7px;
-    height: 7px;
+    border: 1px solid rgba(242, 202, 80, 0.35);
     border-radius: 50%;
-    background: #64e6a0;
-    box-shadow: 0 0 8px rgba(100, 230, 160, 0.6);
-}
-
-.wallet-status.inactive .wallet-status-dot {
-    background: #ff7777;
-    box-shadow: 0 0 8px rgba(255, 100, 100, 0.5);
-}
-
-
-/* =====================================================
-   ADD MONEY SECTION
-===================================================== */
-
-.wallet-add-section {
-    width: 100%;
-    padding: 30px;
-    margin-bottom: 30px;
-    border: 1px solid rgba(212, 175, 55, 0.17);
-    border-radius: 15px;
-    background: #1c1b1c;
-    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
-}
-
-.wallet-section-heading {
-    margin-bottom: 25px;
-}
-
-.wallet-section-heading h2 {
-    margin: 0 0 8px;
-    color: #f2ca50;
-    font-family: 'Playfair Display', serif;
-    font-size: 23px;
-    font-weight: 600;
-}
-
-.wallet-section-heading p {
-    margin: 0;
-    color: #999596;
-    font-size: 13px;
-    line-height: 1.6;
-}
-
-
-/* =====================================================
-   SUCCESS AND ERROR ALERTS
-===================================================== */
-
-.wallet-alert {
-    display: flex;
-    align-items: flex-start;
-    gap: 11px;
-    padding: 13px 15px;
-    margin-bottom: 20px;
-    border-radius: 8px;
-    font-size: 12px;
-    line-height: 1.6;
-    overflow-wrap: anywhere;
-}
-
-.wallet-alert i {
-    margin-top: 2px;
-    font-size: 15px;
-    flex-shrink: 0;
-}
-
-.wallet-success {
-    border: 1px solid rgba(70, 200, 130, 0.25);
-    background: rgba(46, 160, 100, 0.09);
-    color: #68d99a;
-}
-
-.wallet-error {
-    border: 1px solid rgba(255, 100, 100, 0.25);
-    background: rgba(255, 80, 80, 0.08);
-    color: #ff8989;
-}
-
-
-/* =====================================================
-   ADD MONEY FORM
-===================================================== */
-
-.wallet-add-section form {
-    width: 100%;
-}
-
-.wallet-add-section form > label {
-    display: block;
-    margin-bottom: 10px;
-    color: #e5e2e3;
-    font-size: 13px;
-    font-weight: 600;
-}
-
-.wallet-amount-input {
-    display: flex;
-    align-items: center;
-    width: 100%;
-    height: 55px;
-    padding: 0 17px;
-    border: 1px solid rgba(212, 175, 55, 0.3);
-    border-radius: 8px;
-    background: #131314;
-    transition:
-        border-color 0.2s ease,
-        box-shadow 0.2s ease;
-}
-
-.wallet-amount-input:focus-within {
-    border-color: #d4af37;
-    box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.1);
-}
-
-.wallet-amount-input > span {
-    margin-right: 13px;
-    color: #f2ca50;
-    font-family: 'Playfair Display', serif;
-    font-size: 23px;
-    font-weight: 600;
-}
-
-.wallet-amount-input input {
-    width: 100%;
-    height: 100%;
-    padding: 0;
-    border: none;
-    outline: none;
-    background: transparent;
-    color: #fff;
-    font-family: inherit;
-    font-size: 16px;
-    font-weight: 500;
-}
-
-.wallet-amount-input input::placeholder {
-    color: #666;
-}
-
-.wallet-amount-input input:disabled {
-    opacity: 0.55;
-    cursor: not-allowed;
-}
-
-/* Number input arrows */
-
-.wallet-amount-input input::-webkit-inner-spin-button,
-.wallet-amount-input input::-webkit-outer-spin-button {
-    margin: 0;
-    -webkit-appearance: none;
-}
-
-.wallet-amount-input input[type='number'] {
-    appearance: textfield;
-    -moz-appearance: textfield;
-}
-
-
-/* =====================================================
-   QUICK AMOUNTS
-===================================================== */
-
-.wallet-quick-amounts {
-    margin-top: 20px;
-}
-
-.wallet-quick-amounts > span {
-    display: block;
-    margin-bottom: 11px;
-    color: #aaa6a7;
-    font-size: 12px;
-    font-weight: 600;
-}
-
-.wallet-quick-amounts > div {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-}
-
-.wallet-quick-amounts button {
-    min-width: 85px;
-    padding: 10px 16px;
-    border: 1px solid rgba(212, 175, 55, 0.3);
-    border-radius: 7px;
-    background: transparent;
-    color: #d9c17a;
-    font-family: inherit;
-    font-size: 12px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.2s ease;
-}
-
-.wallet-quick-amounts button:hover,
-.wallet-quick-amounts button.selected {
-    border-color: #d4af37;
-    background: rgba(212, 175, 55, 0.13);
-    color: #f2ca50;
-}
-
-.wallet-quick-amounts button:disabled {
-    opacity: 0.4;
-    cursor: not-allowed;
-}
-
-
-/* =====================================================
-   DEPOSIT LIMIT
-===================================================== */
-
-.wallet-limit-text {
-    margin: 17px 0 20px;
-    color: #858182;
-    font-size: 11px;
-    line-height: 1.6;
-}
-
-
-/* =====================================================
-   ADD MONEY BUTTON
-===================================================== */
-
-.wallet-add-button {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 12px;
-    width: 100%;
-    min-height: 49px;
-    padding: 13px 20px;
-    border: 1px solid #e4bd49;
-    border-radius: 8px;
-    background: linear-gradient(110deg, #c39b2c, #f2ca50);
-    color: #17140b;
-    font-family: inherit;
-    font-size: 13px;
-    font-weight: 800;
-    letter-spacing: 0.4px;
-    cursor: pointer;
-    transition:
-        transform 0.2s ease,
-        box-shadow 0.2s ease,
-        opacity 0.2s ease;
-}
-
-.wallet-add-button:hover:not(:disabled) {
-    transform: translateY(-2px);
-    box-shadow: 0 7px 20px rgba(212, 175, 55, 0.2);
-}
-
-.wallet-add-button:active:not(:disabled) {
-    transform: translateY(0);
-}
-
-.wallet-add-button:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-}
-
-.wallet-add-button i {
-    font-size: 13px;
-}
 
+    background: rgba(212, 175, 55, 0.11);
 
-/* =====================================================
-   SECURITY NOTE
-===================================================== */
+    color: var(--wallet-gold-light);
 
-.wallet-security-note {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 9px;
-    margin-top: 20px;
-    color: #8f8b8c;
-    font-size: 11px;
-    text-align: center;
-}
-
-.wallet-security-note i {
-    color: #d4af37;
-    font-size: 14px;
-}
-
-
-/* =====================================================
-   TRANSACTION HISTORY SECTION
-   Used by WalletTransactionHistory.jsx
-===================================================== */
-
-.wallet-transaction-history {
-    width: 100%;
-    padding: 28px;
-    border: 1px solid rgba(212, 175, 55, 0.17);
-    border-radius: 15px;
-    background: #1c1b1c;
-    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
-}
-
-.wallet-history-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 15px;
-    margin-bottom: 22px;
-}
-
-.wallet-history-header h2 {
-    margin: 0 0 8px;
-    color: #f2ca50;
-    font-family: 'Playfair Display', serif;
-    font-size: 23px;
-    font-weight: 600;
-}
-
-.wallet-history-header p {
-    margin: 0;
-    color: #999596;
-    font-size: 13px;
-    line-height: 1.6;
-}
-
-
-/* Refresh Button */
-
-.wallet-history-refresh {
-    display: inline-flex;
-    justify-content: center;
-    align-items: center;
-    gap: 8px;
-    min-height: 38px;
-    padding: 9px 14px;
-    border: 1px solid rgba(212, 175, 55, 0.4);
-    border-radius: 7px;
-    background: transparent;
-    color: #f2ca50;
-    font-family: inherit;
-    font-size: 11px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.2s ease;
-}
-
-.wallet-history-refresh:hover:not(:disabled) {
-    background: rgba(212, 175, 55, 0.1);
-    border-color: #d4af37;
-}
-
-.wallet-history-refresh:disabled {
-    opacity: 0.45;
-    cursor: not-allowed;
-}
-
-
-/* =====================================================
-   TRANSACTION LIST
-===================================================== */
-
-.wallet-transaction-list {
-    display: flex;
-    flex-direction: column;
-    width: 100%;
-}
-
-.wallet-transaction-item {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    width: 100%;
-    padding: 20px 0;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
-}
-
-.wallet-transaction-item:last-child {
-    border-bottom: none;
-}
-
-
-/* Transaction Icon */
-
-.wallet-transaction-icon {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    width: 46px;
-    height: 46px;
-    min-width: 46px;
-    border-radius: 50%;
-    font-size: 16px;
-}
-
-.wallet-transaction-icon.credit {
-    border: 1px solid rgba(79, 209, 139, 0.18);
-    background: rgba(46, 160, 100, 0.12);
-    color: #4fd18b;
-}
-
-.wallet-transaction-icon.debit {
-    border: 1px solid rgba(212, 175, 55, 0.2);
-    background: rgba(212, 175, 55, 0.1);
-    color: #f2ca50;
-}
-
+    box-shadow: 0 0 25px rgba(212, 175, 55, 0.08);
 
-/* Transaction Details */
-
-.wallet-transaction-details {
-    flex: 1;
-    min-width: 0;
-}
-
-.wallet-transaction-details h3 {
-    margin: 0 0 6px;
-    color: #e5e2e3;
-    font-size: 14px;
-    font-weight: 600;
-    line-height: 1.5;
-}
-
-.wallet-transaction-description {
-    margin: 0 0 8px;
-    color: #999596;
-    font-size: 11px;
-    line-height: 1.5;
-    overflow-wrap: anywhere;
-}
-
-.wallet-transaction-meta {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 7px;
-    color: #858182;
-    font-size: 10px;
-    line-height: 1.6;
-    overflow-wrap: anywhere;
-}
-
-.wallet-meta-dot {
-    color: #d4af37;
-}
-
-.wallet-order-number {
-    margin: 8px 0 0;
-    color: #d4af37;
-    font-size: 10px;
-    font-weight: 600;
-    overflow-wrap: anywhere;
-}
-
-
-/* Transaction Amount */
-
-.wallet-transaction-right {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    justify-content: center;
-    gap: 9px;
-    flex-shrink: 0;
-}
-
-.wallet-transaction-right h3 {
-    margin: 0;
-    font-size: 14px;
-    font-weight: 700;
-    white-space: nowrap;
-}
-
-.wallet-transaction-right .credit-amount {
-    color: #4fd18b;
+    animation: walletIconFloat 3.5s ease-in-out infinite;
 }
 
-.wallet-transaction-right .debit-amount {
-    color: #f2ca50;
-}
-
-
-/* =====================================================
-   TRANSACTION STATUS BADGES
-===================================================== */
-
-.wallet-transaction-status {
-    display: inline-flex;
-    justify-content: center;
-    align-items: center;
-    min-width: 67px;
-    padding: 5px 10px;
-    border-radius: 30px;
-    font-size: 9px;
-    font-weight: 700;
-    letter-spacing: 0.6px;
-    text-transform: uppercase;
-}
-
-.wallet-transaction-status.success {
-    border: 1px solid rgba(79, 209, 139, 0.2);
-    background: rgba(46, 160, 100, 0.12);
-    color: #4fd18b;
-}
-
-.wallet-transaction-status.pending {
-    border: 1px solid rgba(242, 202, 80, 0.2);
-    background: rgba(212, 175, 55, 0.12);
-    color: #f2ca50;
-}
-
-.wallet-transaction-status.failed {
-    border: 1px solid rgba(255, 119, 119, 0.2);
-    background: rgba(255, 80, 80, 0.1);
-    color: #ff8585;
-}
-
-
-/* =====================================================
-   TRANSACTION LOADING
-===================================================== */
-
-.wallet-history-loading {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    gap: 13px;
-    min-height: 180px;
-    padding: 30px 15px;
-    color: #aaa;
-    font-size: 12px;
-}
-
-.wallet-history-loading p {
-    margin: 0;
-}
-
-.wallet-history-spinner {
-    width: 32px;
-    height: 32px;
-    border: 3px solid rgba(212, 175, 55, 0.16);
-    border-top-color: #d4af37;
-    border-radius: 50%;
-    animation: walletSpin 0.8s linear infinite;
-}
+@keyframes walletIconFloat {
+    0%,
+    100% {
+        transform: translateY(0);
+    }
 
-@keyframes walletSpin {
-    to {
-        transform: rotate(360deg);
+    50% {
+        transform: translateY(-5px);
     }
 }
 
 
 /* =====================================================
-   TRANSACTION EMPTY STATE
+   BALANCE BOTTOM
 ===================================================== */
 
-.wallet-history-empty {
+.wallet-balance-bottom {
+    position: relative;
+    z-index: 1;
+
     display: flex;
-    flex-direction: column;
-    justify-content: center;
+    justify-content: space-between;
     align-items: center;
-    min-height: 190px;
-    padding: 35px 15px;
-    text-align: center;
+
+    gap: 15px;
+
+    margin-top: 25px;
+    padding-top: 17px;
+
+    border-top: 1px solid rgba(242, 202, 80, 0.13);
 }
 
-.wallet-empty-icon {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    width: 62px;
-    height: 62px;
-    margin-bottom: 17px;
-    border: 1px solid rgba(212, 175, 55, 0.2);
-    border-radius: 50%;
-    background: rgba(212, 175, 55, 0.08);
-    color: #d4af37;
-    font-size: 24px;
-}
+.wallet-currency {
+    color: #aaa19a;
 
-.wallet-history-empty h3 {
-    margin: 0 0 8px;
-    color: #e5e2e3;
-    font-family: 'Playfair Display', serif;
-    font-size: 18px;
-    font-weight: 600;
-}
+    font-size: 10px;
+    font-weight: 500;
 
-.wallet-history-empty p {
-    max-width: 350px;
-    margin: 0;
-    color: #929091;
-    font-size: 12px;
-    line-height: 1.7;
+    letter-spacing: 0.5px;
 }
 
 
 /* =====================================================
-   TRANSACTION ERROR
+   WALLET STATUS
 ===================================================== */
 
-.wallet-history-error {
+.wallet-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+
+    padding: 6px 12px;
+
+    border-radius: 30px;
+
+    font-size: 10px;
+    font-weight: 700;
+
+    letter-spacing: 0.4px;
+}
+
+.wallet-status.active {
+    border: 1px solid rgba(79, 209, 139, 0.2);
+
+    background: rgba(46, 160, 100, 0.1);
+
+    color: var(--wallet-green);
+}
+
+.wallet-status.inactive {
+    border: 1px solid rgba(255, 133, 133, 0.2);
+
+    background: rgba(255, 80, 80, 0.09);
+
+    color: var(--wallet-red);
+}
+
+.wallet-status-dot {
+    width: 7px;
+    height: 7px;
+
+    border-radius: 50%;
+
+    background: currentColor;
+}
+
+.wallet-status.active .wallet-status-dot {
+    box-shadow: 0 0 8px rgba(79, 209, 139, 0.6);
+
+    animation: walletStatusPulse 2s ease-in-out infinite;
+}
+
+@keyframes walletStatusPulse {
+    0%,
+    100% {
+        opacity: 1;
+        box-shadow: 0 0 8px rgba(79, 209, 139, 0.5);
+    }
+
+    50% {
+        opacity: 0.6;
+        box-shadow: 0 0 3px rgba(79, 209, 139, 0.2);
+    }
+}
+
+
+/* =====================================================
+   WALLET REFUND SECTION
+===================================================== */
+
+.wallet-add-section {
+    width: 100%;
+
+    padding: 27px 30px;
+    margin-bottom: 30px;
+
+    border: 1px solid rgba(212, 175, 55, 0.17);
+    border-radius: 12px;
+
+    background:
+        linear-gradient(
+            145deg,
+            rgba(212, 175, 55, 0.025),
+            transparent 45%
+        ),
+        var(--wallet-card);
+
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+
+    animation: walletSectionReveal 0.7s ease both;
+}
+
+@keyframes walletSectionReveal {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+
+/* =====================================================
+   WALLET SECTION HEADING
+===================================================== */
+
+.wallet-section-heading {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+
+    width: 100%;
+
+    margin-bottom: 22px;
+    padding-bottom: 18px;
+
+    border-bottom: 1px solid rgba(212, 175, 55, 0.12);
+
+    text-align: left;
+}
+
+.wallet-section-heading h2 {
+    margin: 0 0 8px;
+
+    color: var(--wallet-gold-light);
+
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    font-weight: 600;
+
+    line-height: 1.4;
+}
+
+.wallet-section-heading p {
+    width: 100%;
+    max-width: 100%;
+
+    margin: 0;
+
+    color: #a49d9e;
+
+    font-size: 11px;
+    font-weight: 400;
+
+    line-height: 1.7;
+    text-align: left;
+}
+
+
+/* =====================================================
+   WALLET SECURITY / INFORMATION NOTES
+===================================================== */
+
+.wallet-security-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 13px;
+
+    width: 100%;
+
+    padding: 15px 17px;
+    margin-bottom: 12px;
+
+    border: 1px solid rgba(212, 175, 55, 0.14);
+    border-radius: 8px;
+
+    background: rgba(212, 175, 55, 0.045);
+
+    color: #c7bd9d;
+
+    font-size: 11px;
+    font-weight: 400;
+
+    line-height: 1.8;
+
+    transition:
+        background 0.25s ease,
+        border-color 0.25s ease,
+        transform 0.25s ease;
+}
+
+.wallet-security-note:last-of-type {
+    margin-bottom: 0;
+}
+
+.wallet-security-note:hover {
+    background: rgba(212, 175, 55, 0.075);
+    border-color: rgba(212, 175, 55, 0.27);
+
+    transform: translateX(3px);
+}
+
+.wallet-security-note > svg {
+    flex-shrink: 0;
+
+    width: 19px;
+    height: 19px;
+
+    margin-top: 2px;
+
+    color: var(--wallet-gold-light);
+}
+
+
+/* =====================================================
+   WALLET ALERT
+===================================================== */
+
+.wallet-alert {
     display: flex;
     align-items: center;
-    flex-wrap: wrap;
-    gap: 10px;
-    padding: 15px;
-    border: 1px solid rgba(255, 100, 100, 0.2);
-    border-radius: 8px;
-    background: rgba(255, 80, 80, 0.07);
-    color: #ff8585;
-    font-size: 12px;
+    gap: 11px;
+
+    width: 100%;
+
+    padding: 13px 15px;
+    margin-bottom: 17px;
+
+    border-radius: 7px;
+
+    font-size: 11px;
     line-height: 1.6;
+
     overflow-wrap: anywhere;
 }
 
-.wallet-history-error > i {
+.wallet-alert > svg {
     flex-shrink: 0;
+    width: 18px;
+    height: 18px;
 }
 
-.wallet-history-error button {
+.wallet-error {
+    border: 1px solid rgba(255, 100, 100, 0.22);
+
+    background: rgba(255, 80, 80, 0.07);
+
+    color: var(--wallet-red);
+}
+
+.wallet-alert button {
+    flex-shrink: 0;
+
     margin-left: auto;
     padding: 7px 12px;
-    border: 1px solid rgba(255, 100, 100, 0.4);
+
+    border: 1px solid rgba(255, 133, 133, 0.35);
     border-radius: 5px;
+
     background: transparent;
-    color: #ff8585;
-    font-family: inherit;
-    font-size: 11px;
-    cursor: pointer;
-}
 
-.wallet-history-error button:hover {
-    background: rgba(255, 80, 80, 0.1);
-}
+    color: var(--wallet-red);
 
-
-/* =====================================================
-   TRANSACTION PAGINATION
-===================================================== */
-
-.wallet-pagination {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 7px;
-    margin-top: 25px;
-}
-
-.wallet-pagination button {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    min-width: 35px;
-    height: 35px;
-    padding: 0 9px;
-    border: 1px solid rgba(212, 175, 55, 0.25);
-    border-radius: 6px;
-    background: transparent;
-    color: #e5e2e3;
-    font-family: inherit;
-    font-size: 11px;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 10px;
     font-weight: 600;
+
     cursor: pointer;
+
     transition: all 0.2s ease;
 }
 
-.wallet-pagination button:hover:not(:disabled):not(.active) {
-    border-color: #d4af37;
-    color: #f2ca50;
-}
-
-.wallet-pagination button.active {
-    border-color: #d4af37;
-    background: #d4af37;
-    color: #131314;
-    font-weight: 800;
-}
-
-.wallet-pagination button:disabled {
-    opacity: 0.3;
-    cursor: not-allowed;
-}
-
-.wallet-pagination-info {
-    margin: 13px 0 0;
-    color: #858182;
-    font-size: 10px;
-    text-align: center;
+.wallet-alert button:hover {
+    background: rgba(255, 80, 80, 0.12);
+    border-color: var(--wallet-red);
 }
 
 
@@ -893,14 +601,9 @@
    ACCESSIBILITY
 ===================================================== */
 
-.wallet-page button:focus-visible,
-.wallet-page input:focus-visible {
-    outline: 2px solid #f2ca50;
+.wallet-page button:focus-visible {
+    outline: 2px solid var(--wallet-gold-light);
     outline-offset: 3px;
-}
-
-.wallet-page button:disabled {
-    pointer-events: none;
 }
 
 
@@ -911,30 +614,28 @@
 @media (max-width: 768px) {
 
     .wallet-page {
-        padding: 30px 18px 55px;
+        padding: 35px 20px 55px;
     }
 
     .wallet-header h1 {
-        font-size: 31px;
+        font-size: 30px;
     }
 
     .wallet-balance-card {
-        min-height: 195px;
         padding: 27px;
     }
 
     .wallet-balance-top h2 {
-        font-size: 33px;
+        font-size: 31px;
     }
 
     .wallet-add-section {
-        padding: 25px;
-    }
-
-    .wallet-transaction-history {
         padding: 24px;
     }
 
+    .wallet-section-heading h2 {
+        font-size: 21px;
+    }
 }
 
 
@@ -945,11 +646,19 @@
 @media (max-width: 600px) {
 
     .wallet-page {
-        padding: 25px 14px 45px;
+        padding: 27px 14px 45px;
     }
 
+    .wallet-container {
+        max-width: 100%;
+    }
+
+
+    /* HEADER */
+
     .wallet-header {
-        margin-bottom: 24px;
+        margin-bottom: 23px;
+        padding-bottom: 18px;
     }
 
     .wallet-eyebrow {
@@ -958,58 +667,70 @@
     }
 
     .wallet-header h1 {
-        font-size: 28px;
+        font-size: 27px;
     }
 
     .wallet-subtitle {
-        font-size: 12px;
+        font-size: 10px;
+        line-height: 1.7;
     }
 
 
-    /* Balance Card */
+    /* BALANCE CARD */
 
     .wallet-balance-card {
-        min-height: 180px;
         padding: 23px 20px;
-        border-radius: 13px;
+        margin-bottom: 23px;
+
+        border-radius: 11px;
     }
 
     .wallet-card-label {
+        margin-bottom: 10px;
         font-size: 9px;
-        letter-spacing: 1.5px;
     }
 
     .wallet-balance-top h2 {
-        font-size: 29px;
+        font-size: 27px;
     }
 
     .wallet-icon {
-        width: 45px;
-        height: 45px;
-        border-radius: 11px;
-        font-size: 19px;
+        width: 49px;
+        height: 49px;
+    }
+
+    .wallet-icon svg {
+        width: 23px;
+        height: 23px;
     }
 
     .wallet-balance-bottom {
-        margin-top: 26px;
+        margin-top: 20px;
         padding-top: 14px;
     }
 
     .wallet-currency {
-        font-size: 10px;
+        font-size: 9px;
     }
 
     .wallet-status {
-        padding: 6px 9px;
+        padding: 5px 9px;
         font-size: 9px;
     }
 
 
-    /* Add Money */
+    /* REFUND SECTION */
 
     .wallet-add-section {
         padding: 21px 17px;
-        border-radius: 12px;
+        margin-bottom: 23px;
+
+        border-radius: 10px;
+    }
+
+    .wallet-section-heading {
+        margin-bottom: 18px;
+        padding-bottom: 15px;
     }
 
     .wallet-section-heading h2 {
@@ -1017,113 +738,43 @@
     }
 
     .wallet-section-heading p {
-        font-size: 11px;
-    }
-
-    .wallet-amount-input {
-        height: 50px;
-    }
-
-    .wallet-amount-input input {
-        font-size: 14px;
-    }
-
-    .wallet-quick-amounts > div {
-        gap: 8px;
-    }
-
-    .wallet-quick-amounts button {
-        min-width: 70px;
-        padding: 9px 11px;
         font-size: 10px;
-    }
-
-    .wallet-add-button {
-        min-height: 46px;
-        font-size: 12px;
+        line-height: 1.7;
     }
 
 
-    /* Transaction History */
+    /* INFORMATION NOTES */
 
-    .wallet-transaction-history {
-        padding: 20px 15px;
-        border-radius: 12px;
-    }
-
-    .wallet-history-header {
-        align-items: flex-start;
+    .wallet-security-note {
         gap: 10px;
-    }
 
-    .wallet-history-header h2 {
-        font-size: 19px;
-    }
+        padding: 12px 12px;
+        margin-bottom: 10px;
 
-    .wallet-history-header p {
-        font-size: 11px;
-    }
-
-    .wallet-history-refresh {
-        min-height: 34px;
-        padding: 7px 9px;
         font-size: 10px;
+        line-height: 1.75;
     }
 
-    .wallet-transaction-item {
+    .wallet-security-note > svg {
+        width: 17px;
+        height: 17px;
+    }
+
+
+    /* ALERT */
+
+    .wallet-alert {
         align-items: flex-start;
-        gap: 10px;
-        padding: 17px 0;
-    }
+        gap: 9px;
 
-    .wallet-transaction-icon {
-        width: 36px;
-        height: 36px;
-        min-width: 36px;
-        font-size: 12px;
-    }
-
-    .wallet-transaction-details h3 {
-        font-size: 12px;
-    }
-
-    .wallet-transaction-description {
+        padding: 12px;
         font-size: 10px;
     }
 
-    .wallet-transaction-meta {
-        gap: 5px;
+    .wallet-alert button {
+        padding: 6px 9px;
         font-size: 9px;
     }
-
-    .wallet-order-number {
-        font-size: 9px;
-    }
-
-    .wallet-transaction-right {
-        gap: 7px;
-    }
-
-    .wallet-transaction-right h3 {
-        font-size: 11px;
-    }
-
-    .wallet-transaction-status {
-        min-width: 55px;
-        padding: 4px 7px;
-        font-size: 8px;
-    }
-
-    .wallet-pagination {
-        gap: 5px;
-    }
-
-    .wallet-pagination button {
-        min-width: 31px;
-        height: 31px;
-        font-size: 10px;
-    }
-
 }
 
 
@@ -1134,8 +785,15 @@
 @media (max-width: 380px) {
 
     .wallet-page {
-        padding-right: 10px;
-        padding-left: 10px;
+        padding: 22px 10px 40px;
+    }
+
+    .wallet-header h1 {
+        font-size: 24px;
+    }
+
+    .wallet-subtitle {
+        font-size: 9px;
     }
 
     .wallet-balance-card {
@@ -1143,36 +801,104 @@
     }
 
     .wallet-balance-top h2 {
-        font-size: 25px;
+        font-size: 23px;
+    }
+
+    .wallet-icon {
+        width: 43px;
+        height: 43px;
+    }
+
+    .wallet-card-label {
+        font-size: 8px;
+        letter-spacing: 1.3px;
     }
 
     .wallet-add-section {
         padding: 18px 13px;
     }
 
-    .wallet-transaction-history {
-        padding: 17px 11px;
+    .wallet-section-heading h2 {
+        font-size: 18px;
     }
 
-    .wallet-transaction-item {
-        gap: 7px;
+    .wallet-section-heading p {
+        font-size: 9px;
     }
 
-    .wallet-transaction-icon {
-        width: 32px;
-        height: 32px;
-        min-width: 32px;
-        font-size: 11px;
+    .wallet-security-note {
+        padding: 11px 9px;
+        gap: 8px;
+
+        font-size: 9px;
     }
 
-    .wallet-transaction-right h3 {
-        font-size: 10px;
+    .wallet-alert {
+        flex-wrap: wrap;
     }
 
-    .wallet-transaction-status {
-        min-width: 48px;
-        padding: 4px 5px;
-        font-size: 7px;
+    .wallet-alert button {
+        margin-left: auto;
+    }
+}
+
+
+/* =====================================================
+   REDUCED MOTION
+===================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .wallet-container,
+    .wallet-balance-card,
+    .wallet-icon,
+    .wallet-status.active .wallet-status-dot,
+    .wallet-add-section {
+        animation: none !important;
     }
 
+    .wallet-page *,
+    .wallet-page *::before,
+    .wallet-page *::after {
+        transition-duration: 0.01ms !important;
+    }
+}
+/* ========================================
+   WALLET BREADCRUMB
+======================================== */
+/* ========================================
+   WALLET BREADCRUMB
+======================================== */
+
+.wallet-breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    width: 100%;
+    margin: -12px 0 28px;
+    padding: 0;
+
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 15px;
+    color: #8f8989;
+}
+
+.wallet-breadcrumb a {
+    color: #a49d9e;
+    text-decoration: none;
+    transition: color 0.3s ease;
+}
+
+.wallet-breadcrumb a:hover {
+    color: #f2ca50;
+}
+
+.wallet-breadcrumb span {
+    color: #625d5d;
+}
+
+.wallet-breadcrumb .current {
+    color: #d4af37;
+    font-weight: 600;
 }

@@ -55,9 +55,9 @@ function RelatedProduct({ products = [], categoryId }) {
 
             const price = Number(primaryVariant?.price || 0);
 
-            const discount = product.is_product_offer_active
-                ? Number(product.product_offer_percentage || 0)
-                : 0;
+            // FINAL DISCOUNT (PRODUCT OFFER OR CATEGORY OFFER)
+
+            const discount = Number(product.discount_percentage || 0);
 
             const offerPrice = price - (price * discount / 100);
 

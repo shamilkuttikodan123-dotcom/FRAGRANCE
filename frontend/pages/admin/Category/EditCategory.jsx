@@ -63,6 +63,16 @@ function EditCategory() {
             'status',
             categoryData.status
         );
+        // Category Offer
+        formData.append(
+            'is_category_offer_active',
+            categoryData.is_category_offer_active
+        );
+
+        formData.append(
+            'category_offer_percentage',
+            categoryData.category_offer_percentage
+        );
 
         // Append image only if a new image is selected
         if (categoryData.image) {

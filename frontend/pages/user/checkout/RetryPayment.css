@@ -1,147 +1,668 @@
 
+/* =========================================
+   FRAGRANCE - ULTRA LUXURY RETRY PAYMENT
+========================================= */
+
 .retry-payment-page {
-    min-height: 75vh;
+    min-height: 100vh;
+    width: 100%;
+
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 50px 20px;
-    background: #131314;
-    color: #e5e2e3;
+
+    padding: 80px 20px 20px;
+
+    box-sizing: border-box;
+
+    background:
+        radial-gradient(
+            circle at 15% 20%,
+            rgba(212, 175, 55, 0.10),
+            transparent 35%
+        ),
+        radial-gradient(
+            circle at 85% 80%,
+            rgba(212, 175, 55, 0.07),
+            transparent 35%
+        ),
+        #101010;
+
+    position: relative;
+    overflow: hidden;
 }
+
+
+/* Background decorative glow */
+
+.retry-payment-page::before,
+.retry-payment-page::after {
+    content: "";
+
+    position: absolute;
+
+    width: 350px;
+    height: 350px;
+
+    border-radius: 50%;
+    filter: blur(100px);
+
+    pointer-events: none;
+    opacity: 0.16;
+}
+
+.retry-payment-page::before {
+    background: #d4af37;
+
+    top: -150px;
+    left: -120px;
+
+    animation: luxuryGlow 8s ease-in-out infinite alternate;
+}
+
+.retry-payment-page::after {
+    background: #a47b19;
+
+    bottom: -160px;
+    right: -100px;
+
+    animation: luxuryGlow 10s ease-in-out infinite alternate-reverse;
+}
+
+/* =========================================
+   MAIN PAYMENT CARD
+========================================= */
 
 .retry-payment-card {
     width: 100%;
-    max-width: 520px;
-    padding: 42px;
-    background: #1c1b1c;
-    border: 1px solid rgba(212, 175, 55, 0.25);
-    border-radius: 14px;
+    max-width: 490px;
+
+    padding: 13px 42px;
+
+    box-sizing: border-box;
+
+    position: relative;
+    z-index: 1;
+
     text-align: center;
+
+    background:
+        linear-gradient(
+            145deg,
+            rgba(35, 34, 31, 0.98),
+            rgba(20, 20, 20, 0.98)
+        );
+
+    border: 1px solid rgba(212, 175, 55, 0.35);
+    border-radius: 22px;
+
+    box-shadow:
+        0 25px 70px rgba(0, 0, 0, 0.65),
+        0 0 35px rgba(212, 175, 55, 0.08),
+        inset 0 1px 0 rgba(255, 255, 255, 0.06);
+
+    backdrop-filter: blur(18px);
+
+    animation: cardEntrance 0.8s cubic-bezier(.2, .8, .2, 1) both;
+
+    transition:
+        border-color 0.4s ease,
+        box-shadow 0.4s ease,
+        transform 0.4s ease;
 }
 
+.retry-payment-card:hover {
+    border-color: rgba(212, 175, 55, 0.65);
+
+    box-shadow:
+        0 30px 80px rgba(0, 0, 0, 0.75),
+        0 0 45px rgba(212, 175, 55, 0.12),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+
+    transform: translateY(-3px);
+}
+
+/* Top gold decorative line */
+
+.retry-payment-card::before {
+    content: "";
+
+    position: absolute;
+
+    top: 0;
+    left: 12%;
+
+    width: 76%;
+    height: 2px;
+
+    background: linear-gradient(
+        90deg,
+        transparent,
+        #d4af37,
+        #f5df91,
+        #d4af37,
+        transparent
+    );
+
+    box-shadow: 0 0 15px rgba(212, 175, 55, 0.5);
+}
+
+/* =========================================
+   PAYMENT ICON - RED WARNING
+========================================= */
+
 .retry-payment-icon {
-    width: 58px;
-    height: 58px;
+    width: 62px;
+    height: 62px;
+
+    margin: 0 auto 12px;
+
     display: flex;
     align-items: center;
     justify-content: center;
-    margin: 0 auto 22px;
-    border: 1px solid #D4AF37;
+
     border-radius: 50%;
-    color: #D4AF37;
-    font-size: 30px;
-    font-weight: 600;
+
+    color: #ff7777;
+
+    font-size: 34px;
+    font-weight: 500;
+
+    font-family: "Playfair Display", serif;
+
+    background: linear-gradient(
+        145deg,
+        rgba(220, 45, 45, 0.25),
+        rgba(120, 15, 15, 0.16)
+    );
+
+    border: 1px solid rgba(255, 75, 75, 0.65);
+
+    box-shadow:
+        0 0 0 6px rgba(220, 45, 45, 0.045),
+        0 0 28px rgba(220, 45, 45, 0.20);
+
+    animation: iconFloat 3s ease-in-out infinite;
 }
 
+/* =========================================
+   BRAND NAME
+========================================= */
+
 .retry-payment-eyebrow {
-    color: #D4AF37;
-    font-size: 12px;
-    letter-spacing: 3px;
-    margin-bottom: 12px;
+    margin: 0 0 7px;
+
+    color: #d4af37;
+
+    font-family: "Plus Jakarta Sans", sans-serif;
+
+    font-size: 10px;
+    font-weight: 700;
+
+    letter-spacing: 5px;
+    text-transform: uppercase;
+}
+
+/* =========================================
+   HEADING
+========================================= */
+
+.retry-payment-card h1,
+.retry-payment-card h2 {
+    color: #f2eee5;
+
+    font-family: "Playfair Display", serif;
+
+    font-weight: 500;
+    letter-spacing: 0.3px;
 }
 
 .retry-payment-card h1 {
-    font-family: "Playfair Display", serif;
-    font-size: 30px;
-    margin-bottom: 12px;
+    margin: 0 0 8px;
+
+    font-size: 28px;
+    line-height: 1.3;
 }
 
-.retry-payment-description {
-    color: #aaa;
-    font-size: 14px;
-    line-height: 1.7;
-    margin-bottom: 28px;
+.retry-payment-card h2 {
+    margin: 0 0 9px;
+
+    font-size: 25px;
 }
+
+/* =========================================
+   DESCRIPTION
+========================================= */
+
+.retry-payment-description,
+.retry-payment-card > p:not(.retry-payment-eyebrow) {
+    color: #aaa69c;
+
+    font-family: "Plus Jakarta Sans", sans-serif;
+
+    font-size: 12px;
+    font-weight: 400;
+
+    line-height: 1.6;
+
+    margin-top: 0;
+    margin-bottom: 0;
+}
+
+/* =========================================
+   PAYMENT DETAILS BOX
+========================================= */
 
 .retry-payment-details {
-    padding: 20px;
-    margin-bottom: 22px;
-    background: #131314;
-    border: 1px solid #333;
-    border-radius: 9px;
+    margin: 17px 0 14px;
+
+    padding: 5px 18px;
+
+    background: rgba(255, 255, 255, 0.025);
+
+    border: 1px solid rgba(212, 175, 55, 0.20);
+    border-radius: 13px;
+
     text-align: left;
 }
 
-.retry-payment-details div {
+.retry-payment-details > div {
+    min-height: 43px;
+
     display: flex;
-    justify-content: space-between;
     align-items: center;
+    justify-content: space-between;
+
     gap: 15px;
-    padding: 12px 0;
-    border-bottom: 1px solid #333;
+
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
 }
 
-.retry-payment-details div:last-child {
+.retry-payment-details > div:last-child {
     border-bottom: none;
 }
 
 .retry-payment-details span {
-    color: #999;
-    font-size: 13px;
+    color: #99958c;
+
+    font-family: "Plus Jakarta Sans", sans-serif;
+
+    font-size: 11px;
+    font-weight: 500;
 }
 
 .retry-payment-details strong {
-    color: #e5e2e3;
-    font-size: 13px;
+    color: #e9dfc5;
+
+    font-family: "Plus Jakarta Sans", sans-serif;
+
+    font-size: 11px;
+    font-weight: 600;
+
     text-align: right;
+
     overflow-wrap: anywhere;
 }
 
-.retry-payment-message {
-    padding: 12px;
-    margin-bottom: 18px;
-    border: 1px solid rgba(212, 175, 55, 0.35);
-    border-radius: 7px;
-    color: #e5c76b;
-    background: rgba(212, 175, 55, 0.08);
-    font-size: 13px;
-    line-height: 1.6;
+.retry-payment-details > div:nth-child(2) strong {
+    color: #f2ca50;
+    font-size: 14px;
 }
+
+/* =========================================
+   ERROR / MESSAGE BOX
+========================================= */
+
+.retry-payment-message {
+    margin: 12px 0;
+
+    padding: 10px 13px;
+
+    color: #ffb8ad;
+
+    background: rgba(190, 55, 45, 0.10);
+
+    border: 1px solid rgba(220, 90, 75, 0.30);
+    border-radius: 9px;
+
+    font-family: "Plus Jakarta Sans", sans-serif;
+
+    font-size: 11px;
+    line-height: 1.6;
+
+    text-align: left;
+
+    animation: messageEntrance 0.35s ease both;
+}
+
+/* =========================================
+   RETRY PAYMENT BUTTON
+========================================= */
 
 .retry-payment-button {
     width: 100%;
-    padding: 15px;
-    border: none;
-    border-radius: 6px;
-    background: #D4AF37;
-    color: #131314;
-    font-size: 14px;
-    font-weight: 700;
+
+    min-height: 44px;
+
+    margin-top: 7px;
+    padding: 10px 20px;
+
+    position: relative;
+    overflow: hidden;
+
+    border: 1px solid #e0bd55;
+    border-radius: 9px;
+
+    background: linear-gradient(
+        110deg,
+        #b58a25,
+        #e5c45f,
+        #c49a32
+    );
+
+    color: #17140c;
+
+    font-family: "Plus Jakarta Sans", sans-serif;
+
+    font-size: 11px;
+    font-weight: 800;
+
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+
     cursor: pointer;
-    transition: 0.25s ease;
+
+    box-shadow:
+        0 7px 22px rgba(212, 175, 55, 0.17);
+
+    transition:
+        transform 0.3s ease,
+        box-shadow 0.3s ease,
+        filter 0.3s ease;
 }
 
-.retry-payment-button:hover {
-    background: #f2ca50;
+.retry-payment-button::before {
+    content: "";
+
+    position: absolute;
+
+    top: 0;
+    left: -120%;
+
+    width: 70%;
+    height: 100%;
+
+    background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(255, 255, 255, 0.35),
+        transparent
+    );
+
+    transform: skewX(-20deg);
+
+    transition: left 0.65s ease;
+}
+
+.retry-payment-button:hover::before {
+    left: 150%;
+}
+
+.retry-payment-button:hover:not(:disabled) {
+    transform: translateY(-3px);
+
+    box-shadow:
+        0 12px 30px rgba(212, 175, 55, 0.30);
+
+    filter: brightness(1.08);
+}
+
+.retry-payment-button:active:not(:disabled) {
+    transform: translateY(-1px);
 }
 
 .retry-payment-button:disabled {
-    opacity: 0.6;
+    opacity: 0.55;
+    cursor: not-allowed;
+
+    box-shadow: none;
+}
+
+/* =========================================
+   BACK TO HOME BUTTON
+========================================= */
+
+.retry-payment-back {
+    width: 100%;
+
+    min-height: 40px;
+
+    margin-top: 9px;
+    padding: 9px 20px;
+
+    background: transparent;
+
+    border: 1px solid rgba(212, 175, 55, 0.25);
+    border-radius: 9px;
+
+    color: #bdb6a6;
+
+    font-family: "Plus Jakarta Sans", sans-serif;
+
+    font-size: 11px;
+    font-weight: 600;
+
+    letter-spacing: 1px;
+
+    cursor: pointer;
+
+    transition:
+        background 0.3s ease,
+        border-color 0.3s ease,
+        color 0.3s ease,
+        transform 0.3s ease;
+}
+
+.retry-payment-back:hover:not(:disabled) {
+    background: rgba(212, 175, 55, 0.07);
+
+    border-color: rgba(212, 175, 55, 0.65);
+
+    color: #f2ca50;
+
+    transform: translateY(-2px);
+}
+
+.retry-payment-back:disabled {
+    opacity: 0.5;
     cursor: not-allowed;
 }
 
-.retry-payment-back {
-    margin-top: 18px;
-    padding: 10px;
-    border: none;
-    background: transparent;
-    color: #aaa;
-    font-size: 13px;
-    cursor: pointer;
+/* =========================================
+   NO PENDING PAYMENT
+========================================= */
+
+.retry-payment-card h2 + p {
+    margin-bottom: 16px;
 }
 
-.retry-payment-back:hover {
-    color: #D4AF37;
+.retry-payment-card h2 ~ button {
+    min-width: 180px;
+
+    padding: 11px 24px;
+
+    color: #17140c;
+
+    background: linear-gradient(
+        110deg,
+        #b58a25,
+        #e5c45f
+    );
+
+    border: 1px solid #e0bd55;
+    border-radius: 8px;
+
+    font-family: "Plus Jakarta Sans", sans-serif;
+
+    font-size: 11px;
+    font-weight: 700;
+
+    letter-spacing: 1px;
+
+    cursor: pointer;
+
+    transition: all 0.3s ease;
 }
+
+.retry-payment-card h2 ~ button:hover {
+    transform: translateY(-3px);
+
+    box-shadow: 0 8px 25px rgba(212, 175, 55, 0.25);
+}
+
+/* =========================================
+   ANIMATIONS
+========================================= */
+
+@keyframes cardEntrance {
+    from {
+        opacity: 0;
+        transform: translateY(35px) scale(0.97);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes iconFloat {
+    0%, 100% {
+        transform: translateY(0);
+
+        box-shadow:
+            0 0 0 6px rgba(220, 45, 45, 0.045),
+            0 0 25px rgba(220, 45, 45, 0.16);
+    }
+
+    50% {
+        transform: translateY(-5px);
+
+        box-shadow:
+            0 0 0 9px rgba(220, 45, 45, 0.035),
+            0 0 35px rgba(220, 45, 45, 0.25);
+    }
+}
+
+@keyframes luxuryGlow {
+    from {
+        transform: scale(0.9);
+        opacity: 0.10;
+    }
+
+    to {
+        transform: scale(1.15);
+        opacity: 0.22;
+    }
+}
+
+@keyframes messageEntrance {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* =========================================
+   RESPONSIVE DESIGN
+========================================= */
 
 @media (max-width: 600px) {
 
+    .retry-payment-page {
+        min-height: 100vh;
+        padding: 15px;
+    }
+
     .retry-payment-card {
-        padding: 28px 20px;
+        max-width: 490px;
+
+        padding: 13px 23px;
+
+        border-radius: 17px;
+    }
+
+    .retry-payment-icon {
+        width: 56px;
+        height: 56px;
+
+        font-size: 30px;
+
+        margin-bottom: 10px;
     }
 
     .retry-payment-card h1 {
-        font-size: 25px;
+        font-size: 24px;
     }
 
+    .retry-payment-card h2 {
+        font-size: 22px;
+    }
+
+    .retry-payment-description {
+        font-size: 11px;
+    }
+
+    .retry-payment-details {
+        margin: 14px 0 12px;
+
+        padding: 4px 13px;
+    }
+
+    .retry-payment-details > div {
+        min-height: 39px;
+    }
+
+    .retry-payment-details span,
+    .retry-payment-details strong {
+        font-size: 10px;
+    }
+
+    .retry-payment-details > div:nth-child(2) strong {
+        font-size: 13px;
+    }
+
+    .retry-payment-button {
+        min-height: 42px;
+        font-size: 10px;
+    }
+
+    .retry-payment-back {
+        min-height: 38px;
+    }
+}
+
+/* =========================================
+   ACCESSIBILITY
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .retry-payment-page::before,
+    .retry-payment-page::after,
+    .retry-payment-card,
+    .retry-payment-icon {
+        animation: none !important;
+    }
+
+    .retry-payment-card,
+    .retry-payment-button,
+    .retry-payment-back {
+        transition: none !important;
+    }
 }

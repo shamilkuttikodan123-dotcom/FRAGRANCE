@@ -94,17 +94,17 @@
    FORM POSITIONING
    Form will appear BELOW the heading
 ========================================================= */
+/* FORM POSITIONING */
 
 .add-category-page .category-form {
     display: flex;
     flex-direction: column;
 
     width: 100%;
-    max-width: 850px;
+    max-width: none;
 
-    margin: 0 auto;
+    margin: 0;
 }
-
 /* =========================================================
    TABLET RESPONSIVE
 ========================================================= */

@@ -172,17 +172,20 @@ function ProductInfo() {
     );
 
 
+
+    
     // OFFER PRICE
 
     const originalPrice = Number(currentSize?.price || 0);
 
-    const offerPercentage =
-        product.is_product_offer_active
-            ? Number(product.product_offer_percentage || 0)
-            : 0;
+    // Backend already calculates the highest applicable offer
+    const offerPercentage = Number(
+        product.discount_percentage || 0
+    );
 
     const offerPrice = originalPrice -
         (originalPrice * offerPercentage / 100);
+
 
 
     // STOCK VALIDATION

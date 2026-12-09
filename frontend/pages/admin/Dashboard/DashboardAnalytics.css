@@ -1,0 +1,1113 @@
+
+/* =========================================================
+   FRAGRANCE - ULTRA LUXURY DASHBOARD ANALYTICS
+   Theme: Black | Champagne Gold | Premium Dark
+========================================================= */
+
+.dashboard-analytics-grid {
+    width: 100%;
+
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(260px, 3fr);
+
+    gap: 20px;
+    align-items: stretch;
+}
+
+/* =========================================================
+   ANALYTICS CARDS
+========================================================= */
+
+.dashboard-chart-card {
+    position: relative;
+    isolation: isolate;
+
+    min-width: 0;
+    padding: 23px;
+
+    background: linear-gradient(
+        145deg,
+        #222122 0%,
+        #1b1a1b 55%,
+        #191819 100%
+    );
+
+    border: 1px solid rgba(212, 175, 55, 0.14);
+    border-radius: 13px;
+
+    box-shadow:
+        0 5px 20px rgba(0, 0, 0, 0.22),
+        inset 0 1px 0 rgba(255, 255, 255, 0.025);
+
+    overflow: hidden;
+
+    animation: analyticsCardEnter 0.7s ease both;
+
+    transition:
+        border-color 0.35s ease,
+        box-shadow 0.35s ease,
+        transform 0.35s ease;
+}
+
+.dashboard-chart-card::before {
+    content: "";
+
+    position: absolute;
+    top: -110px;
+    right: -100px;
+
+    width: 220px;
+    height: 220px;
+
+    z-index: -1;
+    pointer-events: none;
+
+    background: radial-gradient(
+        circle,
+        rgba(212, 175, 55, 0.075),
+        transparent 70%
+    );
+}
+
+.dashboard-chart-card:hover {
+    border-color: rgba(212, 175, 55, 0.27);
+
+    box-shadow:
+        0 10px 28px rgba(0, 0, 0, 0.3),
+        0 0 20px rgba(212, 175, 55, 0.045);
+}
+
+.sales-overview-card {
+    animation-delay: 0.08s;
+}
+
+.order-status-card {
+    animation-delay: 0.18s;
+}
+
+/* =========================================================
+   CARD HEADER
+========================================================= */
+
+.chart-card-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+
+    gap: 12px;
+    margin-bottom: 21px;
+}
+
+.chart-card-header h3 {
+    margin: 0;
+
+    color: #f0e6c7;
+
+    font-family: "Playfair Display", serif;
+    font-size: 19px;
+    font-weight: 600;
+
+    letter-spacing: 0.2px;
+    line-height: 1.4;
+}
+
+.chart-card-header p {
+    margin: 6px 0 0;
+
+    color: #999397;
+
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-size: 11px;
+    font-weight: 400;
+
+    letter-spacing: 0.2px;
+    line-height: 1.5;
+}
+
+/* =========================================================
+   DATE FILTER CONTROLS
+========================================================= */
+
+.dashboard-filter-controls {
+    display: flex;
+    align-items: flex-end;
+    flex-wrap: wrap;
+
+    gap: 13px;
+    width: 100%;
+
+    margin-bottom: 15px;
+    padding: 15px;
+
+    background: rgba(12, 12, 12, 0.27);
+
+    border: 1px solid rgba(212, 175, 55, 0.1);
+    border-radius: 9px;
+}
+
+.dashboard-filter-group {
+    flex: 1 1 125px;
+    min-width: 0;
+
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.dashboard-filter-group label {
+    color: #aaa4a8;
+
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-size: 10px;
+    font-weight: 600;
+
+    letter-spacing: 0.55px;
+    text-transform: uppercase;
+}
+
+/* Select and input */
+
+.dashboard-filter-group select,
+.dashboard-filter-group input {
+    width: 100%;
+    min-width: 0;
+    height: 39px;
+
+    padding: 0 11px;
+
+    color: #e5e2e3;
+    background: #191819;
+
+    border: 1px solid rgba(212, 175, 55, 0.2);
+    border-radius: 6px;
+    outline: none;
+
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-size: 11px;
+    font-weight: 500;
+
+    color-scheme: dark;
+
+    transition:
+        border-color 0.3s ease,
+        box-shadow 0.3s ease,
+        background 0.3s ease;
+}
+
+.dashboard-filter-group select {
+    cursor: pointer;
+}
+
+.dashboard-filter-group select option {
+    color: #e5e2e3;
+    background: #1c1b1c;
+}
+
+.dashboard-filter-group select:hover,
+.dashboard-filter-group input:hover {
+    border-color: rgba(212, 175, 55, 0.42);
+}
+
+.dashboard-filter-group select:focus,
+.dashboard-filter-group input:focus {
+    border-color: #d4af37;
+
+    background: #201f1e;
+
+    box-shadow:
+        0 0 0 3px rgba(212, 175, 55, 0.09),
+        0 0 12px rgba(212, 175, 55, 0.06);
+}
+
+/* Date input calendar icon */
+
+.dashboard-filter-group input::-webkit-calendar-picker-indicator {
+    cursor: pointer;
+    opacity: 0.75;
+    filter: invert(77%) sepia(49%) saturate(504%) hue-rotate(3deg);
+}
+
+.dashboard-filter-group input::-webkit-inner-spin-button,
+.dashboard-filter-group input::-webkit-outer-spin-button {
+    opacity: 0.6;
+}
+
+/* =========================================================
+   APPLY FILTER BUTTON
+========================================================= */
+
+.dashboard-filter-button {
+    flex: 0 0 auto;
+
+    min-width: 112px;
+    height: 39px;
+
+    padding: 0 16px;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    color: #171512;
+
+    background: linear-gradient(
+        135deg,
+        #d4af37 0%,
+        #f2ca50 50%,
+        #c39a2e 100%
+    );
+
+    border: 1px solid rgba(255, 224, 128, 0.4);
+    border-radius: 6px;
+
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+
+    letter-spacing: 0.2px;
+
+    cursor: pointer;
+
+    box-shadow:
+        0 3px 12px rgba(212, 175, 55, 0.13),
+        inset 0 1px 0 rgba(255, 255, 255, 0.24);
+
+    transition:
+        transform 0.3s ease,
+        box-shadow 0.3s ease,
+        filter 0.3s ease;
+}
+
+.dashboard-filter-button:hover:not(:disabled) {
+    transform: translateY(-2px);
+
+    filter: brightness(1.08);
+
+    box-shadow:
+        0 6px 18px rgba(212, 175, 55, 0.23),
+        0 0 15px rgba(212, 175, 55, 0.1);
+}
+
+.dashboard-filter-button:active:not(:disabled) {
+    transform: translateY(0);
+}
+
+.dashboard-filter-button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+    filter: grayscale(0.25);
+}
+
+/* =========================================================
+   FILTER ERROR
+========================================================= */
+
+.dashboard-filter-error {
+    margin: -4px 0 14px;
+    padding: 9px 12px;
+
+    color: #ff9696;
+    background: rgba(220, 65, 65, 0.08);
+
+    border: 1px solid rgba(220, 65, 65, 0.22);
+    border-left: 3px solid #df5d5d;
+    border-radius: 5px;
+
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-size: 11px;
+    line-height: 1.5;
+
+    animation: filterErrorEnter 0.3s ease both;
+}
+
+/* =========================================================
+   SALES CHART CONTAINER
+========================================================= */
+
+.sales-chart-container {
+    width: 100%;
+    min-height: 270px;
+
+    position: relative;
+    margin-top: 10px;
+}
+
+.sales-chart-scroll {
+    width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+
+    scrollbar-width: thin;
+    scrollbar-color: rgba(212, 175, 55, 0.35) #242224;
+}
+
+.sales-chart-scroll::-webkit-scrollbar {
+    height: 5px;
+}
+
+.sales-chart-scroll::-webkit-scrollbar-track {
+    background: #242224;
+    border-radius: 10px;
+}
+
+.sales-chart-scroll::-webkit-scrollbar-thumb {
+    background: rgba(212, 175, 55, 0.4);
+    border-radius: 10px;
+}
+
+.sales-chart-scroll::-webkit-scrollbar-thumb:hover {
+    background: #d4af37;
+}
+
+.sales-chart {
+    position: relative;
+
+    width: 100%;
+    min-width: 0;
+    height: 265px;
+
+    display: flex;
+    align-items: stretch;
+
+    padding-top: 8px;
+    padding-bottom: 30px;
+}
+
+/* =========================================================
+   Y AXIS
+========================================================= */
+
+.sales-chart-y-axis {
+    flex: 0 0 78px;
+
+    height: 220px;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: flex-end;
+
+    padding-right: 12px;
+
+    color: #999397;
+
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-size: 9px;
+    font-weight: 500;
+}
+
+/* =========================================================
+   BAR CHART AREA
+========================================================= */
+
+.sales-chart-bars {
+    position: relative;
+
+    flex: 1;
+    min-width: 0;
+    height: 220px;
+
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-around;
+
+    gap: 9px;
+
+    background-image: linear-gradient(
+        to bottom,
+        rgba(212, 175, 55, 0.09) 1px,
+        transparent 1px
+    );
+
+    background-size: 100% 50%;
+    background-position: left top;
+    background-repeat: repeat-y;
+
+    border-bottom: 1px solid rgba(212, 175, 55, 0.19);
+}
+
+/* Individual bar */
+
+.sales-chart-bar-item {
+    position: relative;
+
+    flex: 1 1 0;
+    min-width: 24px;
+    max-width: 65px;
+    height: 100%;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+}
+
+.sales-chart-bar-area {
+    position: relative;
+
+    width: 100%;
+    height: 100%;
+
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+}
+
+/* Gold bar */
+
+.sales-chart-bar {
+    position: relative;
+
+    width: min(65%, 34px);
+    min-height: 0;
+
+    background: linear-gradient(
+        180deg,
+        #f2ca50 0%,
+        #d4af37 48%,
+        #967323 100%
+    );
+
+    border: 1px solid rgba(255, 225, 125, 0.35);
+    border-bottom: none;
+
+    border-radius: 5px 5px 0 0;
+
+    box-shadow:
+        0 0 12px rgba(212, 175, 55, 0.13),
+        inset 0 1px 0 rgba(255, 255, 255, 0.22);
+
+    transform-origin: bottom;
+    animation: salesBarGrow 0.85s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+
+    transition:
+        filter 0.3s ease,
+        box-shadow 0.3s ease;
+}
+
+.sales-chart-bar-item:hover .sales-chart-bar {
+    filter: brightness(1.2);
+
+    box-shadow:
+        0 0 18px rgba(212, 175, 55, 0.35),
+        inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+/* =========================================================
+   CHART TOOLTIP
+========================================================= */
+
+.sales-chart-tooltip {
+    position: absolute;
+    bottom: calc(100% + 9px);
+    left: 50%;
+
+    z-index: 5;
+
+    min-width: max-content;
+    padding: 7px 10px;
+
+    color: #f2ca50;
+    background: #121112;
+
+    border: 1px solid rgba(212, 175, 55, 0.4);
+    border-radius: 5px;
+
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-size: 10px;
+    font-weight: 600;
+
+    white-space: nowrap;
+
+    opacity: 0;
+    visibility: hidden;
+
+    transform: translate(-50%, 5px);
+
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.35);
+
+    transition:
+        opacity 0.25s ease,
+        transform 0.25s ease,
+        visibility 0.25s ease;
+}
+
+.sales-chart-bar-item:hover .sales-chart-tooltip {
+    opacity: 1;
+    visibility: visible;
+    transform: translate(-50%, 0);
+}
+
+/* =========================================================
+   CHART LABELS
+========================================================= */
+
+.sales-chart-label {
+    position: absolute;
+    top: calc(100% + 9px);
+
+    width: 100%;
+
+    color: #aaa4a8;
+
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-size: 9px;
+    font-weight: 500;
+
+    text-align: center;
+    white-space: nowrap;
+
+    transition: color 0.25s ease;
+}
+
+.sales-chart-bar-item:hover .sales-chart-label {
+    color: #f2ca50;
+}
+
+/* =========================================================
+   EMPTY STATE
+========================================================= */
+
+.chart-empty-state {
+    min-height: 245px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 25px;
+
+    color: #999397;
+    background: rgba(12, 12, 12, 0.18);
+
+    border: 1px dashed rgba(212, 175, 55, 0.2);
+    border-radius: 8px;
+
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-size: 12px;
+    text-align: center;
+    line-height: 1.7;
+
+    animation: analyticsFadeIn 0.5s ease both;
+}
+
+/* =========================================================
+   ORDER STATUS DONUT
+========================================================= */
+
+.order-status-card {
+    display: flex;
+    flex-direction: column;
+}
+
+.order-status-card .chart-card-header {
+    margin-bottom: 12px;
+}
+
+/* Donut wrapper */
+
+.order-status-donut-container {
+    width: 100%;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 12px 0 18px;
+}
+
+.order-status-donut {
+    position: relative;
+
+    width: 180px;
+    max-width: 100%;
+    aspect-ratio: 1 / 1;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    filter: drop-shadow(0 5px 12px rgba(0, 0, 0, 0.22));
+
+    animation: donutEnter 0.85s ease both;
+}
+
+.order-status-donut-svg {
+    display: block;
+
+    width: 100%;
+    height: 100%;
+
+    overflow: visible;
+
+    transform: rotate(0deg);
+}
+
+.order-status-donut-svg circle {
+    transition:
+        stroke-dasharray 0.7s ease,
+        stroke-dashoffset 0.7s ease,
+        stroke 0.3s ease;
+}
+
+/* Donut center */
+
+.order-status-donut-center {
+    position: absolute;
+
+    inset: 0;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    pointer-events: none;
+}
+
+.order-status-donut-center strong {
+    color: #f2ca50;
+
+    font-family: "Playfair Display", serif;
+    font-size: 27px;
+    font-weight: 700;
+
+    line-height: 1.2;
+
+    text-shadow: 0 0 13px rgba(212, 175, 55, 0.16);
+}
+
+.order-status-donut-center span {
+    margin-top: 4px;
+
+    color: #999397;
+
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-size: 10px;
+    font-weight: 500;
+
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+/* =========================================================
+   ORDER STATUS LEGEND
+========================================================= */
+
+.order-status-legend {
+    width: 100%;
+
+    display: flex;
+    flex-direction: column;
+
+    gap: 0;
+
+    margin-top: auto;
+    padding-top: 10px;
+
+    border-top: 1px solid rgba(212, 175, 55, 0.12);
+}
+
+.order-status-legend-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 12px;
+
+    padding: 10px 3px;
+
+    border-bottom: 1px solid rgba(255, 255, 255, 0.035);
+
+    transition:
+        background 0.25s ease,
+        padding 0.25s ease;
+}
+
+.order-status-legend-item:last-child {
+    border-bottom: none;
+}
+
+.order-status-legend-item:hover {
+    padding-left: 8px;
+    padding-right: 8px;
+
+    background: rgba(212, 175, 55, 0.035);
+
+    border-radius: 5px;
+}
+
+.order-status-legend-label {
+    min-width: 0;
+
+    display: flex;
+    align-items: center;
+
+    gap: 9px;
+
+    color: #b9b2b6;
+
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-size: 11px;
+    font-weight: 500;
+
+    transition: color 0.25s ease;
+}
+
+.order-status-legend-item:hover .order-status-legend-label {
+    color: #f0e6c7;
+}
+
+/* Status dots */
+
+.order-status-dot {
+    flex-shrink: 0;
+
+    width: 8px;
+    height: 8px;
+
+    border-radius: 50%;
+
+    box-shadow: 0 0 8px currentColor;
+}
+
+/* Status count */
+
+.order-status-legend-item strong {
+    flex-shrink: 0;
+
+    color: #e5e2e3;
+
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+
+    font-variant-numeric: tabular-nums;
+
+    transition: color 0.25s ease;
+}
+
+.order-status-legend-item:hover strong {
+    color: #f2ca50;
+}
+
+/* =========================================================
+   ANIMATIONS
+========================================================= */
+
+@keyframes analyticsCardEnter {
+    from {
+        opacity: 0;
+        transform: translateY(22px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes salesBarGrow {
+    from {
+        transform: scaleY(0);
+        opacity: 0.3;
+    }
+
+    to {
+        transform: scaleY(1);
+        opacity: 1;
+    }
+}
+
+@keyframes donutEnter {
+    from {
+        opacity: 0;
+        transform: scale(0.82) rotate(-12deg);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1) rotate(0);
+    }
+}
+
+@keyframes analyticsFadeIn {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes filterErrorEnter {
+    from {
+        opacity: 0;
+        transform: translateY(-5px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* =========================================================
+   LARGE DESKTOP
+========================================================= */
+
+@media (min-width: 1500px) {
+    .dashboard-analytics-grid {
+        gap: 23px;
+    }
+
+    .dashboard-chart-card {
+        padding: 26px;
+    }
+
+    .chart-card-header h3 {
+        font-size: 21px;
+    }
+
+    .sales-chart-container {
+        min-height: 290px;
+    }
+
+    .sales-chart {
+        height: 280px;
+    }
+
+    .sales-chart-y-axis,
+    .sales-chart-bars {
+        height: 235px;
+    }
+
+    .order-status-donut {
+        width: 195px;
+    }
+}
+
+/* =========================================================
+   LAPTOP
+========================================================= */
+
+@media (max-width: 1200px) {
+    .dashboard-analytics-grid {
+        grid-template-columns: minmax(0, 7fr) minmax(235px, 3fr);
+        gap: 15px;
+    }
+
+    .dashboard-chart-card {
+        padding: 19px;
+    }
+
+    .dashboard-filter-controls {
+        gap: 10px;
+        padding: 12px;
+    }
+
+    .dashboard-filter-group {
+        flex-basis: 110px;
+    }
+
+    .dashboard-filter-button {
+        min-width: 100px;
+        padding: 0 12px;
+    }
+
+    .order-status-donut {
+        width: 160px;
+    }
+}
+
+/* =========================================================
+   TABLET
+========================================================= */
+
+@media (max-width: 900px) {
+    .dashboard-analytics-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 17px;
+    }
+
+    .dashboard-chart-card {
+        padding: 21px;
+    }
+
+    .order-status-card {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        align-items: center;
+        column-gap: 20px;
+    }
+
+    .order-status-card .chart-card-header {
+        grid-column: 1 / -1;
+    }
+
+    .order-status-donut-container {
+        padding: 10px;
+    }
+
+    .order-status-donut {
+        width: 175px;
+    }
+
+    .order-status-legend {
+        margin-top: 0;
+        padding-top: 0;
+        border-top: none;
+    }
+}
+
+/* =========================================================
+   SMALL TABLET
+========================================================= */
+
+@media (max-width: 600px) {
+    .dashboard-chart-card {
+        padding: 17px;
+        border-radius: 10px;
+    }
+
+    .chart-card-header h3 {
+        font-size: 18px;
+    }
+
+    .dashboard-filter-controls {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+        padding: 13px;
+    }
+
+    .dashboard-filter-group {
+        min-width: 0;
+        width: 100%;
+    }
+
+    .dashboard-filter-button {
+        width: 100%;
+        min-width: 0;
+        grid-column: 1 / -1;
+    }
+
+    .sales-chart {
+        min-width: 390px;
+    }
+
+    .order-status-card {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .order-status-card .chart-card-header {
+        grid-column: auto;
+    }
+
+    .order-status-donut-container {
+        padding: 8px 0 17px;
+    }
+
+    .order-status-donut {
+        width: 170px;
+    }
+
+    .order-status-legend {
+        padding-top: 10px;
+        border-top: 1px solid rgba(212, 175, 55, 0.12);
+    }
+}
+
+/* =========================================================
+   MOBILE
+========================================================= */
+
+@media (max-width: 400px) {
+    .dashboard-chart-card {
+        padding: 14px;
+    }
+
+    .chart-card-header {
+        margin-bottom: 16px;
+    }
+
+    .chart-card-header h3 {
+        font-size: 17px;
+    }
+
+    .chart-card-header p {
+        font-size: 10px;
+    }
+
+    .dashboard-filter-controls {
+        gap: 10px;
+        padding: 10px;
+    }
+
+    .dashboard-filter-group label {
+        font-size: 9px;
+    }
+
+    .dashboard-filter-group select,
+    .dashboard-filter-group input {
+        height: 36px;
+        padding: 0 8px;
+        font-size: 10px;
+    }
+
+    .dashboard-filter-button {
+        height: 37px;
+        font-size: 10px;
+    }
+
+    .sales-chart {
+        min-width: 370px;
+    }
+
+    .sales-chart-y-axis {
+        flex-basis: 67px;
+        font-size: 8px;
+    }
+
+    .sales-chart-bars {
+        gap: 6px;
+    }
+
+    .sales-chart-label {
+        font-size: 8px;
+    }
+
+    .order-status-donut {
+        width: 155px;
+    }
+
+    .order-status-donut-center strong {
+        font-size: 24px;
+    }
+
+    .order-status-legend-item {
+        padding: 9px 2px;
+    }
+
+    .order-status-legend-label {
+        font-size: 10px;
+    }
+
+    .order-status-legend-item strong {
+        font-size: 11px;
+    }
+}
+
+/* =========================================================
+   REDUCED MOTION ACCESSIBILITY
+========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+    .dashboard-chart-card,
+    .dashboard-chart-card *,
+    .dashboard-chart-card::before {
+        animation: none !important;
+        transition: none !important;
+    }
+}
