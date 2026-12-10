@@ -918,7 +918,7 @@ const handleStatusUpdate = async (newStatus) => {
                             onClick={(e) => e.stopPropagation()}
                         >
 
-                            <div className="return-reject-modal-icon">
+                            <div className="return-approve-modal-icon">
                                 <AlertTriangle size={24} />
                             </div>
 

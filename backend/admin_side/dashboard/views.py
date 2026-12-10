@@ -19,9 +19,21 @@ from django.contrib.auth import get_user_model
 from django.utils import timezone
 from user_side.checkout.models import Order, OrderItem
 User = get_user_model()
+from rest_framework.pagination import PageNumberPagination
 
+
+
+
+
+# --------------------------------------------------
+# PAGINATION
+# --------------------------------------------------
 ZERO = Decimal("0.00")
-PAGE_SIZE = 5
+class SalesReportPagination(PageNumberPagination):
+
+    page_size = 5
+    page_size_query_param = None
+    max_page_size = 5
 
 
 # --------------------------------------------------
@@ -29,8 +41,13 @@ PAGE_SIZE = 5
 # --------------------------------------------------
 
 def parse_date(value):
+
     try:
-        return datetime.strptime(value, "%Y-%m-%d").date()
+        return datetime.strptime(
+            value,
+            "%Y-%m-%d"
+        ).date()
+
     except (ValueError, TypeError):
         return None
 
@@ -38,34 +55,50 @@ def parse_date(value):
 def get_report_dates(params):
 
     today = timezone.localdate()
-    period = params.get("period", "daily").lower()
 
+    period = params.get(
+        "period",
+        "daily"
+    ).lower()
+
+    # ----------------------------------------------
     # DAILY
+    # ----------------------------------------------
+
     if period == "daily":
 
         date_value = params.get("date")
 
         selected_date = (
-            parse_date(date_value) if date_value else today
+            parse_date(date_value)
+            if date_value
+            else today
         )
 
         if not selected_date:
+
             raise ValueError(
                 "Enter a valid date in YYYY-MM-DD format."
             )
 
         return period, selected_date, selected_date
 
+    # ----------------------------------------------
     # WEEKLY
-    if period == "weekly":
+    # ----------------------------------------------
+
+    elif period == "weekly":
 
         date_value = params.get("date")
 
         selected_date = (
-            parse_date(date_value) if date_value else today
+            parse_date(date_value)
+            if date_value
+            else today
         )
 
         if not selected_date:
+
             raise ValueError(
                 "Enter a valid date in YYYY-MM-DD format."
             )
@@ -78,56 +111,95 @@ def get_report_dates(params):
 
         return period, start_date, end_date
 
+    # ----------------------------------------------
     # MONTHLY
-    if period == "monthly":
+    # ----------------------------------------------
+
+    elif period == "monthly":
 
         month_value = params.get("month")
 
         if month_value:
 
             try:
+
                 selected_month = datetime.strptime(
-                    month_value, "%Y-%m"
+                    month_value,
+                    "%Y-%m"
                 ).date()
 
             except ValueError:
+
                 raise ValueError(
                     "Enter a valid month in YYYY-MM format."
                 )
 
         else:
+
             selected_month = today.replace(day=1)
 
         year = selected_month.year
         month = selected_month.month
 
-        start_date = datetime(year, month, 1).date()
+        start_date = datetime(
+            year,
+            month,
+            1
+        ).date()
 
-        last_day = calendar.monthrange(year, month)[1]
+        last_day = calendar.monthrange(
+            year,
+            month
+        )[1]
 
-        end_date = datetime(year, month, last_day).date()
+        end_date = datetime(
+            year,
+            month,
+            last_day
+        ).date()
 
         return period, start_date, end_date
 
+    # ----------------------------------------------
     # YEARLY
-    if period == "yearly":
+    # ----------------------------------------------
+
+    elif period == "yearly":
 
         try:
-            year = int(params.get("year", today.year))
+
+            year = int(
+                params.get("year", today.year)
+            )
 
             if year < 2000 or year > 2100:
                 raise ValueError
 
         except (ValueError, TypeError):
-            raise ValueError("Enter a valid year.")
 
-        start_date = datetime(year, 1, 1).date()
-        end_date = datetime(year, 12, 31).date()
+            raise ValueError(
+                "Enter a valid year."
+            )
+
+        start_date = datetime(
+            year,
+            1,
+            1
+        ).date()
+
+        end_date = datetime(
+            year,
+            12,
+            31
+        ).date()
 
         return period, start_date, end_date
 
+    # ----------------------------------------------
     # CUSTOM DATE RANGE
-    if period == "custom":
+    # ----------------------------------------------
+
+    elif period == "custom":
 
         start_date = parse_date(
             params.get("start_date")
@@ -138,21 +210,28 @@ def get_report_dates(params):
         )
 
         if not start_date or not end_date:
+
             raise ValueError(
                 "Custom report requires start_date and end_date."
             )
 
         if start_date > end_date:
+
             raise ValueError(
                 "Start date cannot be after end date."
             )
 
         if (end_date - start_date).days > 3660:
+
             raise ValueError(
                 "Selected date range is too large."
             )
 
         return period, start_date, end_date
+
+    # ----------------------------------------------
+    # INVALID PERIOD
+    # ----------------------------------------------
 
     raise ValueError(
         "Invalid period. Use daily, weekly, monthly, yearly or custom."
@@ -168,7 +247,9 @@ def money(value):
     if value is None:
         return ZERO
 
-    return Decimal(str(value)).quantize(
+    return Decimal(
+        str(value)
+    ).quantize(
         Decimal("0.01")
     )
 
@@ -177,12 +258,46 @@ def money(value):
 # SALES REPORT
 # --------------------------------------------------
 
-def build_sales_report(params):
+def build_sales_report(params, request):
 
-    period, start_date, end_date = get_report_dates(params)
+    period, start_date, end_date = get_report_dates(
+        params
+    )
+
+    # ----------------------------------------------
+    # TOTAL ORDERS
+    #
+    # Count all orders created within selected range.
+    # Includes Pending, Processing, Shipped,
+    # Delivered, Cancelled etc.
+    # ----------------------------------------------
+
+    total_orders = Order.objects.filter(
+        created_at__date__gte=start_date,
+        created_at__date__lte=end_date
+    ).count()
+
+    # ----------------------------------------------
+    # PENDING ORDER ITEMS
+    #
+    # Pending items are filtered using created_at
+    # because they do not have a delivery date.
+    # ----------------------------------------------
+
+    pending_order_items = OrderItem.objects.filter(
+        status="Pending",
+        created_at__date__gte=start_date,
+        created_at__date__lte=end_date
+    )
+
+    pending_order_items_count = pending_order_items.count()
 
     # ----------------------------------------------
     # DELIVERED ORDER ITEMS
+    #
+    # Only Delivered items are included.
+    # Returned / Cancelled items are excluded.
+    # Delivery date is used for filtering.
     # ----------------------------------------------
 
     delivered_items = (
@@ -197,43 +312,35 @@ def build_sales_report(params):
             "order",
             "order__user"
         )
-        .order_by("delivered_at", "id")
-    )
-
-    # ----------------------------------------------
-    # PENDING ORDER ITEMS
-    # Use created_at because pending items
-    # do not have a delivery date.
-    # ----------------------------------------------
-
-    pending_order_items = (
-        OrderItem.objects
-        .filter(
-            status="Pending",
-            created_at__date__gte=start_date,
-            created_at__date__lte=end_date,
+        .order_by(
+            "delivered_at",
+            "id"
         )
     )
-
-    pending_order_items_count = pending_order_items.count()
 
     # ----------------------------------------------
     # SUMMARY VARIABLES
     # ----------------------------------------------
 
     delivered_order_items_count = 0
-    delivered_order_ids = set()
 
     gross_amount = ZERO
+
     product_discount = ZERO
+
     coupon_discount = ZERO
+
     total_discount = ZERO
+
     net_sales = ZERO
 
     item_rows = []
 
     # ----------------------------------------------
-    # PROCESS DELIVERED ITEMS
+    # PROCESS ALL DELIVERED ITEMS
+    #
+    # IMPORTANT:
+    # Calculate summary before pagination.
     # ----------------------------------------------
 
     for item in delivered_items:
@@ -245,9 +352,10 @@ def build_sales_report(params):
 
         delivered_order_items_count += 1
 
-        delivered_order_ids.add(item.order_id)
+        # ------------------------------------------
+        # ORIGINAL GROSS AMOUNT
+        # ------------------------------------------
 
-        # Original amount before product discount
         original_unit_price = money(
             item.original_unit_price
         )
@@ -256,36 +364,57 @@ def build_sales_report(params):
             original_unit_price * quantity
         )
 
-        # Product discount
-        item_subtotal = money(item.subtotal)
+        # ------------------------------------------
+        # AMOUNT AFTER PRODUCT DISCOUNT
+        # ------------------------------------------
+
+        item_subtotal = money(
+            item.subtotal
+        )
+
+        # ------------------------------------------
+        # PRODUCT DISCOUNT
+        # ------------------------------------------
 
         item_product_discount = max(
             item_gross - item_subtotal,
             ZERO
         )
 
-        # Coupon discount allocated to this OrderItem
+        # ------------------------------------------
+        # COUPON DISCOUNT
+        # ------------------------------------------
+
         item_coupon_discount = money(
             item.coupon_discount_amount
         )
 
-        # Prevent negative coupon discount
         item_coupon_discount = min(
             max(item_coupon_discount, ZERO),
             item_subtotal
         )
 
-        # Total discount
+        # ------------------------------------------
+        # TOTAL DISCOUNT
+        # ------------------------------------------
+
         item_total_discount = (
-            item_product_discount + item_coupon_discount
+            item_product_discount
+            + item_coupon_discount
         )
 
-        # Final amount after all discounts
+        # ------------------------------------------
+        # NET SALES
+        # ------------------------------------------
+
         item_net_sales = (
             item_gross - item_total_discount
         )
 
-        # Update summary
+        # ------------------------------------------
+        # UPDATE SUMMARY
+        # ------------------------------------------
+
         gross_amount += item_gross
 
         product_discount += item_product_discount
@@ -296,13 +425,20 @@ def build_sales_report(params):
 
         net_sales += item_net_sales
 
-        # Delivery date
+        # ------------------------------------------
+        # DELIVERED DATE
+        # ------------------------------------------
+
         delivered_date = timezone.localtime(
             item.delivered_at
         ).date()
 
-        # Table row
+        # ------------------------------------------
+        # TABLE ROW
+        # ------------------------------------------
+
         row = {
+
             "order_number": item.order.order_number,
 
             "customer_email": item.order.user.email,
@@ -317,71 +453,91 @@ def build_sales_report(params):
 
             "quantity": quantity,
 
-            "gross_amount": item_gross,
+            "gross_amount": str(item_gross),
 
-            "product_discount": item_product_discount,
+            "product_discount": str(
+                item_product_discount
+            ),
 
-            "coupon_discount": item_coupon_discount,
+            "coupon_discount": str(
+                item_coupon_discount
+            ),
 
-            "total_discount": item_total_discount,
+            "total_discount": str(
+                item_total_discount
+            ),
 
-            "net_sales": item_net_sales,
+            "net_sales": str(
+                item_net_sales
+            ),
         }
 
         item_rows.append(row)
 
     # ----------------------------------------------
     # PAGINATION
-    # Only table rows are paginated.
-    # Summary is calculated using all delivered items.
+    #
+    # Only delivered item table is paginated.
+    # Summary is NOT affected by pagination.
     # ----------------------------------------------
 
-    paginator = Paginator(
+    paginator = SalesReportPagination()
+
+    paginated_items = paginator.paginate_queryset(
         item_rows,
-        PAGE_SIZE
+        request
     )
 
-    current_page = paginator.get_page(
-        params.get("page", 1)
-    )
+    current_page = paginator.page
 
     # ----------------------------------------------
     # FINAL RESPONSE
     # ----------------------------------------------
 
     return {
+
         "period": period,
 
         "start_date": start_date.isoformat(),
 
         "end_date": end_date.isoformat(),
 
+        # ------------------------------------------
+        # SUMMARY
+        # ------------------------------------------
+
         "summary": {
-            "delivered_order_items": delivered_order_items_count,
+
+            "total_orders": total_orders,
 
             "pending_order_items": pending_order_items_count,
 
-            "total_sales": len(delivered_order_ids),
+            "completed_order_items": delivered_order_items_count,
 
             "gross_amount": str(gross_amount),
 
-            "product_discount": str(product_discount),
-
             "coupon_discount": str(coupon_discount),
+
+            "product_discount": str(product_discount),
 
             "total_discount": str(total_discount),
 
             "net_sales": str(net_sales),
         },
 
-        "pagination": {
-            "count": paginator.count,
+        # ------------------------------------------
+        # PAGINATION
+        # ------------------------------------------
 
-            "total_pages": paginator.num_pages,
+        "pagination": {
+
+            "count": current_page.paginator.count,
+
+            "total_pages": current_page.paginator.num_pages,
 
             "current_page": current_page.number,
 
-            "page_size": PAGE_SIZE,
+            "page_size": 5,
 
             "next": (
                 current_page.next_page_number()
@@ -396,7 +552,11 @@ def build_sales_report(params):
             ),
         },
 
-        "items": list(current_page.object_list),
+        # ------------------------------------------
+        # DELIVERED ORDER ITEMS
+        # ------------------------------------------
+
+        "items": paginated_items,
     }
 
 
@@ -413,7 +573,8 @@ class AdminSalesReportAPIView(APIView):
         try:
 
             report = build_sales_report(
-                request.query_params
+                request.query_params,
+                request
             )
 
             return Response(
@@ -424,7 +585,9 @@ class AdminSalesReportAPIView(APIView):
         except ValueError as error:
 
             return Response(
-                {"detail": str(error)},
+                {
+                    "detail": str(error)
+                },
                 status=status.HTTP_400_BAD_REQUEST
             )
 
@@ -436,6 +599,11 @@ class AdminSalesReportAPIView(APIView):
 
 
 
+class BestSellingProductPagination(PageNumberPagination):
+
+    page_size = 5
+    page_size_query_param = None
+    max_page_size = 5
 
 
 
@@ -980,6 +1148,27 @@ def get_best_selling_categories(delivered_items):
     return sorted_categories
 
 
+
+# --------------------------------------------------
+# ALL-TIME DELIVERED ITEM QUERY
+# --------------------------------------------------
+
+def get_all_time_delivered_items():
+
+    return (
+        OrderItem.objects
+        .filter(
+            status="Delivered",
+            delivered_at__isnull=False
+        )
+        .select_related(
+            "order",
+            "product",
+            "product__category"
+        )
+        .prefetch_related("product__images")
+        .order_by("delivered_at")
+    )
 # --------------------------------------------------
 # ADMIN DASHBOARD API
 # --------------------------------------------------
@@ -1001,6 +1190,21 @@ class AdminDashboardAPIView(APIView):
                     start_date,
                     end_date
                 )
+            )
+            # All-time items for Best Selling sections
+            all_time_delivered_items = list(
+                get_all_time_delivered_items()
+            )
+
+            best_selling_products = get_best_selling_products(
+                    all_time_delivered_items
+                )
+
+            product_pagination = BestSellingProductPagination()
+
+            paginated_products = product_pagination.paginate_queryset(
+                best_selling_products,
+                request
             )
 
             response_data = {
@@ -1030,12 +1234,13 @@ class AdminDashboardAPIView(APIView):
                 ),
 
                 # Fourth row
-                "best_selling_products": get_best_selling_products(
-                    delivered_items
-                ),
+                "best_selling_products": {
+                        "count": len(best_selling_products),
+                        "results": paginated_products,
+                    },
 
                 "best_selling_categories": get_best_selling_categories(
-                    delivered_items
+                    all_time_delivered_items
                 ),
             }
 

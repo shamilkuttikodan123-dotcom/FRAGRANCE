@@ -950,8 +950,9 @@
 .returns-pagination-buttons {
     display: flex;
     align-items: center;
-
+    justify-content: center;
     gap: 13px;
+    width: 100%;
 }
 
 .returns-pagination-buttons span {

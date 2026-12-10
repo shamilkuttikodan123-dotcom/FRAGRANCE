@@ -337,9 +337,9 @@ class AdminProductCreateSerializer(serializers.ModelSerializer):
 
         value = value.strip()
 
-        if not re.fullmatch(r'[A-Za-z]+(?: [A-Za-z]+)*', value):
+        if not re.fullmatch(r'[A-Za-z]+(?:[ \-–]+[A-Za-z]+)*', value):
             raise serializers.ValidationError(
-                'Product name must contain letters only.'
+                'Product name must contain letters, spaces, and hyphens only.'
             )
         if len(value) < 3:
             raise serializers.ValidationError(
@@ -619,9 +619,9 @@ class AdminProductEditSerializer(serializers.ModelSerializer):
                 'Product name must contain at least 3 characters.'
             )
 
-        if not re.fullmatch(r'[A-Za-z]+(?: [A-Za-z]+)*', value):
+        if not re.fullmatch(r'[A-Za-z]+(?:[ \-–]+[A-Za-z]+)*', value):
             raise serializers.ValidationError(
-                'Product name must contain letters only.'
+                'Product name must contain letters, spaces, and hyphens only.'
             )
 
         return value

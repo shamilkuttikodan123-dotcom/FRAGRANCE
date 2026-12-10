@@ -228,18 +228,28 @@
    SUMMARY CARDS
 ========================================= */
 
+/* =========================================
+   SUMMARY CARDS
+========================================= */
+
 .sales-summary-section {
     margin-bottom: 32px;
 }
 
 .sales-summary-grid {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(15, minmax(0, 1fr));
     gap: 15px;
 }
 
+
+
+
+/* Common Card */
+
 .sales-summary-card {
     position: relative;
+    min-width: 0;
     min-height: 115px;
     padding: 19px;
     overflow: hidden;
@@ -250,18 +260,7 @@
 }
 
 .sales-summary-card:hover {
-    border-color: #8d742b;
-    transform: translateY(-2px);
-}
-
-.sales-summary-card::before {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 3px;
-    height: 100%;
-    background: #d4af37;
-    content: "";
+    transform: translateY(-3px);
 }
 
 .sales-summary-card p {
@@ -273,12 +272,232 @@
 
 .sales-summary-card h3 {
     margin: 0;
-    color: #f2ca50;
     font-size: 21px;
     font-weight: 700;
     overflow-wrap: anywhere;
 }
 
+/* First Row - Order Overview */
+
+.sales-summary-card.sales {
+    grid-column: 1 / span 5;
+    grid-row: 1;
+}
+
+.sales-summary-card.delivered {
+    grid-column: 6 / span 5;
+    grid-row: 1;
+}
+
+.sales-summary-card.pending {
+    grid-column: 11 / span 5;
+    grid-row: 1;
+}
+
+/* Normal Order Cards */
+
+.sales-summary-card.sales,
+.sales-summary-card.delivered,
+.sales-summary-card.pending {
+    border-color: #494449;
+}
+
+.sales-summary-card.sales::before,
+.sales-summary-card.delivered::before,
+.sales-summary-card.pending::before {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 3px;
+    height: 100%;
+    background: #d4af37;
+    content: "";
+}
+
+.sales-summary-card.sales h3,
+.sales-summary-card.delivered h3,
+.sales-summary-card.pending h3 {
+    color: #f2ca50;
+}
+
+/* Second Row - Gross Amount */
+
+.sales-summary-card.gross {
+    grid-column: 1 / span 3;
+    grid-row: 2;
+    background: #1c1b1c;
+border-color: #373437;
+    min-height: 130px;
+}
+
+.sales-summary-card.gross::before {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 4px;
+    height: 100%;
+    background: #f2ca50;
+    content: "";
+}
+
+.sales-summary-card.gross p {
+    color: #d4af37;
+}
+
+.sales-summary-card.gross h3 {
+    color: #f2ca50;
+    font-size: 23px;
+}
+
+/* Discount Cards - Red Shades */
+
+.sales-summary-card.coupon-discount {
+    grid-column: 4 / span 3;
+    grid-row: 2;
+}
+
+.sales-summary-card.product-discount {
+    grid-column: 7 / span 3;
+    grid-row: 2;
+}
+
+.sales-summary-card.total-discount {
+    grid-column: 10 / span 3;
+    grid-row: 2;
+    background: #1c1b1c;
+    border-color: #373437;
+}
+
+.sales-summary-card.coupon-discount,
+.sales-summary-card.product-discount {
+        background: #1c1b1c;
+    border-color: #373437;
+}
+
+.sales-summary-card.coupon-discount::before,
+.sales-summary-card.product-discount::before,
+.sales-summary-card.total-discount::before {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 3px;
+    height: 100%;
+    background: #d65b63;
+    content: "";
+}
+
+.sales-summary-card.coupon-discount h3,
+.sales-summary-card.product-discount h3,
+.sales-summary-card.total-discount h3 {
+    color: #ff7777;
+}
+
+.sales-summary-card.coupon-discount p,
+.sales-summary-card.product-discount p,
+.sales-summary-card.total-discount p {
+    color: #d99a9e;
+}
+
+/* Net Sales - Green Shade */
+
+.sales-summary-card.net-sales {
+    grid-column: 13 / span 3;
+    grid-row: 2;
+    min-height: 130px;
+    background: #1c1b1c;
+border-color: #373437;
+}
+
+.sales-summary-card.net-sales::before {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 4px;
+    height: 100%;
+    background: #4caf75;
+    content: "";
+}
+
+.sales-summary-card.net-sales p {
+    color: #8bc9a0;
+}
+
+.sales-summary-card.net-sales h3 {
+    color: #65d68d;
+    font-size: 23px;
+}
+
+
+
+
+/* =========================================
+   RESPONSIVE SUMMARY
+========================================= */
+
+@media (max-width: 1100px) {
+    .sales-summary-grid {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+
+    .sales-summary-card.sales {
+        grid-column: 1 / span 2;
+        grid-row: 1;
+    }
+
+    .sales-summary-card.delivered {
+        grid-column: 3 / span 2;
+        grid-row: 1;
+    }
+
+    .sales-summary-card.pending {
+        grid-column: 5 / span 2;
+        grid-row: 1;
+    }
+
+    .sales-summary-card.gross {
+        grid-column: 1 / span 3;
+        grid-row: 2;
+    }
+
+    .sales-summary-card.coupon-discount {
+        grid-column: 4 / span 3;
+        grid-row: 2;
+    }
+
+    .sales-summary-card.product-discount {
+        grid-column: 1 / span 2;
+        grid-row: 3;
+    }
+
+    .sales-summary-card.total-discount {
+        grid-column: 3 / span 2;
+        grid-row: 3;
+    }
+
+    .sales-summary-card.net-sales {
+        grid-column: 5 / span 2;
+        grid-row: 3;
+    }
+}
+
+@media (max-width: 600px) {
+    .sales-summary-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .sales-summary-card.sales,
+    .sales-summary-card.delivered,
+    .sales-summary-card.pending,
+    .sales-summary-card.gross,
+    .sales-summary-card.coupon-discount,
+    .sales-summary-card.product-discount,
+    .sales-summary-card.total-discount,
+    .sales-summary-card.net-sales {
+        grid-column: 1;
+        grid-row: auto;
+        min-height: 100px;
+    }
+}
 
 /* =========================================
    SALES DETAILS TABLE
@@ -366,51 +585,43 @@
    PAGINATION
 ========================================= */
 
+/* =========================================
+   PAGINATION
+========================================= */
+
 .sales-pagination {
     display: flex;
-    justify-content: space-between;
+    justify-content: center;
     align-items: center;
-    gap: 15px;
-    flex-wrap: wrap;
+    width: 100%;
     padding-top: 20px;
-}
-
-.sales-pagination p {
-    margin: 0;
-    color: #aaa5a7;
-    font-size: 12px;
 }
 
 .sales-pagination-buttons {
     display: flex;
+    justify-content: center;
     align-items: center;
-    gap: 6px;
 }
 
 .sales-pagination-buttons button {
-    min-width: 34px;
-    height: 34px;
-    padding: 0 10px;
+    min-width: 85px;
+    height: 36px;
+    padding: 0 14px;
     border: 1px solid #494449;
     border-radius: 5px;
     background: transparent;
     color: #d3ced0;
     font-family: inherit;
     font-size: 11px;
+    font-weight: 600;
     cursor: pointer;
     transition: 0.2s ease;
 }
 
 .sales-pagination-buttons button:hover:not(:disabled) {
-    border-color: #d4af37;
-    color: #f2ca50;
-}
-
-.sales-pagination-buttons button.active {
     background: #d4af37;
     border-color: #d4af37;
     color: #131314;
-    font-weight: 700;
 }
 
 .sales-pagination-buttons button:disabled {
@@ -418,6 +629,27 @@
     cursor: not-allowed;
 }
 
+.sales-page-info {
+    min-width: 85px;
+    color: #f2ca50;
+    font-size: 12px;
+    font-weight: 600;
+    text-align: center;
+    white-space: nowrap;
+}
+
+
+/* Responsive */
+
+@media (max-width: 480px) {
+    .sales-pagination-buttons {
+        gap: 8px;
+    }
+
+    .sales-pagination-buttons button {
+        min-width: 75px;
+    }
+}
 
 /* =========================================
    ERROR MESSAGES
@@ -531,4 +763,33 @@
         flex-wrap: wrap;
     }
 
+}
+/* =========================================
+   SALES TABLE SCROLLBAR
+========================================= */
+
+.sales-table-wrapper {
+    scrollbar-width: thin;
+    scrollbar-color: #d4af37 #292729;
+}
+
+/* Chrome, Edge, Safari */
+
+.sales-table-wrapper::-webkit-scrollbar {
+    height: 8px;
+}
+
+.sales-table-wrapper::-webkit-scrollbar-track {
+    background: #292729;
+    border-radius: 10px;
+}
+
+.sales-table-wrapper::-webkit-scrollbar-thumb {
+    background: #d4af37;
+    border-radius: 10px;
+    border: 2px solid #292729;
+}
+
+.sales-table-wrapper::-webkit-scrollbar-thumb:hover {
+    background: #f2ca50;
 }

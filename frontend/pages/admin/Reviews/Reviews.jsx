@@ -475,13 +475,7 @@ const [selectedReview, setSelectedReview] = useState(null);
 
                 <div className="reviews-pagination">
 
-                    <p>
-                        Showing {((page - 1) * pageSize) + 1}
-                        {" - "}
-                        {Math.min(page * pageSize, count)}
-                        {" of "}
-                        {count} reviews
-                    </p>
+                    
 
 
                     <div className="reviews-pagination-buttons">

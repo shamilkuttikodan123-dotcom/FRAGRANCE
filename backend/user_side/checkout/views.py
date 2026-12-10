@@ -25,7 +25,8 @@ from user_side.Address_book.models import Address
 
 from admin_side.products.models import Product, ProductSize
 from user_side.authentication.permission import IsCustomUser
-
+from datetime import timedelta
+from django.utils import timezone
 from django.conf import settings
 from django.db import transaction
 import razorpay
@@ -1986,10 +1987,21 @@ class CreateRazorpayOrderAPIView(APIView):
                 # ---------------------------------
 
                 order.razorpay_order_id = razorpay_order['id']
+                order.payment_expires_at = (
+                    timezone.now()
+                    + timedelta(
+                        minutes=getattr(
+                            settings,
+                            'PAYMENT_EXPIRY_MINUTES',
+                            5
+                        )
+                    )
+                )
 
                 order.save(
                     update_fields=[
                         'razorpay_order_id',
+                        'payment_expires_at',
                         'updated_at'
                     ]
                 )
@@ -2701,9 +2713,21 @@ class RetryRazorpayPaymentAPIView(APIView):
                 # 7. Save New Razorpay Order ID
 
                 order.razorpay_order_id = razorpay_order['id']
+                order.payment_expires_at = (
+                    timezone.now()
+                    + timedelta(
+                        minutes=getattr(
+                            settings,
+                            'PAYMENT_EXPIRY_MINUTES',
+                            5
+                        )
+                    )
+                )
+
 
                 order.save(update_fields=[
                     'razorpay_order_id',
+                    'payment_expires_at',
                     'updated_at'
                 ])
 

@@ -911,13 +911,12 @@
     color: var(--orders-red) !important;
 }
 
-.orders-status-badge.refunded {
+.orders-status-badge.refunded,
+.orders-status-badge.partially-refunded {
     background: var(--orders-purple-bg) !important;
     border-color: rgba(185, 154, 232, 0.35) !important;
     color: var(--orders-purple) !important;
 }
-
-
 /* =========================================================
    32. PAYMENT METHOD
 ========================================================= */
@@ -1029,9 +1028,10 @@
 .orders-pagination-actions {
     display: flex;
     align-items: center;
+    justify-content: center;
     gap: 13px;
+    width: 100%;
 }
-
 .orders-pagination-actions span {
     color: var(--orders-muted);
     font-size: 11px;

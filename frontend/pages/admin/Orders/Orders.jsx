@@ -142,9 +142,7 @@ function Orders() {
       <div className="orders-header">
 
         <div>
-          <p className="orders-breadcrumb">
-            Admin / Management
-          </p>
+         
 
           <h1>Order Management</h1>
 

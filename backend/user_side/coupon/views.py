@@ -6,7 +6,7 @@ from rest_framework.permissions import AllowAny
 from rest_framework import status
 
 from admin_side.coupons.models import Coupon
-
+from django.utils import timezone
 from .serializers import UserCouponSerializer,UserReferralHistorySerializer
 from decimal import Decimal
 from rest_framework.pagination import PageNumberPagination
@@ -30,11 +30,11 @@ class UserAvailableCouponsAPIView(APIView):
     def get(self, request):
 
         coupons = Coupon.objects.filter(
-            status=Coupon.Status.ACTIVE
+            status=Coupon.Status.ACTIVE,
+            expiry_date__gt=timezone.now()
         ).filter(
             Q(usage_limit__isnull=True) |
-            Q(used_count__lt=F("usage_limit")) |
-            Q(used_count__gte=F("usage_limit"))
+            Q(used_count__lt=F("usage_limit"))
         ).order_by("-created_at")
 
         serializer = UserCouponSerializer(

@@ -131,6 +131,10 @@ const initialState = {
     dashboardLoading: false,
     dashboardError: null,
 
+    // Best Selling Products Pagination
+    productsPaginationLoading: false,
+    productsPaginationError: null,
+
 };
 
 
@@ -171,6 +175,8 @@ const dashboardSlice = createSlice({
             state.dashboardData = null;
             state.dashboardError = null;
             state.dashboardLoading = false;
+            state.productsPaginationLoading = false;
+            state.productsPaginationError = null;
 
         },
 
@@ -222,12 +228,24 @@ const dashboardSlice = createSlice({
             // ADMIN DASHBOARD
             // =================================
 
+       
             .addCase(
                 fetchAdminDashboard.pending,
-                (state) => {
+                (state, action) => {
 
-                    state.dashboardLoading = true;
-                    state.dashboardError = null;
+                    if (action.meta.arg?.page !== undefined) {
+
+                        // Product pagination loading only
+                        state.productsPaginationLoading = true;
+                        state.productsPaginationError = null;
+
+                    } else {
+
+                        // Full dashboard loading
+                        state.dashboardLoading = true;
+                        state.dashboardError = null;
+
+                    }
 
                 }
             )
@@ -236,9 +254,26 @@ const dashboardSlice = createSlice({
                 fetchAdminDashboard.fulfilled,
                 (state, action) => {
 
-                    state.dashboardLoading = false;
-                    state.dashboardData = action.payload;
-                    state.dashboardError = null;
+                    if (action.meta.arg?.page !== undefined) {
+
+                        // Update only Best Selling Products
+                        state.dashboardData = {
+                            ...state.dashboardData,
+                            best_selling_products:
+                                action.payload.best_selling_products,
+                        };
+
+                        state.productsPaginationLoading = false;
+                        state.productsPaginationError = null;
+
+                    } else {
+
+                        // Update complete dashboard
+                        state.dashboardLoading = false;
+                        state.dashboardData = action.payload;
+                        state.dashboardError = null;
+
+                    }
 
                 }
             )
@@ -247,10 +282,21 @@ const dashboardSlice = createSlice({
                 fetchAdminDashboard.rejected,
                 (state, action) => {
 
-                    state.dashboardLoading = false;
+                    if (action.meta.arg?.page !== undefined) {
 
-                    state.dashboardError =
-                        action.payload || "Failed to fetch dashboard.";
+                        state.productsPaginationLoading = false;
+
+                        state.productsPaginationError =
+                            action.payload || "Failed to fetch products.";
+
+                    } else {
+
+                        state.dashboardLoading = false;
+
+                        state.dashboardError =
+                            action.payload || "Failed to fetch dashboard.";
+
+                    }
 
                 }
             );

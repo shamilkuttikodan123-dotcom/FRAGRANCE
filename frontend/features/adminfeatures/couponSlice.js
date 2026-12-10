@@ -44,6 +44,9 @@ export const fetchAdminCoupons = createAsyncThunk(
             if (params.status) {
                 queryParams.append("status", params.status);
             }
+            if (params.condition) {
+                        queryParams.append("condition", params.condition);
+                    }
 
             const queryString = queryParams.toString();
 

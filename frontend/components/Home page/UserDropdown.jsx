@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useDispatch } from "react-redux";
 import { logout } from "../../features/user/authSlice";
@@ -16,6 +16,25 @@ import "./UserDropdown.css";
 
 function UserDropdown() {
     const [isOpen, setIsOpen] = useState(false);
+
+    const dropdownRef = useRef(null);
+
+useEffect(() => {
+    const handleOutsideClick = (event) => {
+        if (
+            dropdownRef.current &&
+            !dropdownRef.current.contains(event.target)
+        ) {
+            setIsOpen(false);
+        }
+    };
+
+    document.addEventListener("mousedown", handleOutsideClick);
+
+    return () => {
+        document.removeEventListener("mousedown", handleOutsideClick);
+    };
+}, []);
 
 
     const menuItems = [
@@ -57,7 +76,7 @@ function UserDropdown() {
     ];
 
     return (
-        <div className="user-dropdown-container">
+        <div className="user-dropdown-container" ref={dropdownRef}>
 
             {/* User Icon */}
             <button

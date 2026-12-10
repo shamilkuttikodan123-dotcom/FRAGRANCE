@@ -1039,3 +1039,42 @@
         transform: none;
     }
 }
+/* Best Selling Products Pagination */
+
+.best-selling-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    padding: 18px 10px 5px;
+    border-top: 1px solid rgba(212, 175, 55, 0.15);
+    margin-top: 15px;
+}
+
+.best-selling-pagination button {
+    background: #1c1b1c;
+    color: #d4af37;
+    border: 1px solid #d4af37;
+    border-radius: 6px;
+    padding: 8px 16px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.best-selling-pagination button:hover:not(:disabled) {
+    background: #d4af37;
+    color: #131314;
+}
+
+.best-selling-pagination button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.best-selling-pagination span {
+    color: #e5e2e3;
+    font-size: 13px;
+    white-space: nowrap;
+}

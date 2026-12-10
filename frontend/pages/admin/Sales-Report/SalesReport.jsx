@@ -1,9 +1,9 @@
 
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 
-
 import { fetchAdminSalesReport } from "../../../features/adminfeatures/adminDashboardSlice";
+
 import {
     downloadSalesReportPDF,
     downloadSalesReportExcel,
@@ -12,31 +12,47 @@ import {
 import "./SalesReport.css";
 
 
+// ========================================
+// DATE HELPERS
+// ========================================
+
 const getToday = () => {
+
     const today = new Date();
 
     const year = today.getFullYear();
+
     const month = String(today.getMonth() + 1).padStart(2, "0");
+
     const day = String(today.getDate()).padStart(2, "0");
 
     return `${year}-${month}-${day}`;
+
 };
 
 
 const getCurrentMonth = () => getToday().slice(0, 7);
 
+
 const getCurrentYear = () => new Date().getFullYear().toString();
 
 
+// ========================================
+// FORMAT HELPERS
+// ========================================
+
 const formatCurrency = (value) => {
+
     return `₹${Number(value || 0).toLocaleString("en-IN", {
         minimumFractionDigits: 2,
         maximumFractionDigits: 2,
     })}`;
+
 };
 
 
 const formatDate = (value) => {
+
     if (!value) return "-";
 
     const date = new Date(`${value}T00:00:00`);
@@ -48,22 +64,34 @@ const formatDate = (value) => {
         month: "short",
         year: "numeric",
     });
+
 };
 
 
 const formatLabel = (value) => {
+
     if (!value) return "-";
 
-    return value
+    return String(value)
         .replaceAll("_", " ")
         .toLowerCase()
         .replace(/\b\w/g, (char) => char.toUpperCase());
+
 };
 
+
+// ========================================
+// COMPONENT
+// ========================================
 
 function SalesReport() {
 
     const dispatch = useDispatch();
+
+
+    // ====================================
+    // REDUX STATE
+    // ====================================
 
     const {
         salesReport,
@@ -72,13 +100,15 @@ function SalesReport() {
     } = useSelector((state) => state.dashboard);
 
 
-    // ------------------------------------------
+    // ====================================
     // FILTER STATES
-    // ------------------------------------------
+    // ====================================
 
     const [period, setPeriod] = useState("daily");
 
-    const [selectedDate, setSelectedDate] = useState(getToday());
+    const [selectedDate, setSelectedDate] = useState(
+        getToday()
+    );
 
     const [selectedMonth, setSelectedMonth] = useState(
         getCurrentMonth()
@@ -88,16 +118,25 @@ function SalesReport() {
         getCurrentYear()
     );
 
-    const [startDate, setStartDate] = useState(getToday());
+    const [startDate, setStartDate] = useState(
+        getToday()
+    );
 
-    const [endDate, setEndDate] = useState(getToday());
+    const [endDate, setEndDate] = useState(
+        getToday()
+    );
+
+
+    // ====================================
+    // PAGINATION STATE
+    // ====================================
 
     const [currentPage, setCurrentPage] = useState(1);
 
 
-    // ------------------------------------------
+    // ====================================
     // LOCAL STATES
-    // ------------------------------------------
+    // ====================================
 
     const [filterError, setFilterError] = useState("");
 
@@ -106,15 +145,15 @@ function SalesReport() {
     const [exportError, setExportError] = useState("");
 
 
-    // ------------------------------------------
+    // ====================================
     // BUILD FILTER PARAMETERS
-    // ------------------------------------------
+    // ====================================
 
-    const getFilterParams = useCallback(() => {
+    const getFilterParams = (page = 1) => {
 
         const params = {
             period,
-            page: currentPage,
+            page,
         };
 
         if (period === "daily" || period === "weekly") {
@@ -132,61 +171,36 @@ function SalesReport() {
         } else if (period === "custom") {
 
             params.start_date = startDate;
+
             params.end_date = endDate;
 
         }
 
         return params;
 
-    }, [
-        period,
-        currentPage,
-        selectedDate,
-        selectedMonth,
-        selectedYear,
-        startDate,
-        endDate,
-    ]);
+    };
 
 
-    // ------------------------------------------
-    // FETCH REPORT
-    // ------------------------------------------
+    // ====================================
+    // INITIAL REPORT FETCH
+    // ====================================
 
-    const fetchReport = useCallback(async () => {
-
-        try {
-
-            setFilterError("");
-
-            await dispatch(
-                fetchAdminSalesReport(getFilterParams())
-            ).unwrap();
-
-        } catch (error) {
-
-            setFilterError(
-                typeof error === "string"
-                    ? error
-                    : "Unable to fetch sales report."
-            );
-
-        }
-
-    }, [dispatch, getFilterParams]);
-
-
-    // Initial report
     useEffect(() => {
 
-        fetchReport();
+        dispatch(
+            fetchAdminSalesReport({
+                period: "daily",
+                date: getToday(),
+                page: 1,
+            })
+        );
 
-    }, [fetchReport]);
+    }, [dispatch]);
 
 
-    // ------------------------------------------
-    // FILTER PERIOD CHANGE
-    // ------------------------------------------
+    // ====================================
+    // PERIOD CHANGE
+    // ====================================
 
     const handlePeriodChange = (newPeriod) => {
 
@@ -201,11 +215,49 @@ function SalesReport() {
     };
 
 
-    // ------------------------------------------
-    // APPLY FILTER
-    // ------------------------------------------
+    // ====================================
+    // FILTER VALIDATION
+    // ====================================
 
-    const handleApplyFilter = () => {
+    const validateFilters = () => {
+
+        if (
+            (period === "daily" || period === "weekly") &&
+            !selectedDate
+        ) {
+
+            setFilterError("Please select a date.");
+
+            return false;
+
+        }
+
+        if (period === "monthly" && !selectedMonth) {
+
+            setFilterError("Please select a month.");
+
+            return false;
+
+        }
+
+        if (period === "yearly") {
+
+            const year = Number(selectedYear);
+
+            if (
+                !selectedYear ||
+                !Number.isInteger(year) ||
+                year < 2000 ||
+                year > 2100
+            ) {
+
+                setFilterError("Please enter a valid year between 2000 and 2100.");
+
+                return false;
+
+            }
+
+        }
 
         if (period === "custom") {
 
@@ -215,7 +267,8 @@ function SalesReport() {
                     "Please select both start date and end date."
                 );
 
-                return;
+                return false;
+
             }
 
             if (startDate > endDate) {
@@ -224,103 +277,135 @@ function SalesReport() {
                     "Start date cannot be after end date."
                 );
 
-                return;
+                return false;
+
+            }
+
+            const start = new Date(`${startDate}T00:00:00`);
+
+            const end = new Date(`${endDate}T00:00:00`);
+
+            const difference = Math.floor(
+                (end - start) / (1000 * 60 * 60 * 24)
+            );
+
+            if (difference > 3660) {
+
+                setFilterError(
+                    "Selected date range cannot exceed 3660 days."
+                );
+
+                return false;
+
             }
 
         }
 
-        if (
-            (period === "daily" || period === "weekly") &&
-            !selectedDate
-        ) {
+        setFilterError("");
 
-            setFilterError("Please select a date.");
-
-            return;
-        }
-
-        if (period === "monthly" && !selectedMonth) {
-
-            setFilterError("Please select a month.");
-
-            return;
-        }
-
-        if (period === "yearly" && !selectedYear) {
-
-            setFilterError("Please select a year.");
-
-            return;
-        }
-
-        setCurrentPage(1);
-
-        // Fetch page 1 with selected filters
-        dispatch(
-            fetchAdminSalesReport({
-                ...getFilterParams(),
-                page: 1,
-            })
-        );
+        return true;
 
     };
 
 
-    // ------------------------------------------
-    // PAGINATION
-    // ------------------------------------------
+    // ====================================
+    // APPLY FILTER
+    // ====================================
 
-    const handlePageChange = (page) => {
+    const handleApplyFilter = async () => {
+
+        if (!validateFilters()) return;
+
+        setCurrentPage(1);
+
+        setExportError("");
+
+        try {
+
+            await dispatch(
+                fetchAdminSalesReport(
+                    getFilterParams(1)
+                )
+            ).unwrap();
+
+        } catch {
+
+            // Redux handles the API error.
+
+        }
+
+    };
+
+
+    // ====================================
+    // PAGINATION
+    // ====================================
+
+    const handlePageChange = async (page) => {
+
+        const totalPages = salesReport?.pagination?.total_pages || 0;
 
         if (
             !page ||
             page < 1 ||
-            page > (salesReport?.pagination?.total_pages || 1)
+            page > totalPages ||
+            page === currentPage ||
+            salesReportLoading
         ) {
             return;
         }
 
-        setCurrentPage(page);
+        try {
 
-        dispatch(
-            fetchAdminSalesReport({
-                ...getFilterParams(),
-                page,
-            })
-        );
+            await dispatch(
+                fetchAdminSalesReport(
+                    getFilterParams(page)
+                )
+            ).unwrap();
+
+            setCurrentPage(page);
+
+        } catch {
+
+            // Keep the current page if the request fails.
+
+        }
 
     };
 
 
-    // ------------------------------------------
-    // FETCH ALL RECORDS FOR EXPORT
-    // Backend returns only 5 rows per page.
-    // Fetch all pages before exporting.
-    // ------------------------------------------
+    // ====================================
+    // FETCH ALL ITEMS FOR EXPORT
+    //
+    // Backend page_size = 5.
+    // Fetch every page for complete export.
+    // ====================================
 
     const fetchAllReportItems = async () => {
 
         const firstPage = await dispatch(
-            fetchAdminSalesReport({
-                ...getFilterParams(),
-                page: 1,
-            })
+            fetchAdminSalesReport(
+                getFilterParams(1)
+            )
         ).unwrap();
 
-        const allItems = [...(firstPage.items || [])];
+        const allItems = [
+            ...(firstPage.items || [])
+        ];
 
         const totalPages = firstPage.pagination?.total_pages || 1;
 
         for (let page = 2; page <= totalPages; page++) {
 
             const response = await dispatch(
-                fetchAdminSalesReport({
-                    ...getFilterParams(),
-                    page,
-                })
+                fetchAdminSalesReport(
+                    getFilterParams(page)
+                )
             ).unwrap();
 
-            allItems.push(...(response.items || []));
+            allItems.push(
+                ...(response.items || [])
+            );
 
         }
 
@@ -332,9 +417,9 @@ function SalesReport() {
     };
 
 
-    // ------------------------------------------
+    // ====================================
     // PDF EXPORT
-    // ------------------------------------------
+    // ====================================
 
     const handlePDFExport = async () => {
 
@@ -365,9 +450,9 @@ function SalesReport() {
     };
 
 
-    // ------------------------------------------
+    // ====================================
     // EXCEL EXPORT
-    // ------------------------------------------
+    // ====================================
 
     const handleExcelExport = async () => {
 
@@ -398,19 +483,19 @@ function SalesReport() {
     };
 
 
-    // ------------------------------------------
+    // ====================================
     // SUMMARY DATA
-    // ------------------------------------------
+    // ====================================
 
     const summary = salesReport?.summary || {};
 
-    const summaryCards = useMemo(() => [
+    const summaryCards = [
 
         {
-            title: "Delivered Order Items",
-            value: summary.delivered_order_items ?? 0,
+            title: "Total Orders",
+            value: summary.total_orders ?? 0,
             type: "number",
-            className: "delivered",
+            className: "sales",
         },
 
         {
@@ -421,10 +506,10 @@ function SalesReport() {
         },
 
         {
-            title: "Total Sales",
-            value: summary.total_sales ?? 0,
+            title: "Delivered Order Items",
+            value: summary.completed_order_items ?? 0,
             type: "number",
-            className: "sales",
+            className: "delivered",
         },
 
         {
@@ -435,17 +520,17 @@ function SalesReport() {
         },
 
         {
-            title: "Product Discount",
-            value: summary.product_discount ?? 0,
-            type: "currency",
-            className: "product-discount",
-        },
-
-        {
             title: "Coupon Discount",
             value: summary.coupon_discount ?? 0,
             type: "currency",
             className: "coupon-discount",
+        },
+
+        {
+            title: "Product Discount",
+            value: summary.product_discount ?? 0,
+            type: "currency",
+            className: "product-discount",
         },
 
         {
@@ -462,16 +547,16 @@ function SalesReport() {
             className: "net-sales",
         },
 
-    ], [summary]);
+    ];
 
 
-    // ------------------------------------------
-    // PAGINATION DETAILS
-    // ------------------------------------------
+    // ====================================
+    // PAGINATION DATA
+    // ====================================
 
     const pagination = salesReport?.pagination || {};
 
-    const totalPages = pagination.total_pages || 1;
+    const totalPages = pagination.total_pages || 0;
 
     const pageNumbers = Array.from(
         { length: totalPages },
@@ -479,32 +564,38 @@ function SalesReport() {
     );
 
 
-    // ------------------------------------------
+    // ====================================
     // TABLE DATA
-    // ------------------------------------------
+    // ====================================
 
     const items = salesReport?.items || [];
 
 
-    // ------------------------------------------
+    // ====================================
     // RENDER
-    // ------------------------------------------
+    // ====================================
 
     return (
 
         <div className="sales-report-page">
 
-            {/* PAGE HEADER */}
+
+            {/* =================================
+                PAGE HEADER
+            ================================= */}
 
             <div className="sales-report-header">
 
                 <div>
+
                     <h1>Sales Report</h1>
 
                     <p>
-                        View and analyze delivered sales performance.
+                        View and analyze your store sales performance.
                     </p>
+
                 </div>
+
 
                 <div className="sales-report-export-actions">
 
@@ -518,10 +609,13 @@ function SalesReport() {
                             !salesReport
                         }
                     >
+
                         {exportLoading
                             ? "Preparing..."
                             : "Export PDF"}
+
                     </button>
+
 
                     <button
                         type="button"
@@ -533,9 +627,11 @@ function SalesReport() {
                             !salesReport
                         }
                     >
+
                         {exportLoading
                             ? "Preparing..."
                             : "Export Excel"}
+
                     </button>
 
                 </div>
@@ -543,9 +639,13 @@ function SalesReport() {
             </div>
 
 
-            {/* DATE FILTER BAR */}
+
+            {/* =================================
+                FILTER BAR
+            ================================= */}
 
             <section className="sales-filter-section">
+
 
                 <div className="sales-filter-tabs">
 
@@ -554,7 +654,7 @@ function SalesReport() {
                         { label: "Weekly", value: "weekly" },
                         { label: "Monthly", value: "monthly" },
                         { label: "Yearly", value: "yearly" },
-                        { label: "Custom Date Range", value: "custom" },
+                        { label: "Custom", value: "custom" },
                     ].map((filter) => (
 
                         <button
@@ -567,7 +667,9 @@ function SalesReport() {
                             }
                             onClick={() => handlePeriodChange(filter.value)}
                         >
+
                             {filter.label}
+
                         </button>
 
                     ))}
@@ -575,19 +677,24 @@ function SalesReport() {
                 </div>
 
 
+
                 {/* FILTER INPUTS */}
 
                 <div className="sales-filter-controls">
+
 
                     {(period === "daily" || period === "weekly") && (
 
                         <div className="sales-filter-field">
 
                             <label>
+
                                 {period === "daily"
                                     ? "Select Date"
                                     : "Select a Date in the Week"}
+
                             </label>
+
 
                             <input
                                 type="date"
@@ -603,11 +710,13 @@ function SalesReport() {
                     )}
 
 
+
                     {period === "monthly" && (
 
                         <div className="sales-filter-field">
 
                             <label>Select Month</label>
+
 
                             <input
                                 type="month"
@@ -623,11 +732,13 @@ function SalesReport() {
                     )}
 
 
+
                     {period === "yearly" && (
 
                         <div className="sales-filter-field">
 
                             <label>Select Year</label>
+
 
                             <input
                                 type="number"
@@ -645,6 +756,7 @@ function SalesReport() {
                     )}
 
 
+
                     {period === "custom" && (
 
                         <>
@@ -652,6 +764,7 @@ function SalesReport() {
                             <div className="sales-filter-field">
 
                                 <label>Start Date</label>
+
 
                                 <input
                                     type="date"
@@ -665,9 +778,12 @@ function SalesReport() {
 
                             </div>
 
+
+
                             <div className="sales-filter-field">
 
                                 <label>End Date</label>
+
 
                                 <input
                                     type="date"
@@ -686,29 +802,41 @@ function SalesReport() {
                     )}
 
 
+
                     <button
                         type="button"
                         className="sales-apply-btn"
                         onClick={handleApplyFilter}
                         disabled={salesReportLoading}
                     >
-                        {salesReportLoading ? "Loading..." : "Apply Filter"}
+
+                        {salesReportLoading
+                            ? "Loading..."
+                            : "Apply Filter"}
+
                     </button>
 
                 </div>
 
+
+
                 {filterError && (
+
                     <p className="sales-error-message">
                         {filterError}
                     </p>
+
                 )}
 
             </section>
 
 
-            {/* ERROR MESSAGE */}
 
-            {salesReportError && !filterError && (
+            {/* =================================
+                API ERROR
+            ================================= */}
+
+            {salesReportError && (
 
                 <div className="sales-error-message sales-api-error">
                     {salesReportError}
@@ -717,7 +845,10 @@ function SalesReport() {
             )}
 
 
-            {/* EXPORT ERROR */}
+
+            {/* =================================
+                EXPORT ERROR
+            ================================= */}
 
             {exportError && (
 
@@ -728,29 +859,43 @@ function SalesReport() {
             )}
 
 
-            {/* SUMMARY CARDS */}
+
+            {/* =================================
+                SALES OVERVIEW
+            ================================= */}
 
             <section className="sales-summary-section">
+
 
                 <div className="sales-section-heading">
 
                     <div>
+
                         <h2>Sales Overview</h2>
 
                         <p>
                             Summary for the selected date range
                         </p>
+
                     </div>
 
+
                     {salesReport && (
+
                         <span className="sales-report-date-range">
+
                             {formatDate(salesReport.start_date)}
+
                             {" — "}
+
                             {formatDate(salesReport.end_date)}
+
                         </span>
+
                     )}
 
                 </div>
+
 
 
                 <div className="sales-summary-grid">
@@ -762,12 +907,17 @@ function SalesReport() {
                             key={card.title}
                         >
 
-                            <p>{card.title}</p>
+                            <p>
+                                {card.title}
+                            </p>
+
 
                             <h3>
+
                                 {card.type === "currency"
                                     ? formatCurrency(card.value)
                                     : Number(card.value).toLocaleString("en-IN")}
+
                             </h3>
 
                         </div>
@@ -779,132 +929,222 @@ function SalesReport() {
             </section>
 
 
-            {/* SALES DETAILS TABLE */}
+
+            {/* =================================
+                DELIVERED ORDER ITEMS
+            ================================= */}
 
             <section className="sales-details-section">
+
 
                 <div className="sales-section-heading">
 
                     <div>
-                        <h2>Sales Details</h2>
+
+                        <h2>Delivered Order Items</h2>
 
                         <p>
-                            Delivered order items within the selected period
+                            Delivered products within the selected period
                         </p>
+
                     </div>
 
+
                     {salesReport && (
+
                         <span className="sales-record-count">
+
                             {pagination.count || 0} Records
+
                         </span>
+
                     )}
 
                 </div>
 
 
+
+                {/* TABLE */}
+
                 <div className="sales-table-wrapper">
 
                     <table className="sales-details-table">
 
+
                         <thead>
 
                             <tr>
+
                                 <th>Order Number</th>
+
                                 <th>Customer Email</th>
+
                                 <th>Payment Method</th>
+
                                 <th>Delivery Date</th>
+
                                 <th>Product</th>
+
                                 <th>Size</th>
+
                                 <th>Quantity</th>
+
                                 <th>Gross Amount</th>
+
                                 <th>Product Discount</th>
+
                                 <th>Coupon Discount</th>
+
                                 <th>Total Discount</th>
+
                                 <th>Net Sales</th>
+
                             </tr>
 
                         </thead>
 
 
+
                         <tbody>
+
+
+                            {/* INITIAL LOADING */}
 
                             {salesReportLoading && !salesReport && (
 
                                 <tr>
-                                    <td colSpan="12" className="sales-table-message">
+
+                                    <td
+                                        colSpan="12"
+                                        className="sales-table-message"
+                                    >
+
                                         Loading sales report...
+
                                     </td>
+
                                 </tr>
 
                             )}
 
 
-                            {!salesReportLoading && items.length === 0 && (
+
+                            {/* EMPTY STATE */}
+
+                            {!salesReportLoading && salesReport && items.length === 0 && (
 
                                 <tr>
-                                    <td colSpan="12" className="sales-table-message">
-                                        No sales records found for this period.
+
+                                    <td
+                                        colSpan="12"
+                                        className="sales-table-message"
+                                    >
+
+                                        No delivered order items found for this period.
+
                                     </td>
+
                                 </tr>
 
                             )}
 
+
+
+                            {/* DELIVERED ITEMS */}
 
                             {items.map((item, index) => (
 
-                                <tr key={`${item.order_number}-${index}`}>
+                                <tr
+                                    key={`${item.order_number}-${item.product_name}-${index}`}
+                                >
 
                                     <td className="sales-order-number">
+
                                         {item.order_number || "-"}
+
                                     </td>
 
+
                                     <td>
+
                                         {item.customer_email || "-"}
+
                                     </td>
 
+
                                     <td>
+
                                         {formatLabel(item.payment_method)}
+
                                     </td>
 
+
                                     <td>
+
                                         {formatDate(item.delivered_date)}
+
                                     </td>
+
 
                                     <td className="sales-product-name">
+
                                         {item.product_name || "-"}
+
                                     </td>
 
+
                                     <td>
+
                                         {item.size || "-"}
+
                                     </td>
 
+
                                     <td>
+
                                         {item.quantity ?? 0}
+
                                     </td>
 
+
                                     <td>
+
                                         {formatCurrency(item.gross_amount)}
+
                                     </td>
 
+
                                     <td>
+
                                         {formatCurrency(item.product_discount)}
+
                                     </td>
 
+
                                     <td>
+
                                         {formatCurrency(item.coupon_discount)}
+
                                     </td>
 
+
                                     <td>
+
                                         {formatCurrency(item.total_discount)}
+
                                     </td>
+
 
                                     <td className="sales-net-amount">
+
                                         {formatCurrency(item.net_sales)}
+
                                     </td>
 
                                 </tr>
 
                             ))}
+
 
                         </tbody>
 
@@ -913,72 +1153,50 @@ function SalesReport() {
                 </div>
 
 
-                {/* PAGINATION */}
 
-                {pagination.count > 0 && (
+                {/* =================================
+                    PAGINATION
+                ================================= */}
 
-                    <div className="sales-pagination">
+               
 
-                        <p>
-                            Showing{" "}
-                            {((pagination.current_page - 1) * pagination.page_size) + 1}
-                            {" - "}
-                            {Math.min(
-                                pagination.current_page * pagination.page_size,
-                                pagination.count
-                            )}
-                            {" of "}
-                            {pagination.count} records
-                        </p>
+                    {pagination.count > 0 && (
+
+                        <div className="sales-pagination">
 
 
-                        <div className="sales-pagination-buttons">
-
-                            <button
-                                type="button"
-                                disabled={!pagination.previous || salesReportLoading}
-                                onClick={() => handlePageChange(
-                                    pagination.previous
-                                )}
-                            >
-                                Previous
-                            </button>
-
-
-                            {pageNumbers.map((page) => (
+                            <div className="sales-pagination-buttons">
 
                                 <button
                                     type="button"
-                                    key={page}
-                                    className={
-                                        pagination.current_page === page
-                                            ? "active"
-                                            : ""
+                                    disabled={
+                                        !pagination.previous ||
+                                        salesReportLoading
                                     }
-                                    disabled={salesReportLoading}
-                                    onClick={() => handlePageChange(page)}
+                                    onClick={() => handlePageChange(pagination.previous)}
                                 >
-                                    {page}
+                                    Previous
                                 </button>
 
-                            ))}
+                                <span className="sales-page-info">
+                                    Page {pagination.current_page} of {pagination.total_pages}
+                                </span>
+                                <button
+                                    type="button"
+                                    disabled={
+                                        !pagination.next ||
+                                        salesReportLoading
+                                    }
+                                    onClick={() => handlePageChange(pagination.next)}
+                                >
+                                    Next
+                                </button>
 
-
-                            <button
-                                type="button"
-                                disabled={!pagination.next || salesReportLoading}
-                                onClick={() => handlePageChange(
-                                    pagination.next
-                                )}
-                            >
-                                Next
-                            </button>
+                            </div>
 
                         </div>
 
-                    </div>
-
-                )}
+                    )}
 
             </section>
 

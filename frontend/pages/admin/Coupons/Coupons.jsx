@@ -40,7 +40,8 @@ const Coupons = () => {
 
     // LIST FILTER STATES
     const [search, setSearch] = useState("");
-    const [statusFilter, setStatusFilter] = useState("");
+    const [statusFilter, setStatusFilter] = useState("all");
+    const [conditionFilter, setConditionFilter] = useState("all");
     const [currentPage, setCurrentPage] = useState(1);
 
     // FORM STATES
@@ -79,15 +80,16 @@ const Coupons = () => {
 
     // FETCH COUPONS
     const refreshCoupons = useCallback(() => {
-        return dispatch(
-            fetchAdminCoupons({
-                page: currentPage,
-                page_size: PAGE_SIZE,
-                search: search.trim(),
-                status: statusFilter
-            })
-        );
-    }, [dispatch, currentPage, search, statusFilter]);
+    return dispatch(
+        fetchAdminCoupons({
+            page: currentPage,
+            page_size: PAGE_SIZE,
+            search: search.trim(),
+            status: statusFilter,
+            condition: conditionFilter
+        })
+    );
+    }, [dispatch, currentPage, search, statusFilter,conditionFilter]);
 
     // SEARCH / FILTER / PAGINATION FETCH
     useEffect(() => {
@@ -107,6 +109,11 @@ const Coupons = () => {
     // RESET PAGE WHEN STATUS FILTER CHANGES
     const handleStatusFilterChange = (value) => {
         setStatusFilter(value);
+        setCurrentPage(1);
+    };
+    // RESET PAGE WHEN CONDITION FILTER CHANGES
+    const handleConditionFilterChange = (value) => {
+        setConditionFilter(value);
         setCurrentPage(1);
     };
 
@@ -362,26 +369,35 @@ const Coupons = () => {
 
                     </div>
 
-                    <select
-                        className="coupon-status-filter"
-                        value={statusFilter}
-                        onChange={(event) =>
-                            handleStatusFilterChange(event.target.value)
-                        }
-                    >
-                        <option value="">
-                            All Status
-                        </option>
+                                                
+                            {/* STATUS FILTER */}
+                            <select
+                                className="coupon-status-filter"
+                                value={statusFilter}
+                                onChange={(event) =>
+                                    handleStatusFilterChange(event.target.value)
+                                }
+                            >
+                                <option value="all">All Status</option>
+                                <option value="active">Active</option>
+                                <option value="inactive">Inactive</option>
+                            </select>
 
-                        <option value="Active">
-                            Active
-                        </option>
+                            {/* CONDITION FILTER */}
+                            <select
+                                className="coupon-status-filter"
+                                value={conditionFilter}
+                                onChange={(event) =>
+                                    handleConditionFilterChange(event.target.value)
+                                }
+                            >
+                                <option value="all">All Conditions</option>
+                                <option value="expired">Expired</option>
+                                <option value="usage_limit_ended">
+                                    Usage Limit Ended
+                                </option>
+                            </select>
 
-                        <option value="Inactive">
-                            Inactive
-                        </option>
-
-                    </select>
 
                 </div>
 
@@ -555,13 +571,13 @@ const Coupons = () => {
                         </h3>
 
                         <p>
-                            {search || statusFilter
+                            {search ||  statusFilter !== "all" ||conditionFilter !== "all"
                                 ? "Try changing your search or status filter."
                                 : "Create your first coupon to offer discounts to customers."
                             }
                         </p>
 
-                        {!search && !statusFilter && (
+                        {!search &&  statusFilter === "all" && conditionFilter === "all" &&(
 
                             <button
                                 type="button"
@@ -582,14 +598,7 @@ const Coupons = () => {
 
                     <div className="coupons-pagination">
 
-                        <p>
-                            Showing{" "}
-                            {((currentPage - 1) * PAGE_SIZE) + 1}
-                            {" - "}
-                            {Math.min(currentPage * PAGE_SIZE, count)}
-                            {" of "}
-                            {count} coupons
-                        </p>
+                
 
                         <div className="coupon-pagination-controls">
 
@@ -602,7 +611,7 @@ const Coupons = () => {
                             </button>
 
                             <span>
-                                {currentPage} / {totalPages}
+                                Page {currentPage} of {totalPages}
                             </span>
 
                             <button

@@ -660,11 +660,7 @@ const Returns = () => {
 
                 {/* PAGINATION INFO */}
 
-                <div className="returns-pagination-info">
-
-                    Showing {startItem} - {endItem} of {count} requests
-
-                </div>
+               
 
 
                 {/* PAGINATION BUTTONS */}

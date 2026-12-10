@@ -139,6 +139,11 @@ class Order(models.Model):
         blank=True,
         unique=True
     )
+    payment_expires_at = models.DateTimeField(
+        null=True,
+        blank=True,
+        db_index=True
+    )
 
 
     class ReservationStatus(models.TextChoices):

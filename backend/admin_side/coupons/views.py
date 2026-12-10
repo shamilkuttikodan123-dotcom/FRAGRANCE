@@ -7,7 +7,7 @@ from rest_framework.response import Response
 from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.pagination import PageNumberPagination
-from django.db.models import Count, Q
+from django.db.models import Count, Q, F
 from .models import Coupon, CouponUsage
 from .serializers import CouponSerializer, CouponUsageSerializer
 
@@ -29,11 +29,14 @@ class AdminCouponListCreateAPIView(APIView):
     permission_classes = [IsAuthenticated, IsCustomAdmin]
 
 
+    
     def get(self, request):
 
         coupons = Coupon.objects.all().order_by("-created_at")
 
+        # =====================================
         # COUPON STATISTICS
+        # =====================================
 
         coupon_stats = Coupon.objects.aggregate(
 
@@ -50,29 +53,94 @@ class AdminCouponListCreateAPIView(APIView):
             )
         )
 
-        # FILTER BY STATUS
+        # =====================================
+        # STATUS FILTER
+        # All / Active / Inactive
+        # =====================================
 
-        coupon_status = request.query_params.get("status")
+        coupon_status = request.query_params.get(
+            "status", "all"
+        ).lower()
 
-        if coupon_status:
-            coupons = coupons.filter(status=coupon_status)
+        if coupon_status == "active":
 
-        # SEARCH BY COUPON CODE
-
-        search = request.query_params.get("search")
-
-        if search:
             coupons = coupons.filter(
-                coupon_code__icontains=search.strip()
+                status=Coupon.Status.ACTIVE
             )
 
+        elif coupon_status == "inactive":
+
+            coupons = coupons.filter(
+                status=Coupon.Status.INACTIVE
+            )
+
+        elif coupon_status != "all":
+
+            return Response({
+                "success": False,
+                "message": "Invalid status filter."
+            }, status=status.HTTP_400_BAD_REQUEST)
+
+        # =====================================
+        # CONDITION FILTER
+        # All / Expired / Usage Limit Ended
+        # =====================================
+
+        condition = request.query_params.get(
+            "condition", "all"
+        ).lower()
+
+        current_time = timezone.now()
+
+        if condition == "expired":
+
+            coupons = coupons.filter(
+                expiry_date__lte=current_time
+            )
+
+        elif condition == "usage_limit_ended":
+
+            coupons = coupons.filter(
+                usage_limit__isnull=False,
+                used_count__gte=F("usage_limit")
+            )
+
+        elif condition != "all":
+
+            return Response({
+                "success": False,
+                "message": "Invalid coupon condition."
+            }, status=status.HTTP_400_BAD_REQUEST)
+
+        # =====================================
+        # SEARCH BY COUPON CODE
+        # =====================================
+
+        search = request.query_params.get(
+            "search", ""
+        ).strip()
+
+        if search:
+
+            coupons = coupons.filter(
+                coupon_code__icontains=search
+            )
+
+        # =====================================
         # PAGINATION
+        # =====================================
 
         paginator = CouponPagination()
 
-        page = paginator.paginate_queryset(coupons, request)
+        page = paginator.paginate_queryset(
+            coupons,
+            request
+        )
 
-        serializer = CouponSerializer(page, many=True)
+        serializer = CouponSerializer(
+            page,
+            many=True
+        )
 
         return paginator.get_paginated_response({
 
@@ -85,6 +153,7 @@ class AdminCouponListCreateAPIView(APIView):
             "data": serializer.data
 
         })
+
 
     def post(self, request):
 

@@ -464,12 +464,7 @@ const Referrals = () => {
 
                             <div className="referral-pagination">
 
-                                <span>
-
-                                    Showing {startIndex} - {endIndex} of {totalCount}
-
-                                </span>
-
+                              
 
                                 <div className="referral-pagination-actions">
 

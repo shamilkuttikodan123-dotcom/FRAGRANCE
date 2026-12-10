@@ -1440,8 +1440,9 @@
 .coupon-pagination-controls {
     display: flex;
     align-items: center;
-
+    justify-content: center;
     gap: 13px;
+    width: 100%;
 }
 
 .coupon-pagination-controls span {

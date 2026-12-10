@@ -13,7 +13,7 @@ import {
 } from "../../../features/user/userProductSlice";
 import { createPortal } from "react-dom";
 import { useToast } from "../../../components/Home page/common/ToastContext";
-
+import { PackageCheck } from "lucide-react";
 import "./ProductReviews.css";
 
 
@@ -535,7 +535,22 @@ function ProductReviews({ productId, isAuthenticated }) {
             </div>
 
 
-            {/* WRITE / EDIT REVIEW */}
+            {/* VERIFIED PURCHASE POLICY */}
+
+                <div className="review-policy">
+                    <PackageCheck size={20} />
+
+                    <div>
+                        <h4>Verified Purchase Policy</h4>
+
+                        <p>
+                            Customers can submit a review only after their
+                            order item is marked as Delivered or Returned.
+                            Reviews for products that have not been purchased
+                            are not allowed.
+                        </p>
+                    </div>
+                </div>
 
                             
                 {/* WRITE / EDIT REVIEW */}
@@ -895,26 +910,30 @@ function ProductReviews({ productId, isAuthenticated }) {
 
                     {/* PAGINATION */}
 
+                    {/* PAGINATION */}
+
                     <div className="reviews-pagination">
+                        <div className="reviews-pagination-controls">
 
-                        <button
-                            onClick={handlePreviousPage}
-                            disabled={!reviewsPrevious || reviewsLoading}
-                        >
-                            Previous
-                        </button>
+                            <button
+                                onClick={handlePreviousPage}
+                                disabled={!reviewsPrevious || reviewsLoading}
+                            >
+                                Previous
+                            </button>
 
-                        <span>
-                            Page {page}
-                        </span>
+                            <span>
+                                Page {page}
+                            </span>
 
-                        <button
-                            onClick={handleNextPage}
-                            disabled={!reviewsNext || reviewsLoading}
-                        >
-                            Next
-                        </button>
+                            <button
+                                onClick={handleNextPage}
+                                disabled={!reviewsNext || reviewsLoading}
+                            >
+                                Next
+                            </button>
 
+                        </div>
                     </div>
 
                 </>

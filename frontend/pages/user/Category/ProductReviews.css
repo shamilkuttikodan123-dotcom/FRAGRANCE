@@ -966,19 +966,38 @@
 /* =========================================
    PAGINATION
 ========================================= */
+/* =========================================
+   PAGINATION
+========================================= */
 
 .reviews-pagination {
     grid-column: 1 / -1;
 
+    width: calc(100% - 0px);
+    display: flex !important;
+    justify-content: center !important;
+    align-items: center;
+
+    padding-top: 10px;
+    box-sizing: border-box;
+
+    position: relative;
+    left: 0;
+    right: 0;
+}
+
+.reviews-pagination-controls {
+    width: fit-content;
+    margin-left: auto;
+    margin-right: auto;
+
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 22px;
-
-    padding-top: 10px;
+    gap: 15px;
 }
 
-.reviews-pagination button {
+.reviews-pagination-controls button {
     min-width: 100px;
     padding: 10px 16px;
 
@@ -993,29 +1012,26 @@
     font-weight: 600;
 
     cursor: pointer;
-
     transition: all 0.25s ease;
 }
 
-.reviews-pagination button:hover:not(:disabled) {
+.reviews-pagination-controls button:hover:not(:disabled) {
     background: rgba(212, 175, 55, 0.1);
     border-color: #d4af37;
     color: #f2ca50;
     transform: translateY(-2px);
 }
 
-.reviews-pagination button:disabled {
+.reviews-pagination-controls button:disabled {
     opacity: 0.35;
     cursor: not-allowed;
 }
 
-.reviews-pagination span {
+.reviews-pagination-controls span {
     color: #aaa5a5;
-
     font-family: "Plus Jakarta Sans", sans-serif;
     font-size: 11px;
 }
-
 /* =========================================
    LOADING / ERROR / EMPTY STATES
 ========================================= */
@@ -1551,4 +1567,98 @@
 .review-status.rejected {
     color: #f44336;
     background: rgba(244, 67, 54, 0.12);
+}
+/* =========================================
+   VERIFIED PURCHASE POLICY
+========================================= */
+
+.review-policy {
+    grid-column: 1 / -1;
+
+    display: flex;
+    align-items: flex-start;
+    gap: 13px;
+
+    width: 100%;
+    padding: 16px 20px;
+
+    background:
+        linear-gradient(
+            120deg,
+            rgba(212, 175, 55, 0.075),
+            rgba(255, 255, 255, 0.018)
+        );
+
+    border: 1px solid rgba(212, 175, 55, 0.22);
+    border-left: 3px solid #d4af37;
+    border-radius: 9px;
+
+    transition:
+        background 0.3s ease,
+        border-color 0.3s ease,
+        transform 0.3s ease;
+}
+
+.review-policy:hover {
+    background: rgba(212, 175, 55, 0.07);
+    border-color: rgba(212, 175, 55, 0.4);
+    transform: translateY(-2px);
+}
+
+.review-policy > svg {
+    flex-shrink: 0;
+
+    margin-top: 2px;
+
+    color: #d4af37;
+    stroke-width: 1.8;
+}
+
+.review-policy h4 {
+    margin: 0 0 6px;
+
+    color: #f2ca50;
+
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+}
+
+.review-policy p {
+    margin: 0;
+
+    color: #aaa5a5;
+
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-size: 11px;
+    font-weight: 400;
+    line-height: 1.8;
+}
+
+/* =========================================
+   VERIFIED PURCHASE POLICY - MOBILE
+========================================= */
+
+@media (max-width: 650px) {
+
+    .review-policy {
+        gap: 11px;
+        padding: 14px 13px;
+    }
+
+    .review-policy > svg {
+        width: 18px;
+        height: 18px;
+    }
+
+    .review-policy h4 {
+        font-size: 11px;
+    }
+
+    .review-policy p {
+        font-size: 10px;
+        line-height: 1.7;
+    }
+
 }

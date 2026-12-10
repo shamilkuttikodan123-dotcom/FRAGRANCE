@@ -1162,9 +1162,11 @@
 ========================================================= */
 
 .pagination-controls {
-    display: flex;
+        display: flex;
     align-items: center;
+    justify-content: center;
     gap: 13px;
+    width: 100%;
 }
 
 .pagination-controls span {

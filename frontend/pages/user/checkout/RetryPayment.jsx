@@ -424,13 +424,13 @@ function RetryPayment() {
                 <button
                     type="button"
                     className="retry-payment-back"
-                    onClick={() => navigate("/", { replace: true })}
+                    onClick={() => navigate("/my-orders", { replace: true })}
                     disabled={
                         retryingRazorpayPayment ||
                         verifyingRazorpayPayment
                     }
                 >
-                    Back to Home
+                    Back to Order
                 </button>
 
             </div>
