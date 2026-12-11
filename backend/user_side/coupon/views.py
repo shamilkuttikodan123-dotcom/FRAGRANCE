@@ -57,18 +57,14 @@ class UserAvailableCouponsAPIView(APIView):
 
 
 
-# =====================================================
 # REFERRAL HISTORY PAGINATION
-# =====================================================
 
 class UserReferralPagination(PageNumberPagination):
 
     page_size = 5
 
 
-# =====================================================
 # USER REFERRAL DASHBOARD API
-# =====================================================
 
 class UserReferralAPIView(APIView):
 
@@ -82,18 +78,14 @@ class UserReferralAPIView(APIView):
         user = request.user
 
 
-        # ---------------------------------------------
         # GET REFERRAL SETTINGS
-        # ---------------------------------------------
 
         referral_settings, created = ReferralSettings.objects.get_or_create(
             pk=1
         )
 
 
-        # ---------------------------------------------
         # GET USER REFERRALS
-        # ---------------------------------------------
 
         referrals = Referral.objects.filter(
             referrer=user
@@ -104,16 +96,12 @@ class UserReferralAPIView(APIView):
         )
 
 
-        # ---------------------------------------------
         # TOTAL REFERRALS
-        # ---------------------------------------------
 
         total_referrals = referrals.count()
 
 
-        # ---------------------------------------------
         # REMAINING REFERRALS
-        # ---------------------------------------------
 
         remaining_referrals = max(
             referral_settings.max_referrals_per_user - total_referrals,
@@ -121,10 +109,8 @@ class UserReferralAPIView(APIView):
         )
 
 
-        # ---------------------------------------------
         # TOTAL REWARDS EARNED
         # Only successfully credited rewards
-        # ---------------------------------------------
 
         reward_total = referrals.filter(
             referrer_rewarded=True
@@ -137,9 +123,7 @@ class UserReferralAPIView(APIView):
         )
 
 
-        # ---------------------------------------------
         # EMAIL SEARCH
-        # ---------------------------------------------
 
         search = request.query_params.get(
             'search',
@@ -155,9 +139,7 @@ class UserReferralAPIView(APIView):
             )
 
 
-        # ---------------------------------------------
         # PAGINATION
-        # ---------------------------------------------
 
         paginator = self.pagination_class()
 
@@ -173,9 +155,7 @@ class UserReferralAPIView(APIView):
         )
 
 
-        # ---------------------------------------------
         # PAGINATED RESPONSE
-        # ---------------------------------------------
 
         paginated_response = paginator.get_paginated_response(
             serializer.data
@@ -186,9 +166,7 @@ class UserReferralAPIView(APIView):
         )
 
 
-        # ---------------------------------------------
         # REFERRAL DASHBOARD DATA
-        # ---------------------------------------------
 
         response_data.update({
 

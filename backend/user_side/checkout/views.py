@@ -79,10 +79,10 @@ def get_remaining_payable_amount(order):
 
 
 def update_order_payment_status(order):
-    """
-    Parent order becomes Paid only when every non-cancelled
-    item has been paid.
-    """
+  
+    # Parent order becomes Paid only when every non-cancelled
+    # item has been paid.
+   
     remaining_items = order.items.exclude(
         status='Cancelled'
     )
@@ -135,11 +135,11 @@ def apply_coupon_to_order(
     shipping_fee,
     wallet_deduction=Decimal('0.00')
 ):
-    """
-    Consume the applied coupon and calculate the final order amount.
+    
+    # Consume the applied coupon and calculate the final order amount.
 
-    Must be called inside the order creation transaction.
-    """
+    # Must be called inside the order creation transaction.
+
 
     eligible_amount = money(
         subtotal_amount - discount_amount

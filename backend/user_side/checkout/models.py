@@ -87,6 +87,7 @@ class Order(models.Model):
         related_name='orders'
     )
 
+#    use to avoid create multiple order at same time
     idempotency_key = models.UUIDField(
         null=True,
         blank=True
@@ -552,6 +553,7 @@ class WalletTransaction(models.Model):
         default=TransactionStatus.PENDING
     )
 
+    # it prevent same wallet trasaction accidently process multiple time
     idempotency_key = models.UUIDField(
         default=uuid.uuid4,
         unique=True,

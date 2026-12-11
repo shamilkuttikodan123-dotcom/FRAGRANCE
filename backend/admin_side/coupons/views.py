@@ -26,7 +26,7 @@ class CouponPagination(PageNumberPagination):
 
 class AdminCouponListCreateAPIView(APIView):
 
-    permission_classes = [IsAuthenticated, IsCustomAdmin]
+    permission_classes = [IsCustomAdmin]
 
 
     
@@ -34,9 +34,7 @@ class AdminCouponListCreateAPIView(APIView):
 
         coupons = Coupon.objects.all().order_by("-created_at")
 
-        # =====================================
         # COUPON STATISTICS
-        # =====================================
 
         coupon_stats = Coupon.objects.aggregate(
 
@@ -53,10 +51,7 @@ class AdminCouponListCreateAPIView(APIView):
             )
         )
 
-        # =====================================
-        # STATUS FILTER
-        # All / Active / Inactive
-        # =====================================
+        
 
         coupon_status = request.query_params.get(
             "status", "all"
@@ -81,37 +76,62 @@ class AdminCouponListCreateAPIView(APIView):
                 "message": "Invalid status filter."
             }, status=status.HTTP_400_BAD_REQUEST)
 
-        # =====================================
-        # CONDITION FILTER
+       
         # All / Expired / Usage Limit Ended
-        # =====================================
 
-        condition = request.query_params.get(
-            "condition", "all"
+        expiry_status = request.query_params.get(
+            "expiry_status", "all"
         ).lower()
 
         current_time = timezone.now()
 
-        if condition == "expired":
+        if expiry_status == "expired":
 
             coupons = coupons.filter(
                 expiry_date__lte=current_time
             )
 
-        elif condition == "usage_limit_ended":
+        elif expiry_status == "unexpired":
+
+            coupons = coupons.filter(
+                expiry_date__gt=current_time
+            )
+
+        elif expiry_status != "all":
+
+            return Response({
+                "success": False,
+                "message": "Invalid expiry filter."
+            }, status=status.HTTP_400_BAD_REQUEST)
+
+
+        # USAGE LIMIT FILTER
+        # All / Ended / Not Ended
+
+        usage_status = request.query_params.get(
+            "usage_status", "all"
+        ).lower()
+
+        if usage_status == "ended":
 
             coupons = coupons.filter(
                 usage_limit__isnull=False,
                 used_count__gte=F("usage_limit")
             )
 
-        elif condition != "all":
+        elif usage_status == "not_ended":
+
+            coupons = coupons.filter(
+                Q(usage_limit__isnull=True) |
+                Q(used_count__lt=F("usage_limit"))
+            )
+
+        elif usage_status != "all":
 
             return Response({
                 "success": False,
-                "message": "Invalid coupon condition."
+                "message": "Invalid usage limit filter."
             }, status=status.HTTP_400_BAD_REQUEST)
-
         # =====================================
         # SEARCH BY COUPON CODE
         # =====================================
@@ -180,7 +200,7 @@ class AdminCouponListCreateAPIView(APIView):
 
 class AdminCouponDetailAPIView(APIView):
 
-    permission_classes = [IsAuthenticated, IsCustomAdmin]
+    permission_classes = [IsCustomAdmin]
 
     def get(self, request, coupon_id):
 
@@ -284,7 +304,7 @@ class AdminCouponDetailAPIView(APIView):
 
 class AdminCouponStatusAPIView(APIView):
 
-    permission_classes = [IsAuthenticated, IsCustomAdmin]
+    permission_classes = [IsCustomAdmin]
 
     def patch(self, request, coupon_id):
 

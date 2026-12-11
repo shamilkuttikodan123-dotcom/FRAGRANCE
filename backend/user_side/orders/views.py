@@ -402,7 +402,6 @@ class UserOrderCancellationAPIView(APIView):
                 - order.discount_amount
                 - remaining_coupon_discount
                 + order.shipping_fee
-                - order.wallet_deduction
             )
 
             order.total_amount = max(
@@ -689,6 +688,7 @@ class UserOrderInvoiceAPIView(APIView):
                 'unit_price': str(item.unit_price),
                 'subtotal': str(item.subtotal),
                 'status': item.status,
+                'payment_status': item.payment_status,
             })
 
         # 4. INVOICE DATA

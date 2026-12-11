@@ -44,9 +44,15 @@ export const fetchAdminCoupons = createAsyncThunk(
             if (params.status) {
                 queryParams.append("status", params.status);
             }
-            if (params.condition) {
-                        queryParams.append("condition", params.condition);
-                    }
+                        // EXPIRY FILTER
+            if (params.expiry_status) {
+                queryParams.append("expiry_status", params.expiry_status);
+            }
+
+            // USAGE LIMIT FILTER
+            if (params.usage_status) {
+                queryParams.append("usage_status", params.usage_status);
+            }
 
             const queryString = queryParams.toString();
 

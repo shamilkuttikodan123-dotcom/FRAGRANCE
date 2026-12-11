@@ -21,18 +21,17 @@ def refund_to_wallet(
     related_return=None,
     description=None,
 ):
-    """
-    Common refund function.
+   
+    # Common refund function.
 
-    Used by:
-    1. Admin cancellation
-    2. Admin return approval
-    3. User cancellation
-    4. User return approval (if applicable)
+    # Used by:
+    # 1. Admin cancellation
+    # 2. Admin return approval
+    # 3. User cancellation
 
-    Refund is credited to the customer's wallet only
-    when the OrderItem payment status is Paid.
-    """
+    # Refund is credited to the customer's wallet only
+    # when the OrderItem payment status is Paid.
+   
 
     # --------------------------------------------------
     # 1. VALIDATE REFUND REASON

@@ -520,6 +520,9 @@ const Invoice = () => {
                                     <th>
                                         STATUS
                                     </th>
+                                    <th>
+                                        PAYMENT STATUS
+                                    </th>
 
                                 </tr>
 
@@ -570,6 +573,12 @@ const Invoice = () => {
                                             </span>
 
                                         </td>
+
+                                        <td>
+                                        <span className={getInvoiceStatusClass(item.payment_status)}>
+                                            {item.payment_status || "N/A"}
+                                        </span>
+                                    </td>
 
                                     </tr>
 

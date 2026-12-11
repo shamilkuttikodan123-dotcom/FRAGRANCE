@@ -103,17 +103,17 @@ def update_order_status(order):
 # =========================================
 
 def update_order_payment_status(order):
-    """
-    Update overall Order payment status using OrderItem payment statuses.
+  
+    # Update overall Order payment status using OrderItem payment statuses.
 
-    Rules:
-    - Cancelled items are ignored.
-    - All remaining items Refunded -> Refunded
-    - Some remaining items Refunded -> Partially Refunded
-    - All remaining items Paid -> Paid
-    - Any remaining item not Paid -> Pending
-    - All items Cancelled -> Pending
-    """
+    # Rules:
+    # - Cancelled items are ignored.
+    # - All remaining items Refunded -> Refunded
+    # - Some remaining items Refunded -> Partially Refunded
+    # - All remaining items Paid -> Paid
+    # - Any remaining item not Paid -> Pending
+    # - All items Cancelled -> Pending
+  
 
     active_items = order.items.exclude(
         status='Cancelled'

@@ -424,7 +424,9 @@ function Orders() {
 
                             {/* Total Amount */}
                             <td className="orders-amount">
-                                {formatCurrency(order.total_amount)}
+                                {formatCurrency(
+                                Number(order.total_amount || 0) 
+                            )}
                             </td>
 
                             {/* Payment */}

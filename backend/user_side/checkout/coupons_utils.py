@@ -61,10 +61,10 @@ def validate_coupon(coupon, user, eligible_amount):
 
 
 def get_applied_coupon_discount(user, eligible_amount):
-    """
-    Checkout display calculation.
-    This function does not consume coupon usage.
-    """
+  
+    # Checkout display calculation.
+    # This function does not consume coupon usage.
+    
 
     applied = AppliedCoupon.objects.select_related(
         "coupon"
@@ -83,10 +83,10 @@ def get_applied_coupon_discount(user, eligible_amount):
 
 
 def allocate_coupon_discount(order_items_data, coupon_discount):
-    """
-    Allocate the order coupon discount proportionally.
-    Uses integer paise to avoid rounding mismatches.
-    """
+  
+    # Allocate the order coupon discount proportionally.
+    # Uses integer paise to avoid rounding mismatches.
+    
 
     coupon_discount = money(coupon_discount)
 
@@ -170,12 +170,12 @@ def allocate_coupon_discount(order_items_data, coupon_discount):
 
 @transaction.atomic
 def consume_coupon_for_order(user, eligible_amount, order):
-    """
-    Call only inside the order creation transaction.
+   
+    # Call only inside the order creation transaction.
 
-    Locks the coupon, validates it again, creates CouponUsage,
-    increments used_count and attaches coupon to Order.
-    """
+    # Locks the coupon, validates it again, creates CouponUsage,
+    # increments used_count and attaches coupon to Order.
+    
 
     applied = AppliedCoupon.objects.filter(
         user=user

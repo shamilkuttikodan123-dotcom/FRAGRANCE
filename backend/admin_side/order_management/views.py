@@ -582,7 +582,6 @@ class AdminOrderCancellationAPIView(APIView):
                 - order.discount_amount
                 - order.coupon_discount_amount
                 + order.shipping_fee
-                - order.wallet_deduction
             )
 
             order.total_amount = max(

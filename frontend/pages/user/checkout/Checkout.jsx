@@ -71,6 +71,8 @@ const generateIdempotencyKey = () => {
     );
 };
 
+
+//browser load razorpya js files (sdk load)
 const loadRazorpayScript = () => {
 
     return new Promise((resolve) => {
@@ -218,12 +220,75 @@ function Checkout() {
         .map((error) => error.message);
 };
 
-    useEffect(() => {
+    // useEffect(() => {
 
-        dispatch(fetchCheckoutDetails());
-        dispatch(fetchWallet());
+    //     dispatch(fetchCheckoutDetails());
+    //     dispatch(fetchWallet());
 
-    }, [dispatch]);
+    // }, [dispatch]);
+
+
+    //new code
+useEffect(() => {
+
+    const loadCheckout = async () => {
+
+        try {
+
+            const result = await dispatch(
+                fetchCheckoutDetails()
+            ).unwrap();
+
+            const pendingPayment =
+                result?.pending_payment;
+
+            const savedOrderId = sessionStorage.getItem(
+                "fragrance_pending_razorpay_order"
+            );
+
+            // Redirect only if this browser session
+            // previously initiated this Razorpay order.
+
+            if (
+                savedOrderId &&
+                pendingPayment?.order_id &&
+                String(savedOrderId) ===
+                    String(pendingPayment.order_id)
+            ) {
+
+                    sessionStorage.removeItem(
+                    "fragrance_pending_razorpay_order"
+                );
+
+                navigate("/checkout/retry-payment", {
+                    replace: true,
+                    state: {
+                        order: pendingPayment,
+                        message:
+                            "You have an incomplete payment. Please retry your payment."
+                    }
+                });
+
+                return;
+            }
+
+        } catch (error) {
+
+            console.error(
+                "Checkout loading error:",
+                error
+            );
+
+        }
+
+    };
+
+    loadCheckout();
+
+    dispatch(fetchWallet());
+
+}, [dispatch, navigate]);
+
 
     // =========================================
     // CONVERT SAVED ADDRESS TO FORM DATA
@@ -634,57 +699,57 @@ const openRazorpayCheckout = (razorpayOrder, orderData,dispatch) => {
 
         const razorpay = new window.Razorpay(options);
 
-        
-razorpay.on("payment.failed", async function (response) {
+            
+    razorpay.on("payment.failed", async function (response) {
 
-    try {
-
-
-
-        const paymentId = response.error?.metadata?.payment_id;
+        try {
 
 
-        const failedOrderId = orderData.order_id;
 
-        const failedRazorpayOrderId = razorpayOrderId;
+            const paymentId = response.error?.metadata?.payment_id;
 
-        if (paymentId && failedOrderId && failedRazorpayOrderId) {
 
-            await dispatch(
-                updateFailedRazorpayPayment({
-                    order_id: failedOrderId,
-                    razorpay_order_id: failedRazorpayOrderId,
-                    razorpay_payment_id: paymentId
-                })
-            ).unwrap();
+            const failedOrderId = orderData.order_id;
 
+            const failedRazorpayOrderId = razorpayOrderId;
+
+            if (paymentId && failedOrderId && failedRazorpayOrderId) {
+
+                await dispatch(
+                    updateFailedRazorpayPayment({
+                        order_id: failedOrderId,
+                        razorpay_order_id: failedRazorpayOrderId,
+                        razorpay_payment_id: paymentId
+                    })
+                ).unwrap();
+
+
+            }
+
+        } catch (error) {
+
+            console.error(
+                "Failed payment status update error:",
+                error
+            );
 
         }
 
-    } catch (error) {
-
-        console.error(
-            "Failed payment status update error:",
-            error
+        reject(
+            new Error(
+                response.error?.description ||
+                "Payment failed. Please try again."
+            )
         );
-
-    }
-
-    reject(
-        new Error(
-            response.error?.description ||
-            "Payment failed. Please try again."
-        )
-    );
-
-});
-
-
-        razorpay.open();
 
     });
 
-};
+
+            razorpay.open();
+
+        });
+
+    };
 
 
 
@@ -919,6 +984,13 @@ const handleConfirmOrder = async () => {
                 createRazorpayOrder(orderData)
             ).unwrap();
 
+
+            //new code
+            sessionStorage.setItem(
+    "fragrance_pending_razorpay_order",
+    String(createdRazorpayOrder.order_id)
+);
+
             orderData.order_id = createdRazorpayOrder.order_id;
 
             // 3. Close confirmation modal
@@ -956,6 +1028,12 @@ const handleConfirmOrder = async () => {
             idempotencyKeysRef.current.RAZORPAY = null;
 
 
+            //new code
+            sessionStorage.removeItem(
+    "fragrance_pending_razorpay_order"
+);
+
+
             // 6. Refresh cart
             await dispatch(fetchCart());
 
@@ -978,6 +1056,9 @@ const handleConfirmOrder = async () => {
             // If order was not created, stay in Checkout.
 
             if (createdRazorpayOrder?.order_id) {
+                 sessionStorage.removeItem(
+            "fragrance_pending_razorpay_order"
+        );
 
                 navigate("/checkout/retry-payment", {
 

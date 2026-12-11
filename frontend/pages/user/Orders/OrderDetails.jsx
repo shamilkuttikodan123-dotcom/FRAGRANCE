@@ -912,8 +912,10 @@ const handleOpenReturn = (item) => {
                         </span>
 
                         <strong className="order-overview-total">
-                            {formatPrice(selectedOrder.total_amount)}
-                        </strong>
+                            {formatPrice(
+                                Number(selectedOrder.total_amount || 0)
+                            )}
+                            </strong>
 
                     </div>
 
@@ -1412,11 +1414,9 @@ const handleOpenReturn = (item) => {
 
                     <strong>
                         {formatPrice(
-                            Math.max(
-                                Number(selectedOrder.total_amount || 0) -
-                                Number(selectedOrder.wallet_deduction || 0),
-                                0
-                            )
+                           
+                                Number(selectedOrder.total_amount || 0)
+                            
                         )}
                     </strong>
                 </div>

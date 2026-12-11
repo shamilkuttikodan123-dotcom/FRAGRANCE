@@ -882,7 +882,7 @@ const handleUpdateItemStatus = async (item) => {
 
                         <div className="orders-grand-total">
 
-                            <span>Total Amount</span>
+                            <span>Payable Amount</span>
 
                             <strong>
                                 {formatCurrency(selectedOrder.total_amount)}

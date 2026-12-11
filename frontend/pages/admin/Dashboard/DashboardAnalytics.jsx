@@ -1,7 +1,20 @@
-// components/DashboardAnalytics.jsx
 
 import { useState } from "react";
-import './DashboardAnalytics.css'
+import {
+    ResponsiveContainer,
+    LineChart,
+    Line,
+    XAxis,
+    YAxis,
+    CartesianGrid,
+    Tooltip,
+    PieChart,
+    Pie,
+    Cell,
+} from "recharts";
+
+import "./DashboardAnalytics.css";
+
 const STATUS_COLORS = {
     Pending: "#E5A000",
     Processing: "#4285F4",
@@ -10,6 +23,8 @@ const STATUS_COLORS = {
     Cancelled: "#E74C3C",
     Returned: "#F39C12",
 };
+
+const STATUS_FALLBACK_COLOR = "#777777";
 
 const DashboardAnalytics = ({
     salesData = [],
@@ -41,6 +56,7 @@ const DashboardAnalytics = ({
     const [customEndDate, setCustomEndDate] = useState(today);
 
     const [filterError, setFilterError] = useState("");
+
 
     // ---------------------------------------
     // APPLY DATE FILTER
@@ -84,7 +100,9 @@ const DashboardAnalytics = ({
                 year < 2000 ||
                 year > 2100
             ) {
-                setFilterError("Please enter a valid year between 2000 and 2100.");
+                setFilterError(
+                    "Please enter a valid year between 2000 and 2100."
+                );
                 return;
             }
 
@@ -93,12 +111,16 @@ const DashboardAnalytics = ({
         } else if (selectedPeriod === "custom") {
 
             if (!customStartDate || !customEndDate) {
-                setFilterError("Please select both start and end dates.");
+                setFilterError(
+                    "Please select both start and end dates."
+                );
                 return;
             }
 
             if (customStartDate > customEndDate) {
-                setFilterError("Start date cannot be after end date.");
+                setFilterError(
+                    "Start date cannot be after end date."
+                );
                 return;
             }
 
@@ -109,7 +131,9 @@ const DashboardAnalytics = ({
                 ) / (1000 * 60 * 60 * 24);
 
             if (difference > 3660) {
-                setFilterError("Selected date range is too large.");
+                setFilterError(
+                    "Selected date range is too large."
+                );
                 return;
             }
 
@@ -119,73 +143,6 @@ const DashboardAnalytics = ({
 
         onApplyFilter(params);
     };
-
-
-    // ---------------------------------------
-    // SALES CHART DATA
-    // ---------------------------------------
-
-    const maximumSales = Math.max(
-        ...salesData.map((item) => Number(item.sales) || 0),
-        0
-    );
-
-    const chartHeight = 220;
-
-    const getBarHeight = (sales) => {
-
-        const amount = Number(sales) || 0;
-
-        if (maximumSales === 0) {
-            return 0;
-        }
-
-        return Math.max(
-            (amount / maximumSales) * chartHeight,
-            amount > 0 ? 4 : 0
-        );
-    };
-
-
-    // ---------------------------------------
-    // ORDER STATUS DATA
-    // ---------------------------------------
-
-    const statuses = orderStatusData?.statuses || [];
-
-    const totalOrderItems =
-        orderStatusData?.total_order_items ??
-        statuses.reduce(
-            (total, item) => total + Number(item.count || 0),
-            0
-        );
-
-    const radius = 43;
-    const circumference = 2 * Math.PI * radius;
-
-    let accumulatedLength = 0;
-
-    const donutSegments = statuses.map((item) => {
-
-        const count = Number(item.count) || 0;
-
-        const segmentLength =
-            totalOrderItems > 0
-                ? (count / totalOrderItems) * circumference
-                : 0;
-
-        const segment = {
-            ...item,
-            count,
-            color: STATUS_COLORS[item.status] || "#777777",
-            dashArray: `${segmentLength} ${circumference - segmentLength}`,
-            dashOffset: -accumulatedLength,
-        };
-
-        accumulatedLength += segmentLength;
-
-        return segment;
-    });
 
 
     // ---------------------------------------
@@ -201,6 +158,116 @@ const DashboardAnalytics = ({
     };
 
 
+    // ---------------------------------------
+    // SALES LINE CHART DATA
+    // ---------------------------------------
+
+    const formattedSalesData = salesData.map((item) => ({
+        ...item,
+        sales: Number(item.sales) || 0,
+    }));
+
+    const maximumSales = Math.max(
+        ...formattedSalesData.map((item) => item.sales),
+        0
+    );
+
+
+    // ---------------------------------------
+    // ORDER STATUS DONUT CHART DATA
+    // ---------------------------------------
+
+    const statuses = orderStatusData?.statuses || [];
+
+    const donutData = statuses.map((item) => ({
+        ...item,
+        count: Number(item.count) || 0,
+        color:
+            STATUS_COLORS[item.status] ||
+            STATUS_FALLBACK_COLOR,
+    }));
+
+    const totalOrderItems =
+        orderStatusData?.total_order_items ??
+        donutData.reduce(
+            (total, item) => total + item.count,
+            0
+        );
+
+
+    // ---------------------------------------
+    // CUSTOM LINE CHART TOOLTIP
+    // ---------------------------------------
+
+    const SalesTooltip = ({
+        active,
+        payload,
+        label,
+    }) => {
+
+        if (
+            !active ||
+            !payload ||
+            payload.length === 0
+        ) {
+            return null;
+        }
+
+        return (
+            <div className="analytics-chart-tooltip">
+
+                <p className="analytics-tooltip-label">
+                    {label}
+                </p>
+
+                <strong>
+                    {formatCurrency(payload[0].value)}
+                </strong>
+
+            </div>
+        );
+    };
+
+
+    // ---------------------------------------
+    // CUSTOM DONUT CHART TOOLTIP
+    // ---------------------------------------
+
+    const StatusTooltip = ({
+        active,
+        payload,
+    }) => {
+
+        if (
+            !active ||
+            !payload ||
+            payload.length === 0
+        ) {
+            return null;
+        }
+
+        const item = payload[0].payload;
+
+        return (
+            <div className="analytics-chart-tooltip">
+
+                <p className="analytics-tooltip-label">
+                    {item.status}
+                </p>
+
+                <strong>
+                    {item.count} Items
+                </strong>
+
+            </div>
+        );
+    };
+
+
+    // ---------------------------------------
+    // RENDER
+    // ---------------------------------------
+
     return (
         <section className="dashboard-section">
 
@@ -208,10 +275,12 @@ const DashboardAnalytics = ({
                 <h2>Analytics Overview</h2>
             </div>
 
+
             <div className="dashboard-analytics-grid">
 
+
                 {/* ================================= */}
-                {/* SALES OVERVIEW */}
+                {/* SALES OVERVIEW - LINE CHART */}
                 {/* ================================= */}
 
                 <div className="dashboard-chart-card sales-overview-card">
@@ -219,6 +288,7 @@ const DashboardAnalytics = ({
                     <div className="chart-card-header">
 
                         <div>
+
                             <h3>Sales Overview</h3>
 
                             {startDate && endDate && (
@@ -226,6 +296,7 @@ const DashboardAnalytics = ({
                                     {startDate} to {endDate}
                                 </p>
                             )}
+
                         </div>
 
                     </div>
@@ -330,6 +401,7 @@ const DashboardAnalytics = ({
                         {selectedPeriod === "custom" && (
 
                             <>
+
                                 <div className="dashboard-filter-group">
 
                                     <label htmlFor="custom-start-date">
@@ -347,6 +419,7 @@ const DashboardAnalytics = ({
 
                                 </div>
 
+
                                 <div className="dashboard-filter-group">
 
                                     <label htmlFor="custom-end-date">
@@ -363,6 +436,7 @@ const DashboardAnalytics = ({
                                     />
 
                                 </div>
+
                             </>
                         )}
 
@@ -386,7 +460,7 @@ const DashboardAnalytics = ({
                     )}
 
 
-                    {/* BAR CHART */}
+                    {/* LINE CHART */}
 
                     <div className="sales-chart-container">
 
@@ -398,63 +472,106 @@ const DashboardAnalytics = ({
 
                         ) : (
 
-                            <div className="sales-chart-scroll">
+                            <div className="sales-line-chart">
 
-                                <div className="sales-chart">
+                                <ResponsiveContainer
+                                    width="100%"
+                                    height="100%"
+                                >
 
-                                    <div className="sales-chart-y-axis">
-                                        <span>
-                                            {formatCurrency(maximumSales)}
-                                        </span>
-                                        <span>
-                                            {formatCurrency(maximumSales / 2)}
-                                        </span>
-                                        <span>₹0</span>
-                                    </div>
+                                    <LineChart
+                                        data={formattedSalesData}
+                                        margin={{
+                                            top: 20,
+                                            right: 20,
+                                            left: 15,
+                                            bottom: 10,
+                                        }}
+                                    >
 
+                                        <CartesianGrid
+                                            strokeDasharray="3 3"
+                                            stroke="#343434"
+                                            vertical={false}
+                                        />
 
-                                    <div className="sales-chart-bars">
+                                        <XAxis
+                                            dataKey="label"
+                                            stroke="#999999"
+                                            tick={{
+                                                fill: "#b8b8b8",
+                                                fontSize: 11,
+                                            }}
+                                            tickLine={false}
+                                            axisLine={{
+                                                stroke: "#454545",
+                                            }}
+                                            minTickGap={15}
+                                        />
 
-                                        {salesData.map((item, index) => {
+                                        <YAxis
+                                            stroke="#999999"
+                                            tick={{
+                                                fill: "#b8b8b8",
+                                                fontSize: 10,
+                                            }}
+                                            tickLine={false}
+                                            axisLine={false}
+                                            tickFormatter={(value) => {
 
-                                            const barHeight = getBarHeight(
-                                                item.sales
-                                            );
+                                                if (value >= 100000) {
+                                                    return `₹${(
+                                                        value / 100000
+                                                    ).toFixed(1)}L`;
+                                                }
 
-                                            return (
-                                                <div
-                                                    className="sales-chart-bar-item"
-                                                    key={`${item.label}-${index}`}
-                                                >
+                                                if (value >= 1000) {
+                                                    return `₹${(
+                                                        value / 1000
+                                                    ).toFixed(1)}K`;
+                                                }
 
-                                                    <div className="sales-chart-bar-area">
+                                                return `₹${value}`;
+                                            }}
+                                            domain={[0, "auto"]}
+                                            width={65}
+                                        />
 
-                                                        <span className="sales-chart-tooltip">
-                                                            {formatCurrency(item.sales)}
-                                                        </span>
+                                        <Tooltip
+                                            content={<SalesTooltip />}
+                                            cursor={{
+                                                stroke: "#D4AF37",
+                                                strokeDasharray: "4 4",
+                                            }}
+                                        />
 
-                                                        <div
-                                                            className="sales-chart-bar"
-                                                            style={{
-                                                                height: `${barHeight}px`,
-                                                            }}
-                                                        />
+                                        <Line
+                                            type="monotone"
+                                            dataKey="sales"
+                                            name="Sales"
+                                            stroke="#D4AF37"
+                                            strokeWidth={3}
+                                            dot={{
+                                                r: 3,
+                                                fill: "#D4AF37",
+                                                stroke: "#131314",
+                                                strokeWidth: 2,
+                                            }}
+                                            activeDot={{
+                                                r: 7,
+                                                fill: "#F2CA50",
+                                                stroke: "#ffffff",
+                                                strokeWidth: 2,
+                                            }}
+                                            connectNulls
+                                        />
 
-                                                    </div>
+                                    </LineChart>
 
-                                                    <span className="sales-chart-label">
-                                                        {item.label}
-                                                    </span>
-
-                                                </div>
-                                            );
-                                        })}
-
-                                    </div>
-
-                                </div>
+                                </ResponsiveContainer>
 
                             </div>
+
                         )}
 
                     </div>
@@ -463,69 +580,98 @@ const DashboardAnalytics = ({
 
 
                 {/* ================================= */}
-                {/* ORDER STATUS DONUT */}
+                {/* ORDER STATUS - DONUT CHART */}
                 {/* ================================= */}
 
                 <div className="dashboard-chart-card order-status-card">
 
                     <div className="chart-card-header">
+
                         <div>
+
                             <h3>Order Status Overview</h3>
-                            <p>Order item status distribution</p>
+
+                            <p>
+                                Order item status distribution
+                            </p>
+
                         </div>
+
                     </div>
 
 
+                    {/* DONUT CHART */}
+
                     <div className="order-status-donut-container">
 
-                        <div className="order-status-donut">
+                        {donutData.length === 0 || totalOrderItems === 0 ? (
 
-                            <svg
-                                viewBox="0 0 120 120"
-                                className="order-status-donut-svg"
-                                role="img"
-                                aria-label="Order item status distribution"
-                            >
-
-                                <circle
-                                    cx="60"
-                                    cy="60"
-                                    r={radius}
-                                    fill="none"
-                                    stroke="#343434"
-                                    strokeWidth="13"
-                                />
-
-                                {donutSegments.map((segment, index) => (
-
-                                    segment.count > 0 && (
-
-                                        <circle
-                                            key={segment.status}
-                                            cx="60"
-                                            cy="60"
-                                            r={radius}
-                                            fill="none"
-                                            stroke={segment.color}
-                                            strokeWidth="13"
-                                            strokeDasharray={segment.dashArray}
-                                            strokeDashoffset={segment.dashOffset}
-                                            transform="rotate(-90 60 60)"
-                                            strokeLinecap="butt"
-                                        />
-                                    )
-                                ))}
-
-                            </svg>
-
-                            <div className="order-status-donut-center">
-                                <strong>
-                                    {totalOrderItems}
-                                </strong>
-                                <span>Items</span>
+                            <div className="chart-empty-state">
+                                No order status data available.
                             </div>
 
-                        </div>
+                        ) : (
+
+                            <div className="order-status-donut">
+
+                                <ResponsiveContainer
+                                    width="100%"
+                                    height="100%"
+                                >
+
+                                    <PieChart>
+
+                                        <Pie
+                                            data={donutData.filter(
+                                                (item) => item.count > 0
+                                            )}
+                                            dataKey="count"
+                                            nameKey="status"
+                                            cx="50%"
+                                            cy="50%"
+                                            innerRadius="62%"
+                                            outerRadius="85%"
+                                            paddingAngle={2}
+                                            stroke="none"
+                                        >
+
+                                            {donutData
+                                                .filter(
+                                                    (item) => item.count > 0
+                                                )
+                                                .map((item) => (
+
+                                                    <Cell
+                                                        key={item.status}
+                                                        fill={item.color}
+                                                    />
+
+                                                ))}
+
+                                        </Pie>
+
+                                        <Tooltip
+                                            content={<StatusTooltip />}
+                                        />
+
+                                    </PieChart>
+
+                                </ResponsiveContainer>
+
+
+                                <div className="order-status-donut-center">
+
+                                    <strong>
+                                        {totalOrderItems}
+                                    </strong>
+
+                                    <span>Items</span>
+
+                                </div>
+
+                            </div>
+
+                        )}
 
                     </div>
 
@@ -548,11 +694,13 @@ const DashboardAnalytics = ({
                                         style={{
                                             backgroundColor:
                                                 STATUS_COLORS[item.status] ||
-                                                "#777777",
+                                                STATUS_FALLBACK_COLOR,
                                         }}
                                     />
 
-                                    <span>{item.status}</span>
+                                    <span>
+                                        {item.status}
+                                    </span>
 
                                 </div>
 

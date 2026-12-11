@@ -179,6 +179,7 @@ class AdminOrderListSerializer(serializers.ModelSerializer):
             'order_number',
             'user',
             'created_at',
+            'wallet_deduction',
             'total_amount',
             'payment_method',
             'payment_status',

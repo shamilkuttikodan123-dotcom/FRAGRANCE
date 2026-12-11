@@ -19,9 +19,11 @@
     "react-dom": "^19.3.1",
     "react-easy-crop": "^6.2.5",
     "react-hook-form": "^7.91.0",
+    "react-is": "^19.3.1",
     "react-redux": "^9.3.1",
     "react-router-dom": "^7.18.5",
     "react-zoom-pan-pinch": "^4.4.0",
+    "recharts": "^3.11.3",
     "swiper": "^14.4.0",
     "xlsx": "^0.18.5"
   },
