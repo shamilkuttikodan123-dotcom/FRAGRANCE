@@ -1,21 +1,23 @@
 
 from django.db import transaction
+from django.db.models import Prefetch
 from django.shortcuts import get_object_or_404
 
 from rest_framework.views import APIView
 from rest_framework.response import Response
-from rest_framework.permissions import IsAuthenticated
 from rest_framework import status
 
 from .models import Wishlist, WishlistItem
+
 from .serializers import (
     WishlistSerializer,
     AddToWishlistSerializer
 )
-from django.db.models import Prefetch
-from admin_side.products.models import Product, ProductSize
-from admin_side.products.models import Product
-from user_side.cart.models import Cart, CartItem
+
+from admin_side.products.models import ProductSize
+
+from user_side.cart.models import CartItem
+
 from user_side.authentication.permission import IsCustomUser
 
 
@@ -27,15 +29,17 @@ class WishlistHelper:
         wishlist_items = (
             WishlistItem.objects
             .select_related(
-                "product",
-                "product__category"
+                "product_size",
+                "product_size__product",
+                "product_size__product__category"
             )
             .prefetch_related(
-                "product__images",
+                "product_size__product__images",
                 Prefetch(
-                    "product__sizes",
+                    "product_size__product__sizes",
                     queryset=ProductSize.objects.all().order_by(
-                        "-is_primary", "id"
+                        "-is_primary",
+                        "id"
                     )
                 )
             )
@@ -57,8 +61,6 @@ class WishlistHelper:
         return serializer.data
 
 
-
-
 # 1. Fetch Wishlist
 class WishlistView(APIView):
 
@@ -71,6 +73,7 @@ class WishlistView(APIView):
         ).first()
 
         if not wishlist:
+
             return Response(
                 {
                     "message": "Your wishlist is empty.",
@@ -90,7 +93,7 @@ class WishlistView(APIView):
         )
 
 
-# 2. Add Product To Wishlist
+# 2. Add Product Variant To Wishlist
 class AddToWishlistView(APIView):
 
     permission_classes = [IsCustomUser]
@@ -106,33 +109,40 @@ class AddToWishlistView(APIView):
             raise_exception=True
         )
 
-        product_id = serializer.validated_data["product_id"]
+        product_size_id = serializer.validated_data[
+            "product_size_id"
+        ]
 
-        product = Product.objects.select_for_update().filter(
-            id=product_id,
+        product_size = ProductSize.objects.select_for_update().select_related(
+            "product",
+            "product__category"
+        ).filter(
+            id=product_size_id,
             is_active=True,
-            category__status="Active"
+            product__is_active=True,
+            product__category__status="Active"
         ).first()
 
-        if not product:
+        if not product_size:
+
             return Response(
                 {
-                    "message": "Product is unavailable."
+                    "message": "Product variant is unavailable."
                 },
                 status=status.HTTP_404_NOT_FOUND
             )
 
-        # Check whether product already exists in cart
-
+        # Check whether the same variant already exists in cart
         cart_item_exists = CartItem.objects.filter(
             cart__user=request.user,
-            product_size__product=product
+            product_size=product_size
         ).exists()
 
         if cart_item_exists:
+
             return Response(
                 {
-                    "message": "This product is already in your cart."
+                    "message": "This variant is already in your cart."
                 },
                 status=status.HTTP_400_BAD_REQUEST
             )
@@ -141,15 +151,17 @@ class AddToWishlistView(APIView):
             user=request.user
         )
 
+        # Check whether the same variant already exists in wishlist
         wishlist_item, item_created = WishlistItem.objects.get_or_create(
             wishlist=wishlist,
-            product=product
+            product_size=product_size
         )
 
         if not item_created:
+
             return Response(
                 {
-                    "message": "Product is already in your wishlist.",
+                    "message": "This variant is already in your wishlist.",
                     "wishlist": WishlistHelper.get_wishlist_response(
                         wishlist
                     )
@@ -159,7 +171,7 @@ class AddToWishlistView(APIView):
 
         return Response(
             {
-                "message": "Product added to wishlist successfully.",
+                "message": "Product variant added to wishlist successfully.",
                 "wishlist": WishlistHelper.get_wishlist_response(
                     wishlist
                 )
@@ -168,13 +180,13 @@ class AddToWishlistView(APIView):
         )
 
 
-# 3. Remove Product From Wishlist
+# 3. Remove Product Variant From Wishlist
 class RemoveFromWishlistView(APIView):
 
     permission_classes = [IsCustomUser]
 
     @transaction.atomic
-    def delete(self, request, product_id):
+    def delete(self, request, product_size_id):
 
         wishlist = get_object_or_404(
             Wishlist,
@@ -184,14 +196,14 @@ class RemoveFromWishlistView(APIView):
         wishlist_item = get_object_or_404(
             WishlistItem.objects.select_for_update(),
             wishlist=wishlist,
-            product_id=product_id
+            product_size_id=product_size_id
         )
 
         wishlist_item.delete()
 
         return Response(
             {
-                "message": "Product removed from wishlist successfully.",
+                "message": "Product variant removed from wishlist successfully.",
                 "wishlist": WishlistHelper.get_wishlist_response(
                     wishlist
                 )

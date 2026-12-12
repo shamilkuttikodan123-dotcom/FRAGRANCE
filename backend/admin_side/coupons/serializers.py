@@ -17,6 +17,8 @@ class CouponSerializer(serializers.ModelSerializer):
             "description",
             "discount_type",
             "discount_value",
+            "minimum_order_amount",
+            "max_discount",
             "expiry_date",
             "usage_limit",
             "used_count",
@@ -74,6 +76,28 @@ class CouponSerializer(serializers.ModelSerializer):
 
         return value
 
+
+    # MINIMUM ORDER AMOUNT VALIDATION
+    def validate_minimum_order_amount(self, value):
+
+        if value < 0:
+            raise serializers.ValidationError(
+                "Minimum order amount cannot be negative."
+            )
+
+        return value
+
+
+    # MAXIMUM DISCOUNT VALIDATION
+    def validate_max_discount(self, value):
+
+        if value is not None and value <= 0:
+            raise serializers.ValidationError(
+                "Maximum discount must be greater than zero."
+            )
+
+        return value
+
     # EXPIRY DATE VALIDATION
     def validate_expiry_date(self, value):
 
@@ -110,6 +134,10 @@ class CouponSerializer(serializers.ModelSerializer):
         discount_value = attrs.get(
             "discount_value",
             getattr(self.instance, "discount_value", None)
+        )
+        max_discount = attrs.get(
+            "max_discount",
+            getattr(self.instance, "max_discount", None)
         )
 
         expiry_date = attrs.get(
@@ -169,6 +197,34 @@ class CouponSerializer(serializers.ModelSerializer):
                 )
             })
 
+
+        # MAX DISCOUNT REQUIRED FOR PERCENTAGE COUPONS
+        if discount_type == Coupon.DiscountType.PERCENTAGE:
+
+            if max_discount is None:
+                raise serializers.ValidationError({
+                    "max_discount": (
+                        "Maximum discount is required for percentage coupons."
+                    )
+                })
+
+            if max_discount <= 0:
+                raise serializers.ValidationError({
+                    "max_discount": (
+                        "Maximum discount must be greater than zero."
+                    )
+                })
+
+
+        # MAX DISCOUNT NOT ALLOWED FOR FIXED COUPONS
+        elif discount_type == Coupon.DiscountType.FIXED:
+
+            if max_discount is not None:
+                raise serializers.ValidationError({
+                    "max_discount": (
+                        "Maximum discount is not applicable for fixed coupons."
+                    )
+                })
         return attrs
 
 

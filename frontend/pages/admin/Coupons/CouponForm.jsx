@@ -8,6 +8,8 @@ const initialFormData = {
     description: "",
     discount_type: "percentage",
     discount_value: "",
+    minimum_order_amount: "0",
+    max_discount: "",
     expiry_date: "",
     usage_limit: "",
     status: "Active"
@@ -51,6 +53,8 @@ const CouponForm = ({
                 description: coupon.description || "",
                 discount_type: coupon.discount_type || "percentage",
                 discount_value: coupon.discount_value ?? "",
+                minimum_order_amount: coupon.minimum_order_amount ?? "0",
+                max_discount: coupon.max_discount ?? "",
                 expiry_date: formatDateTimeLocal(coupon.expiry_date),
                 usage_limit: coupon.usage_limit ?? "",
                 status: coupon.status || "Active"
@@ -119,6 +123,43 @@ const CouponForm = ({
                 "Percentage discount cannot exceed 100%.";
         }
 
+        // MINIMUM ORDER AMOUNT
+        const minimumOrderAmount = Number(formData.minimum_order_amount);
+
+        if (
+            formData.minimum_order_amount === "" ||
+            !Number.isFinite(minimumOrderAmount) ||
+            minimumOrderAmount < 0
+        ) {
+            errors.minimum_order_amount =
+                "Minimum order amount cannot be negative.";
+        }
+
+        // MAXIMUM DISCOUNT
+        const maxDiscount =
+            formData.max_discount === ""
+                ? null
+                : Number(formData.max_discount);
+
+        if (formData.discount_type === "percentage") {
+
+            if (
+                maxDiscount === null ||
+                !Number.isFinite(maxDiscount) ||
+                maxDiscount <= 0
+            ) {
+                errors.max_discount =
+                    "Maximum discount must be greater than zero.";
+            }
+
+        } else if (formData.discount_type === "fixed") {
+
+            if (formData.max_discount !== "") {
+                errors.max_discount =
+                    "Maximum discount is not applicable for fixed coupons.";
+            }
+        }
+
         // EXPIRY DATE
         if (!formData.expiry_date) {
             errors.expiry_date = "Expiry date is required.";
@@ -168,6 +209,11 @@ const CouponForm = ({
             description: formData.description.trim(),
             discount_type: formData.discount_type,
             discount_value: Number(formData.discount_value),
+            minimum_order_amount: Number(formData.minimum_order_amount),
+            max_discount:
+                formData.discount_type === "percentage"
+                    ? Number(formData.max_discount)
+                    : null,
             expiry_date: new Date(
                 formData.expiry_date
             ).toISOString(),
@@ -352,6 +398,69 @@ const CouponForm = ({
                             )}
 
                         </div>
+
+                        {/* MINIMUM ORDER AMOUNT */}
+                        <div className="coupon-form-group">
+
+                            <label htmlFor="minimum_order_amount">
+                                Minimum Order Amount (₹) *
+                            </label>
+
+                            <input
+                                id="minimum_order_amount"
+                                type="number"
+                                name="minimum_order_amount"
+                                value={formData.minimum_order_amount}
+                                onChange={handleChange}
+                                placeholder="Example: 1000"
+                                min="0"
+                                step="0.01"
+                                disabled={loading}
+                            />
+
+                            {formErrors.minimum_order_amount && (
+                                <span className="coupon-field-error">
+                                    {formErrors.minimum_order_amount}
+                                </span>
+                            )}
+
+                            <small>
+                                Minimum cart value required to apply this coupon.
+                            </small>
+
+                        </div>
+
+                        {formData.discount_type === "percentage" && (
+                                <div className="coupon-form-group">
+
+                                    <label htmlFor="max_discount">
+                                        Maximum Discount (₹) *
+                                    </label>
+
+                                    <input
+                                        id="max_discount"
+                                        type="number"
+                                        name="max_discount"
+                                        value={formData.max_discount}
+                                        onChange={handleChange}
+                                        placeholder="Example: 500"
+                                        min="0.01"
+                                        step="0.01"
+                                        disabled={loading}
+                                    />
+
+                                    {formErrors.max_discount && (
+                                        <span className="coupon-field-error">
+                                            {formErrors.max_discount}
+                                        </span>
+                                    )}
+
+                                    <small>
+                                        Maximum discount amount allowed for this percentage coupon.
+                                    </small>
+
+                                </div>
+                            )}
 
                     </div>
 

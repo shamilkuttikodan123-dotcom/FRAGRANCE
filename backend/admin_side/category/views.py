@@ -92,8 +92,8 @@ class CategoryView(APIView):
         # Search Filter
         if search:
             categories = categories.filter(
-                Q(category_name__istartswith=search) |
-                Q(description__istartswith=search)
+                Q(category_name__icontains=search) |
+                Q(description__icontains=search)
             )
 
         # Active / Inactive Filter

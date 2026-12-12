@@ -322,6 +322,29 @@ const CouponDetail = ({
                                     }
                                 </strong>
                             </div>
+                            {/* MINIMUM ORDER AMOUNT */}
+                            <div className="coupon-detail-item">
+
+                                <span>Minimum Order Amount</span>
+
+                                <strong>
+                                    {formatCurrency(selectedCoupon.minimum_order_amount)}
+                                </strong>
+
+                            </div>
+
+                            {/* MAXIMUM DISCOUNT */}
+                            {selectedCoupon.discount_type === "percentage" && (
+                                <div className="coupon-detail-item">
+
+                                    <span>Maximum Discount</span>
+
+                                    <strong>
+                                        {formatCurrency(selectedCoupon.max_discount)}
+                                    </strong>
+
+                                </div>
+                            )}
 
                             <div className="coupon-detail-item">
                                 <span>Expiry Date</span>

@@ -21,7 +21,7 @@ from user_side.checkout.models import (
 )
 
 from user_side.checkout.serializers import PlaceOrderSerializer
-
+from user_side.checkout.product_service import update_primary_variant_after_stock_change
 from user_side.cart.models import Cart
 from user_side.Address_book.models import Address
 
@@ -801,6 +801,8 @@ class WalletPayAPIView(APIView):
                     )
                 )
 
+                
+
                 # ----------------------------------
                 # 19. Reduce Product Size Stock
                 # ----------------------------------
@@ -813,6 +815,18 @@ class WalletPayAPIView(APIView):
 
                     product_size.save(
                         update_fields=['stock_quantity']
+                    )
+
+                # ----------------------------------
+                # 20. Update Primary Variant
+                # ----------------------------------
+
+                for product_id in product_deductions:
+
+                    product = locked_products[product_id]
+
+                    update_primary_variant_after_stock_change(
+                        product
                     )
 
                 # ----------------------------------

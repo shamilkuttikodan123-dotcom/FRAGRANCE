@@ -195,17 +195,21 @@ class AddToCartView(APIView):
                     quantity=quantity
                 )
 
-                # 11. Remove product from wishlist after
-                # successful cart addition
+              
+
+            
+            # Remove only the selected ProductSize from wishlist
+            # after successful cart addition
 
             wishlist_item = WishlistItem.objects.filter(
                 wishlist__user=request.user,
-                product=product
+                product_size=product_size
             )
 
             wishlist_removed = wishlist_item.exists()
 
             wishlist_item.delete()
+
 
         return Response(
             {

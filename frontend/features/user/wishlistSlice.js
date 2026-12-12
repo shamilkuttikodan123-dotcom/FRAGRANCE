@@ -39,7 +39,7 @@ export const addToWishlist = createAsyncThunk(
                         "Content-Type": "application/json",
                     },
                     body: JSON.stringify({
-                        product_id: productId,
+                        product_size_id: productId,
                     }),
                 },
                 dispatch

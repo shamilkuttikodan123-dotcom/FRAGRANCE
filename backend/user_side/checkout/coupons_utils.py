@@ -19,6 +19,7 @@ def money(value):
     )
 
 
+
 def validate_coupon(coupon, user, eligible_amount):
     eligible_amount = money(eligible_amount)
 
@@ -41,11 +42,24 @@ def validate_coupon(coupon, user, eligible_amount):
     if eligible_amount <= 0:
         raise CouponError("Coupon is not applicable.")
 
+    # Minimum order amount validation
+    if eligible_amount < coupon.minimum_order_amount:
+        raise CouponError(
+            f"Minimum order amount of ₹{coupon.minimum_order_amount} "
+            "is required to apply this coupon."
+        )
+
+    # Percentage discount calculation
     if coupon.discount_type == Coupon.DiscountType.PERCENTAGE:
         discount = (
             eligible_amount * coupon.discount_value
         ) / Decimal("100")
 
+        # Maximum discount cap
+        if coupon.max_discount is not None:
+            discount = min(discount, coupon.max_discount)
+
+    # Fixed discount calculation
     elif coupon.discount_type == Coupon.DiscountType.FIXED:
         discount = coupon.discount_value
 

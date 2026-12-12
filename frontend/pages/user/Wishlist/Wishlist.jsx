@@ -2,20 +2,29 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
+
 import Loading from "../../../components/Home page/Loading";
+
 import {
     fetchWishlist,
     removeFromWishlist
 } from "../../../features/user/wishlistSlice";
+
 import { addToCart } from "../../../features/user/cartSlice";
+
 import { useToast } from "../../../components/Home page/common/ToastContext";
+
 import "./Wishlist.css";
+
 import { Heart } from "lucide-react";
+
 
 function Wishlist() {
 
     const dispatch = useDispatch();
     const navigate = useNavigate();
+
+    const { showToast } = useToast();
 
 
     // REDUX STATES
@@ -23,8 +32,7 @@ function Wishlist() {
     const {
         wishlist,
         loading,
-        error,
-        actionLoading
+        error
     } = useSelector((state) => state.wishlist);
 
 
@@ -35,11 +43,9 @@ function Wishlist() {
 
     // LOCAL STATES
 
-    const [addingProductId, setAddingProductId] = useState(null);
+    const [addingVariantId, setAddingVariantId] = useState(null);
 
-    const [removingProductId, setRemovingProductId] = useState(null);
-
-    const {showToast}=useToast()
+    const [removingVariantId, setRemovingVariantId] = useState(null);
 
 
     // FETCH WISHLIST
@@ -51,7 +57,7 @@ function Wishlist() {
     }, [dispatch]);
 
 
-    // FORMAT WISHLIST PRODUCTS
+    // FORMAT WISHLIST VARIANTS
 
     const formattedProducts = useMemo(() => {
 
@@ -66,13 +72,13 @@ function Wishlist() {
             }
 
 
-            // PRIMARY ACTIVE VARIANT
+            // SELECTED WISHLIST VARIANT
 
-            const primaryVariant = product.sizes?.find(
-                (size) =>
-                    size.is_primary === true &&
-                    size.is_active === true
-            );
+            const selectedVariantId = item.product_size;
+
+            const selectedSize = item.product_size_name;
+
+            const price = Number(item.product_price || 0);
 
 
             // PRIMARY IMAGE
@@ -82,17 +88,12 @@ function Wishlist() {
             );
 
 
-            // PRICE
+            // DISCOUNT
 
-            const price = Number(
-                primaryVariant?.price || 0
+            const discount = Number(
+                product.discount_percentage || 0
             );
 
-
-
-            // FINAL DISCOUNT (PRODUCT OFFER OR CATEGORY OFFER)
-
-            const discount = Number(product.discount_percentage || 0);
 
             // OFFER PRICE
 
@@ -101,21 +102,36 @@ function Wishlist() {
             );
 
 
+            // SELECTED VARIANT STOCK
+
+            const selectedVariant = product.sizes?.find(
+                (size) => size.id === selectedVariantId
+            );
+
+
+            const inStock =
+                Boolean(selectedVariant) &&
+                selectedVariant.is_active === true &&
+                Number(selectedVariant.stock_quantity || 0) > 0;
+
+
             return {
 
-                id: product.id,
+                id: selectedVariantId,
 
-                name: product.product_name,
+                wishlistItemId: item.id,
+
+                productId: product.id,
+
+                name: item.product_name,
 
                 category: product.category_name,
 
-                isProductUnavailable: product.is_product_unavailable,
-
                 categoryId: product.category,
 
-                image: primaryImage?.image_url || "",
+                image: item.product_image || primaryImage?.image_url || "",
 
-                size: primaryVariant?.size || "",
+                size: selectedSize,
 
                 price,
 
@@ -123,11 +139,11 @@ function Wishlist() {
 
                 offerPrice,
 
-                variant: primaryVariant,
+                variant: selectedVariant,
 
-                inStock:
-                    Boolean(primaryVariant) &&
-                    Number(primaryVariant.stock_quantity || 0) > 0,
+                isProductUnavailable: product.is_product_unavailable,
+
+                inStock,
 
                 maxPurchaseQuantity: product.max_purchase_quantity,
 
@@ -149,99 +165,157 @@ function Wishlist() {
     };
 
 
-// ADD TO CART
+    // ADD TO CART
 
-const handleAddToCart = async (product) => {
+    const handleAddToCart = async (product) => {
 
-    if (!product.variant) {
+        if (!product.variant) {
 
-        showToast(
-            "Product variant not available.",
-            "warning"
-        );
-                return;
-    }
+            showToast(
+                "Product variant is not available.",
+                "warning"
+            );
 
-    if (!product.inStock) {
+            return;
+        }
 
 
-        showToast(
-            "This product is out of stock.",
-            "warning"
-        );
-                return;
-    }
+        if (product.isProductUnavailable) {
 
-    try {
+            showToast(
+                "This product is currently unavailable.",
+                "warning"
+            );
 
-        setAddingProductId(product.id);
+            return;
+        }
 
-        // Add to cart
 
-        await dispatch(
-            addToCart({
-                product_id: product.id,
-                product_size_id: product.variant.id,
-                quantity: 1
-            })
-        ).unwrap();
+        if (!product.inStock) {
 
-        showToast(
-            "Product added to cart successfully!",
-            "success"
-        );
-    } catch (error) {
+            showToast(
+                "This variant is out of stock.",
+                "warning"
+            );
 
-        console.error("Wishlist Add To Cart Error:", error);
+            return;
+        }
 
-        const errorMessage =
-            typeof error === "string"
-                ? error
-                : error?.message ||
-                  error?.detail ||
-                  error?.error ||
-                  "Unable to add product to cart.";
 
-        showToast(errorMessage, "error");
+        try {
 
-    } finally {
+            setAddingVariantId(product.id);
 
-        setAddingProductId(null);
 
-    }
+            // ADD THE SAME WISHLIST VARIANT TO CART
 
-};
+            await dispatch(
+                addToCart({
+                    product_id: product.productId,
+                    product_size_id: product.id,
+                    quantity: 1
+                })
+            ).unwrap();
+
+
+            // REMOVE THE SAME VARIANT FROM WISHLIST
+
+            try {
+
+                await dispatch(
+                    removeFromWishlist(product.id)
+                ).unwrap();
+
+                showToast(
+                    "Product added to cart successfully!",
+                    "success"
+                );
+
+            } catch (removeError) {
+
+                console.error(
+                    "Wishlist removal after cart addition failed:",
+                    removeError
+                );
+
+                showToast(
+                    "Added to cart successfully, but could not remove it from wishlist.",
+                    "warning"
+                );
+
+            }
+
+        } catch (error) {
+
+            console.error(
+                "Wishlist Add To Cart Error:",
+                error
+            );
+
+            const errorMessage =
+                typeof error === "string"
+                    ? error
+                    : error?.message ||
+                      error?.detail ||
+                      error?.error ||
+                      "Unable to add product to cart.";
+
+            showToast(
+                errorMessage,
+                "error"
+            );
+
+        } finally {
+
+            setAddingVariantId(null);
+
+        }
+
+    };
 
 
     // REMOVE FROM WISHLIST
 
-    const handleRemoveFromWishlist = async (productId) => {
+    const handleRemoveFromWishlist = async (productSizeId) => {
 
         try {
 
-            setRemovingProductId(productId);
+            setRemovingVariantId(productSizeId);
 
 
             await dispatch(
-                removeFromWishlist(productId)
+                removeFromWishlist(productSizeId)
             ).unwrap();
 
 
-        showToast(
-            "Product removed from wishlist!",
-            "success"
-        );
-
+            showToast(
+                "Product variant removed from wishlist!",
+                "success"
+            );
 
         } catch (error) {
 
+            console.error(
+                "Remove From Wishlist Error:",
+                error
+            );
 
-            showToast(errorMessage, "error");
+            const errorMessage =
+                typeof error === "string"
+                    ? error
+                    : error?.message ||
+                      error?.detail ||
+                      error?.error ||
+                      "Unable to remove variant from wishlist.";
 
+            showToast(
+                errorMessage,
+                "error"
+            );
 
         } finally {
 
-            setRemovingProductId(null);
+            setRemovingVariantId(null);
 
         }
 
@@ -252,7 +326,8 @@ const handleAddToCart = async (product) => {
 
     if (loading) {
 
-        return <Loading/>
+        return <Loading />;
+
     }
 
 
@@ -280,63 +355,68 @@ const handleAddToCart = async (product) => {
     }
 
 
+    // EMPTY WISHLIST
 
-        // EMPTY WISHLIST
+    if (!formattedProducts.length) {
 
-        if (!formattedProducts.length) {
+        return (
 
-            return (
+            <section className="category-products">
 
-                <section className="category-products">
+                {/* BREADCRUMB */}
 
-                    {/* BREADCRUMB */}
+                <div className="category-breadcrumb">
 
-                    <div className="category-breadcrumb">
+                    <span onClick={() => navigate("/")}>
+                        Home
+                    </span>
 
-                        <span onClick={() => navigate("/")}>
-                            Home
-                        </span>
+                    <span className="breadcrumb-separator">
+                        /
+                    </span>
 
-                        <span className="breadcrumb-separator">
-                            /
-                        </span>
+                    <span className="breadcrumb-active">
+                        Wishlist
+                    </span>
 
-                        <span className="breadcrumb-active">
-                            Wishlist
-                        </span>
+                </div>
 
-                    </div>
 
-                    {/* EMPTY WISHLIST */}
+                {/* EMPTY WISHLIST */}
 
-                    <div className="empty-wishlist">
+                <div className="empty-wishlist">
 
-                        <div className="empty-wishlist-icon">
-                            <Heart size={38} strokeWidth={1.5} />
-                        </div>
+                    <div className="empty-wishlist-icon">
 
-                        <h2>Your Wishlist is Empty</h2>
-
-                        <p>
-                            You haven't added any products to your wishlist yet.
-                            Explore our collection and save your favorite scents.
-                        </p>
-
-                        <button
-                            type="button"
-                            className="continue-shopping-btn"
-                            onClick={() => navigate("/")}
-                        >
-                            Continue Shopping
-                        </button>
+                        <Heart
+                            size={38}
+                            strokeWidth={1.5}
+                        />
 
                     </div>
 
-                </section>
+                    <h2>Your Wishlist is Empty</h2>
 
-            );
+                    <p>
+                        You haven't added any variants to your wishlist yet.
+                        Explore our collection and save your favorite scents.
+                    </p>
 
-        }
+                    <button
+                        type="button"
+                        className="continue-shopping-btn"
+                        onClick={() => navigate("/")}
+                    >
+                        Continue Shopping
+                    </button>
+
+                </div>
+
+            </section>
+
+        );
+
+    }
 
 
     return (
@@ -372,8 +452,8 @@ const handleAddToCart = async (product) => {
                 <p>
                     {formattedProducts.length}{" "}
                     {formattedProducts.length === 1
-                        ? "Product"
-                        : "Products"}
+                        ? "Variant"
+                        : "Variants"}
                 </p>
 
             </div>
@@ -391,7 +471,7 @@ const handleAddToCart = async (product) => {
                     >
 
 
-                        {/* PRIMARY IMAGE */}
+                        {/* PRODUCT IMAGE */}
 
                         <div className="category-product-image">
 
@@ -412,17 +492,21 @@ const handleAddToCart = async (product) => {
                             )}
 
 
-                            {/* OUT OF STOCK */}
+                            {/* AVAILABILITY STATUS */}
 
-                        {product.isProductUnavailable ? (
-                            <span className="out-of-stock">
-                                UNAVAILABLE
-                            </span>
-                        ) : !product.inStock && (
-                            <span className="out-of-stock">
-                                OUT OF STOCK
-                            </span>
-                        )}
+                            {product.isProductUnavailable ? (
+
+                                <span className="out-of-stock">
+                                    UNAVAILABLE
+                                </span>
+
+                            ) : !product.inStock && (
+
+                                <span className="out-of-stock">
+                                    OUT OF STOCK
+                                </span>
+
+                            )}
 
                         </div>
 
@@ -446,21 +530,24 @@ const handleAddToCart = async (product) => {
                             </h3>
 
 
-                            {/* PRIMARY VARIANT SIZE */}
+                            {/* SELECTED VARIANT SIZE */}
 
                             {product.size && (
 
                                 <span className="product-size">
+
                                     {product.size}
-                                    {!String(product.size).toLowerCase().includes("ml")
-                                        ? " ml"
-                                        : ""}
+
+                                    {!String(product.size)
+                                        .toLowerCase()
+                                        .includes("ml") && " ml"}
+
                                 </span>
 
                             )}
 
 
-                            {/* PRICE */}
+                            {/* SELECTED VARIANT PRICE */}
 
                             <div className="product-price">
 
@@ -501,31 +588,15 @@ const handleAddToCart = async (product) => {
                                 disabled={
                                     product.isProductUnavailable ||
                                     !product.inStock ||
-                                    addingProductId === product.id
+                                    addingVariantId === product.id ||
+                                    addLoading
                                 }
                                 onClick={() => handleAddToCart(product)}
                             >
 
-                                {addingProductId === product.id
+                                {addingVariantId === product.id
                                     ? "Adding..."
                                     : "ADD TO CART"}
-
-                            </button>
-
-
-                            {/* VIEW DETAILS */}
-
-                            <button
-                                type="button"
-                                className="view-details"
-                                onClick={() =>
-                                    navigate(
-                                        `/category/${product.categoryId}/product/${product.id}`
-                                    )
-                                }
-                            >
-
-                                VIEW DETAILS →
 
                             </button>
 
@@ -536,15 +607,15 @@ const handleAddToCart = async (product) => {
                                 type="button"
                                 className="wishlist-remove-button"
                                 disabled={
-                                    removingProductId === product.id ||
-                                    addingProductId === product.id
+                                    removingVariantId === product.id ||
+                                    addingVariantId === product.id
                                 }
                                 onClick={() =>
                                     handleRemoveFromWishlist(product.id)
                                 }
                             >
 
-                                {removingProductId === product.id
+                                {removingVariantId === product.id
                                     ? "Removing..."
                                     : "REMOVE FROM WISHLIST"}
 

@@ -79,7 +79,7 @@ class UserProductListView(APIView):
 
         if search:
             products = products.filter(
-                Q(product_name__istartswith=search) 
+                Q(product_name__icontains=search) 
             )
 
 

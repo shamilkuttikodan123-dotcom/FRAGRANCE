@@ -313,8 +313,8 @@ def build_sales_report(params, request):
             "order__user"
         )
         .order_by(
-            "delivered_at",
-            "id"
+            "-delivered_at",
+            "-id"
         )
     )
 

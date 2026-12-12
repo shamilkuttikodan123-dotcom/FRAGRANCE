@@ -71,9 +71,9 @@ class CustomerAPIView(APIView):
 
         if search_query:
             customers = customers.filter(
-                Q(full_name__istartswith=search_query) |
-                Q(email__istartswith=search_query) |
-                Q(phone_number__istartswith=search_query)
+                Q(full_name__icontains=search_query) |
+                Q(email__icontains=search_query) |
+                Q(phone_number__icontains=search_query)
             )
 
         # 3. ACTIVE / INACTIVE FILTER

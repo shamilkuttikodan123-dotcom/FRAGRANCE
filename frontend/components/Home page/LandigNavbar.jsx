@@ -21,7 +21,23 @@ function LandingNavbar() {
 
   return (
     <nav className="navbar">
-      <h2 className="logo">FRAGRANCE</h2>
+              {/* BRAND LOGO */}
+  
+          <Link to="/" className="navbar-brand">
+  
+              <div className="navbar-brand-icon">
+                  <img
+                      src="/favicon-fragrance.png"
+                      alt="FRAGRANCE Logo"
+                  />
+              </div>
+  
+              <div className="navbar-brand-text">
+                  <h2>FRAGRANCE</h2>
+                  <p>LUXURY PERFUMERY</p>
+              </div>
+  
+          </Link>
 
       <div className="collections">
         <Link to="/">All Shop</Link>

@@ -30,7 +30,7 @@ from .serializers import (
 )
 from .services import update_order_payment_status,update_order_status
 from admin_side.admin_auth.permission import IsCustomAdmin
-
+from user_side.checkout.product_service import update_primary_variant_after_stock_change
 
 # 1. ORDER PAGINATION
 
@@ -91,9 +91,9 @@ class AdminOrderListAPIView(APIView):
             if search:
 
                 orders = orders.filter(
-                    Q(order_number__istartswith=search)
-                    | Q(user__full_name__istartswith=search)
-                    | Q(user__email__istartswith=search)
+                    Q(order_number__icontains=search)
+                    | Q(user__full_name__icontains=search)
+                    | Q(user__email__icontains=search)
                 )
 
             # ORDER STATUS FILTER
@@ -489,6 +489,17 @@ class AdminOrderCancellationAPIView(APIView):
                         "product_total_quantity",
                         "status"
                     ]
+                )
+
+
+            # ---------------------------------
+            # 8. UPDATE PRIMARY VARIANT
+            # ---------------------------------
+
+            if product and product_size:
+
+                update_primary_variant_after_stock_change(
+                    product
                 )
 
             # ---------------------------------

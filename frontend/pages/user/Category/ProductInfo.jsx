@@ -17,6 +17,13 @@ import {
     TransformComponent
 } from "react-zoom-pan-pinch";
 import ProductReviews from "./ProductReviews";
+import { Heart } from "lucide-react";
+
+import {
+    fetchWishlist,
+    addToWishlist,
+    removeFromWishlist
+} from "../../../features/user/wishlistSlice";
 import { ShoppingCart } from "lucide-react";
 function ProductInfo() {
 
@@ -45,6 +52,14 @@ function ProductInfo() {
         addLoading,
         loading: cartLoading
     } = useSelector((state) => state.cartItem);
+
+
+    const {
+    wishlist,
+    actionLoading
+} = useSelector((state) => state.wishlist);
+
+const [processingWishlistId, setProcessingWishlistId] = useState(null);
 
 
     // LOCAL STATE
@@ -84,6 +99,17 @@ function ProductInfo() {
 
         if (isAuthenticated) {
             dispatch(fetchCart());
+        }
+
+    }, [dispatch, isAuthenticated]);
+
+
+    // FETCH WISHLIST
+
+    useEffect(() => {
+
+        if (isAuthenticated) {
+            dispatch(fetchWishlist());
         }
 
     }, [dispatch, isAuthenticated]);
@@ -326,6 +352,68 @@ const performAddToCart = async (
 };
 
 
+
+// ADD / REMOVE SELECTED VARIANT FROM WISHLIST
+
+const handleWishlistToggle = async () => {
+
+    if (!currentSize) {
+        showToast("Please select a product size.", "warning");
+        return;
+    }
+
+    const productSizeId = currentSize.id;
+
+    // Check whether selected variant already exists
+    const isAlreadyWishlisted = wishlist?.items?.some(
+        (item) =>
+            Number(item.product_size) === Number(productSizeId)
+    );
+
+    try {
+
+        setProcessingWishlistId(productSizeId);
+
+        if (isAlreadyWishlisted) {
+
+            await dispatch(
+                removeFromWishlist(productSizeId)
+            ).unwrap();
+
+            showToast(
+                "Product removed from wishlist.",
+                "success"
+            );
+
+        } else {
+
+            await dispatch(
+                addToWishlist(productSizeId)
+            ).unwrap();
+
+            showToast(
+                "Product added to wishlist successfully!",
+                "success"
+            );
+
+        }
+
+    } catch (error) {
+
+        showToast(
+            typeof error === "string"
+                ? error
+                : error?.message || "Unable to update wishlist.",
+            "error"
+        );
+
+    } finally {
+
+        setProcessingWishlistId(null);
+
+    }
+
+};
 // CONFIRM QUANTITY INCREASE
 
 const handleConfirmCartIncrease = async () => {
@@ -595,6 +683,8 @@ const handleCancelCartIncrease = () => {
 
                     </div>
 
+                  
+
 
 
                     {/* STOCK STATUS */}
@@ -672,6 +762,8 @@ const handleCancelCartIncrease = () => {
 
                     {/* ADD TO CART */}
 
+
+
                     <button
                         className="add-to-cart-btn"
                         onClick={() => {
@@ -691,6 +783,57 @@ const handleCancelCartIncrease = () => {
                     >
                         {addLoading ? "Adding..." : "Add To Cart"}
                     </button>
+
+
+                      {/* ADD TO WISHLIST */}
+
+                                
+            {(() => {
+                const productSizeId = currentSize?.id;
+
+                const isWishlisted = wishlist?.items?.some(
+                    (item) =>
+                        Number(item.product_size) === Number(productSizeId)
+                );
+
+                return (
+                    <button
+                        type="button"
+                        className={`wishlist-button ${
+                            isWishlisted ? "active" : ""
+                        }`}
+                        aria-label={
+                            isWishlisted
+                                ? "Remove from wishlist"
+                                : "Add to wishlist"
+                        }
+                        title={
+                            isWishlisted
+                                ? "Remove from wishlist"
+                                : "Add to wishlist"
+                        }
+                        disabled={
+                            !currentSize ||
+                            processingWishlistId === productSizeId
+                        }
+                        onClick={() => {
+                            if (!isAuthenticated) {
+                                navigate("/login");
+                                return;
+                            }
+
+                            handleWishlistToggle();
+                        }}
+                    >
+                        <Heart
+                            size={20}
+                            fill={isWishlisted ? "#D4AF37" : "none"}
+                            color="#D4AF37"
+                        />
+                    </button>
+                );
+            })()}
+
 
 
                 </div>

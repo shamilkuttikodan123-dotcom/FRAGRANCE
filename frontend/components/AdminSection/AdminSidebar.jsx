@@ -100,9 +100,10 @@ function AdminSidebar() {
 
             <div className="admin-sidebar-brand">
 
+             
                 <div className="admin-brand-icon">
-                    <span>✦</span>
-                </div>
+                <img src="/favicon-fragrance.png" alt="FRAGRANCE Logo" />
+            </div>
 
                 <div className="admin-brand-text">
 

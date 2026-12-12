@@ -7,7 +7,7 @@ from django.db.models import Q,Sum
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from django.core.exceptions import ObjectDoesNotExist
-
+from user_side.checkout.product_service import update_primary_variant_after_stock_change
 from rest_framework.exceptions import ValidationError
 from rest_framework.views import APIView
 from rest_framework.response import Response
@@ -34,7 +34,7 @@ from .serializers import (
 )
 from admin_side.order_management.services import update_order_status,update_order_payment_status
 from user_side.authentication.permission import IsCustomUser
-
+from admin_side.coupons.models import CouponUsage
 # 2. USER ORDER PAGINATION
 
 class UserOrderPagination(PageNumberPagination):
@@ -178,6 +178,9 @@ class UserOrderCancellationAPIView(APIView):
                 order_number=order_id
             )
 
+
+          
+           
             # 2. LOCK ALL ORDER ITEMS
 
             locked_items = list(
@@ -185,6 +188,9 @@ class UserOrderCancellationAPIView(APIView):
                     order=order
                 )
             )
+
+            
+
 
             locked_items_by_id = {
                 item.id: item
@@ -289,6 +295,17 @@ class UserOrderCancellationAPIView(APIView):
 
                 product_size.save(
                     update_fields=['stock_quantity']
+                )
+
+
+            # ----------------------------------
+            # 11. Update Primary Variant
+            # ----------------------------------
+
+            if product and product_size:
+
+                update_primary_variant_after_stock_change(
+                    product
                 )
 
             # 10. RESTORE PRODUCT TOTAL STOCK

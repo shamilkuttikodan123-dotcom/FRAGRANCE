@@ -12,7 +12,7 @@ const SalesSummary = ({ data, loading }) => {
 
     const summaryCards = [
         {
-            title: "Total Sales",
+            title: "Net Sales",
             value: `₹${Number(data?.total_sales ?? 0).toLocaleString("en-IN", {
                 minimumFractionDigits: 2,
                 maximumFractionDigits: 2,

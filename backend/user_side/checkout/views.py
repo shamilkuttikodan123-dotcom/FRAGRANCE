@@ -22,7 +22,7 @@ from rest_framework import serializers
 from collections import defaultdict
 from user_side.cart.models import Cart
 from user_side.Address_book.models import Address
-
+from user_side.checkout.product_service import update_primary_variant_after_stock_change
 from admin_side.products.models import Product, ProductSize
 from user_side.authentication.permission import IsCustomUser
 from datetime import timedelta
@@ -1158,6 +1158,18 @@ class PlaceOrderAPIView(APIView):
                         update_fields=['stock_quantity']
                     )
 
+
+                # Update Primary Variant
+                # ---------------------------------
+
+                for product_id in product_stock_deductions:
+
+                    product = locked_products[product_id]
+
+                    update_primary_variant_after_stock_change(
+                        product
+                    )
+
                 # ---------------------------------
                 # 16. Reduce Total Product Stock
                 # ---------------------------------
@@ -1933,6 +1945,19 @@ class CreateRazorpayOrderAPIView(APIView):
 
                     product_size.save(
                         update_fields=['stock_quantity']
+                    )
+
+
+                # ---------------------------------
+                # Update Primary Variant
+                # ---------------------------------
+
+                for product_id in product_stock_deductions:
+
+                    product = locked_products[product_id]
+
+                    update_primary_variant_after_stock_change(
+                        product
                     )
 
                 # ---------------------------------

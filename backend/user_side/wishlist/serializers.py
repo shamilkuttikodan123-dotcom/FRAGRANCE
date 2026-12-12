@@ -1,7 +1,9 @@
 
 from rest_framework import serializers
 from decimal import Decimal
+
 from .models import Wishlist, WishlistItem
+
 from admin_side.products.models import (
     Product,
     ProductImage,
@@ -36,7 +38,7 @@ class WishlistProductSizeSerializer(serializers.ModelSerializer):
         ]
 
 
-# Complete Product Details for Wishlist
+# Product Details
 class WishlistProductDetailsSerializer(serializers.ModelSerializer):
 
     category_name = serializers.CharField(
@@ -50,7 +52,9 @@ class WishlistProductDetailsSerializer(serializers.ModelSerializer):
     )
 
     sizes = serializers.SerializerMethodField()
+
     is_product_unavailable = serializers.SerializerMethodField()
+
     is_category_offer_active = serializers.SerializerMethodField()
 
     category_offer_percentage = serializers.SerializerMethodField()
@@ -61,10 +65,9 @@ class WishlistProductDetailsSerializer(serializers.ModelSerializer):
         read_only=True
     )
 
-    
-
     class Meta:
         model = Product
+
         fields = [
             "id",
             "product_name",
@@ -87,7 +90,6 @@ class WishlistProductDetailsSerializer(serializers.ModelSerializer):
 
     def get_sizes(self, obj):
 
-        # Only active sizes will be displayed
         active_sizes = [
             size
             for size in obj.sizes.all()
@@ -99,21 +101,19 @@ class WishlistProductDetailsSerializer(serializers.ModelSerializer):
             many=True
         ).data
 
-
     def get_is_product_unavailable(self, obj):
+
         return (
             not obj.is_active
             or obj.category.status != "Active"
         )
 
-
-
     def get_is_category_offer_active(self, obj):
+
         return (
             obj.category.status == "Active"
             and obj.category.is_category_offer_active
         )
-
 
     def get_category_offer_percentage(self, obj):
 
@@ -121,63 +121,61 @@ class WishlistProductDetailsSerializer(serializers.ModelSerializer):
             obj.category.status == "Active"
             and obj.category.is_category_offer_active
         ):
-            return obj.category.category_offer_percentage or Decimal("0.00")
+            return (
+                obj.category.category_offer_percentage
+                or Decimal("0.00")
+            )
 
         return Decimal("0.00")
 
 
-# Wishlist Item Serializer(each)
+# Wishlist Item Serializer
 class WishlistItemSerializer(serializers.ModelSerializer):
 
     product_name = serializers.CharField(
-        source="product.product_name",
+        source="product_size.product.product_name",
         read_only=True
     )
 
-    product_price = serializers.SerializerMethodField()
+    product_size_name = serializers.CharField(
+        source="product_size.size",
+        read_only=True
+    )
+
+    product_price = serializers.DecimalField(
+        source="product_size.price",
+        max_digits=10,
+        decimal_places=2,
+        read_only=True
+    )
 
     product_image = serializers.SerializerMethodField()
 
     product_details = WishlistProductDetailsSerializer(
-        source="product",
+        source="product_size.product",
         read_only=True
     )
 
     class Meta:
         model = WishlistItem
+
         fields = [
             "id",
-            "product",
+            "product_size",
             "product_name",
+            "product_size_name",
             "product_price",
             "product_image",
             "product_details",
             "created_at"
         ]
 
-    def get_product_price(self, obj):
-
-        # Only primary active size price
-        primary_size = next(
-            (
-                size
-                for size in obj.product.sizes.all()
-                if size.is_primary and size.is_active
-            ),
-            None
-        )
-
-        if primary_size:
-            return primary_size.price
-
-        return None
-
     def get_product_image(self, obj):
 
         primary_image = next(
             (
                 image
-                for image in obj.product.images.all()
+                for image in obj.product_size.product.images.all()
                 if image.is_primary
             ),
             None
@@ -189,7 +187,7 @@ class WishlistItemSerializer(serializers.ModelSerializer):
         return None
 
 
-# Wishlist Serializer(complete)
+# Complete Wishlist Serializer
 class WishlistSerializer(serializers.ModelSerializer):
 
     items = WishlistItemSerializer(
@@ -199,6 +197,7 @@ class WishlistSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Wishlist
+
         fields = [
             "id",
             "items",
@@ -207,22 +206,25 @@ class WishlistSerializer(serializers.ModelSerializer):
         ]
 
 
-# Add To Wishlist Serializer
+# Add Variant To Wishlist Serializer
 class AddToWishlistSerializer(serializers.Serializer):
 
-    product_id = serializers.IntegerField()
+    product_size_id = serializers.IntegerField()
 
-    def validate_product_id(self, value):
+    def validate_product_size_id(self, value):
 
-        product = Product.objects.filter(
+        product_size = ProductSize.objects.select_related(
+            "product",
+            "product__category"
+        ).filter(
             id=value
         ).first()
 
-        if not product:
+        if not product_size:
             raise serializers.ValidationError(
-                "Product not found."
+                "Product variant not found."
             )
 
-        self.context["product"] = product
+        self.context["product_size"] = product_size
 
         return value

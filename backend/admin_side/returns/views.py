@@ -9,7 +9,7 @@ from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.pagination import PageNumberPagination
 from rest_framework.exceptions import ValidationError
-
+from user_side.checkout.product_service import update_primary_variant_after_stock_change
 from admin_side.products.models import (
     Product,
     ProductImage,
@@ -95,10 +95,10 @@ class AdminReturnListAPIView(APIView):
             if search:
 
                 returns = returns.filter(
-                    Q(order__order_number__istartswith=search)
-                    | Q(user__full_name__istartswith=search)
-                    | Q(user__email__istartswith=search)
-                    | Q(order_item__product_name__istartswith=search)
+                    Q(order__order_number__icontains=search)
+                    | Q(user__full_name__icontains=search)
+                    | Q(user__email__icontains=search)
+                    | Q(order_item__product_name__icontains=search)
                 ).distinct()
 
             # FILTER BY RETURN STATUS
@@ -331,6 +331,16 @@ def restore_returned_product_stock(return_request):
                 'product_total_quantity',
                 'status',
             ]
+        )
+
+    # ---------------------------------
+    # UPDATE PRIMARY VARIANT
+    # ---------------------------------
+
+    if product and product_size:
+
+        update_primary_variant_after_stock_change(
+            product
         )
 
     # MARK ORDER ITEM AS RETURNED

@@ -390,31 +390,35 @@ function CategoryProducts() {
 
 
 
+const handleWishlistToggle = async (product) => {
 
+    const productSizeId = product.variant?.id;
 
-const handleWishlistToggle = async (productId) => {
+    if (!productSizeId) {
+        showToast("Product variant not available.", "warning");
+        return;
+    }
 
-    // Check whether product already exists in wishlist
+    // Check whether the same variant exists in wishlist
     const isAlreadyWishlisted = wishlist?.items?.some(
-        (item) => Number(item.product) === Number(productId)
+        (item) =>
+            Number(item.product_size) === Number(productSizeId)
     );
 
     try {
 
-        setProcessingWishlistId(productId);
+        setProcessingWishlistId(productSizeId);
 
         if (isAlreadyWishlisted) {
 
-            // Remove from wishlist
             await dispatch(
-                removeFromWishlist(productId)
+                removeFromWishlist(productSizeId)
             ).unwrap();
 
         } else {
 
-            // Add to wishlist
             await dispatch(
-                addToWishlist(productId)
+                addToWishlist(productSizeId)
             ).unwrap();
 
         }
@@ -425,7 +429,7 @@ const handleWishlistToggle = async (productId) => {
             typeof error === "string"
                 ? error
                 : error?.message || "Unable to update wishlist.",
-                'error'
+            "error"
         );
 
     } finally {
@@ -585,12 +589,16 @@ const handleWishlistToggle = async (productId) => {
                                     </div>
 
                                 )}
-                                {/* WISHLIST BUTTON */}
+
+                                   {/* WISHLIST BUTTON */}
 
                                     {(() => {
 
+                                        const productSizeId = product.variant?.id;
+
                                         const isWishlisted = wishlist?.items?.some(
-                                            (item) => Number(item.product) === Number(product.id)
+                                            (item) =>
+                                                Number(item.product_size) === Number(productSizeId)
                                         );
 
                                         return (
@@ -610,13 +618,20 @@ const handleWishlistToggle = async (productId) => {
                                                         ? "Remove from wishlist"
                                                         : "Add to wishlist"
                                                 }
-                                                disabled={processingWishlistId === product.id}
+                                                disabled={
+                                                    !productSizeId ||
+                                                    processingWishlistId === productSizeId
+                                                }
                                                 onClick={() => {
+
                                                     if (!isAuthenticated) {
                                                         navigate("/login");
                                                         return;
-                                                         }
-                                                    handleWishlistToggle(product.id)}}
+                                                    }
+
+                                                    handleWishlistToggle(product);
+
+                                                }}
                                             >
 
                                                 <Heart
