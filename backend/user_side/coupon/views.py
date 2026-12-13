@@ -2,7 +2,6 @@ from django.db.models import F, Q,Sum
 
 from rest_framework.views import APIView
 from rest_framework.response import Response
-from rest_framework.permissions import AllowAny
 from rest_framework import status
 
 from admin_side.coupons.models import Coupon
@@ -13,12 +12,8 @@ from rest_framework.pagination import PageNumberPagination
 from admin_side.referral.models import Referral, ReferralSettings
 from user_side.authentication.permission import IsCustomUser
 from django.contrib.auth import get_user_model
-from django.db import transaction, IntegrityError
 from rest_framework import status, serializers
-from user_side.checkout.models import (
-    Wallet,
-    WalletTransaction
-)
+
 
 
 User = get_user_model()

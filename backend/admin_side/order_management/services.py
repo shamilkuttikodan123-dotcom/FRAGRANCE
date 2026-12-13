@@ -4,9 +4,6 @@ from user_side.checkout.models import OrderItem
 
 
 
-# =========================================
-# COMMON ORDER STATUS UPDATE
-# =========================================
 
 # =========================================
 # COMMON ORDER STATUS UPDATE

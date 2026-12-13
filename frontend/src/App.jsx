@@ -30,7 +30,6 @@ import ReturnsDetails from '../pages/admin/Returns/ReturnsDetails'
 
 import Reviews from '../pages/admin/Reviews/Reviews'
 import SalesReport from '../pages/admin/Sales-Report/SalesReport'
-import Settings from '../pages/admin/Settings/Settings'
 import Signout from '../pages/admin/adminAuthetication/Signout'
 
 import AdminGuestRoute from '../components/AdminSection/AdminGuestRoute'
@@ -87,7 +86,6 @@ function App() {
 
             <Route path="/admin/reviews" element={<Reviews />} />
             <Route path="/admin/sales-report" element={<SalesReport />} />
-            <Route path="/admin/settings" element={<Settings />} />
             <Route path="/admin/signout" element={<Signout />} />
             </Route>
             </Route>

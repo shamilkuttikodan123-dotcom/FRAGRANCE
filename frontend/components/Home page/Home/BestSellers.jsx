@@ -104,6 +104,14 @@ function BestSellers() {
                     size.is_active === true
             );
 
+            // CHECK OTHER ACTIVE VARIANTS
+            const hasOtherVariants = product.sizes?.some(
+                (size) =>
+                    size.is_active === true &&
+                    size.id !== primaryVariant?.id
+            );
+ 
+
 
             // PRIMARY IMAGE
 
@@ -161,6 +169,8 @@ function BestSellers() {
 
                 offerPrice,
 
+                hasOtherVariants,
+
                 variant: primaryVariant,
 
                 inStock,
@@ -191,13 +201,11 @@ function BestSellers() {
 
     // CHECK WISHLIST
 
-    const isWishlisted = (productId) => {
-
+    const isWishlisted = (productSizeId) => {
         return wishlist?.items?.some(
             (item) =>
-                Number(item.product) === Number(productId)
+                Number(item.product_size) === Number(productSizeId)
         );
-
     };
 
 
@@ -305,30 +313,34 @@ function BestSellers() {
 
     // WISHLIST ADD / REMOVE
 
-    const handleWishlistToggle = async (productId) => {
+    const handleWishlistToggle = async (product) => {
 
-        const alreadyWishlisted = isWishlisted(productId);
+        const productSizeId = product.variant?.id;
 
+        if (!productSizeId) {
+            showToast("Product variant not available.", "warning");
+            return;
+        }
+
+        const alreadyWishlisted = isWishlisted(productSizeId);
 
         try {
 
-            setProcessingWishlistId(productId);
-
+            setProcessingWishlistId(productSizeId);
 
             if (alreadyWishlisted) {
 
                 await dispatch(
-                    removeFromWishlist(productId)
+                    removeFromWishlist(productSizeId)
                 ).unwrap();
 
             } else {
 
                 await dispatch(
-                    addToWishlist(productId)
+                    addToWishlist(productSizeId)
                 ).unwrap();
 
             }
-
 
         } catch (error) {
 
@@ -344,9 +356,7 @@ function BestSellers() {
             setProcessingWishlistId(null);
 
         }
-
     };
-
 
     // VIEW PRODUCT DETAILS
 
@@ -507,20 +517,21 @@ function BestSellers() {
                             <button
                                 type="button"
                                 className={`new-product-wishlist ${
-                                    isWishlisted(product.id) ? "active" : ""
+                                    isWishlisted(product.variant?.id) ? "active" : ""
                                 }`}
                                 aria-label={
-                                    isWishlisted(product.id)
+                                    isWishlisted(product.variant?.id)
                                         ? "Remove from wishlist"
                                         : "Add to wishlist"
                                 }
                                 title={
-                                    isWishlisted(product.id)
+                                    isWishlisted(product.variant?.id)
                                         ? "Remove from wishlist"
                                         : "Add to wishlist"
                                 }
                                 disabled={
-                                    processingWishlistId === product.id
+                                    !product.variant?.id ||
+                                    processingWishlistId === product.variant?.id
                                 }
                                 onClick={() => {
 
@@ -529,21 +540,19 @@ function BestSellers() {
                                         return;
                                     }
 
-                                    handleWishlistToggle(product.id);
+                                    handleWishlistToggle(product);
 
                                 }}
                             >
-
                                 <Heart
                                     size={20}
                                     fill={
-                                        isWishlisted(product.id)
+                                        isWishlisted(product.variant?.id)
                                             ? "#D4AF37"
                                             : "none"
                                     }
                                     color="#D4AF37"
                                 />
-
                             </button>
 
 
@@ -627,6 +636,14 @@ function BestSellers() {
                                 </span>
 
                             )}
+
+
+
+                                {product.hasOtherVariants && (
+                                    <span className="available-variants-tag">
+                                       # Other Sizes Available
+                                    </span>
+                                )}
 
 
                             {/* PRICE */}

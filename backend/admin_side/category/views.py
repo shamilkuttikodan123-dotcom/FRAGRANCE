@@ -8,22 +8,8 @@ from rest_framework.permissions import BasePermission
 from .models import Category
 from .serializers import CategorySerializer
 from django.db.models import Q, Count
-class IsCustomAdmin(BasePermission):
+from admin_side.admin_auth.permission import IsCustomAdmin
 
-    def has_permission(self, request, view):
-
-        user = request.user
-
-        return (
-            user
-            and user.is_authenticated
-            and user.role == 'admin'
-            and user.is_staff
-            and user.is_superuser
-            and user.is_active
-            and not user.is_blocked
-            and user.is_email_verified
-        )
 
 class CategoryPagination(PageNumberPagination):
 

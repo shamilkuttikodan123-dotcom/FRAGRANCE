@@ -269,7 +269,7 @@ function RetryPayment() {
                 state: {
                     order: {
                         ...verifiedOrder,
-                        payment_method: order.payment_method,
+                        payment_method: order.payment_method || "RAZORPAY",
                     },
                 },
             });

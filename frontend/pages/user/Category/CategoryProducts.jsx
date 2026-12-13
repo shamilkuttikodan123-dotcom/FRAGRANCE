@@ -206,6 +206,14 @@ function CategoryProducts() {
             );
 
 
+            // CHECK OTHER ACTIVE VARIANTS
+            const hasOtherVariants = product.sizes?.some(
+                (size) =>
+                    size.is_active === true &&
+                    size.id !== primaryVariant?.id
+            );
+
+
             // PRIMARY IMAGE
 
             const primaryImage = product.images?.find(
@@ -240,6 +248,7 @@ function CategoryProducts() {
                 price,
                 discount,
                 offerPrice,
+                hasOtherVariants,
                 variant: primaryVariant,
                 inStock: Number(
                     primaryVariant?.stock_quantity || 0
@@ -720,6 +729,13 @@ const handleWishlistToggle = async (product) => {
                                         {product.size} ml
                                     </span>
 
+                                )}
+
+
+                                {product.hasOtherVariants && (
+                                    <span className="available-variants-tag">
+                                       # Other Sizes Available
+                                    </span>
                                 )}
 
 
