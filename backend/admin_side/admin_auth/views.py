@@ -14,7 +14,6 @@ from .serializers import (
 
 
 class AdminLoginAPIView(APIView):
-
     permission_classes = [AllowAny]
 
     def post(self, request):
