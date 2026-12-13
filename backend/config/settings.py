@@ -223,6 +223,34 @@ USE_I18N = True
 USE_TZ = True
 
 
+
+
+# Celery Configuration
+
+CELERY_BROKER_URL = os.getenv(
+    "CELERY_BROKER_URL",
+    "redis://localhost:6379/0"
+)
+
+CELERY_RESULT_BACKEND = None
+
+CELERY_TASK_IGNORE_RESULT = True
+
+CELERY_TIMEZONE = TIME_ZONE
+
+CELERY_ENABLE_UTC = True
+
+CELERY_BEAT_SCHEDULE = {
+    "check-expired-razorpay-orders": {
+        "task": (
+            "user_side.checkout."
+            "check_expired_razorpay_orders"
+        ),
+        "schedule": 60.0,
+    },
+}
+
+
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/6.1/howto/static-files/
 
