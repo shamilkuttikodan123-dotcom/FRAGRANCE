@@ -1,4 +1,3 @@
-
 import React, { useEffect } from "react";
 import { Link } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
@@ -11,9 +10,8 @@ function LandingNavbar() {
   const {
     categories = [],
     loading,
-    error
+    error,
   } = useSelector((state) => state.userCategory || {});
-
 
   useEffect(() => {
     dispatch(fetchUserCategories());
@@ -21,37 +19,31 @@ function LandingNavbar() {
 
   return (
     <nav className="navbar">
-              {/* BRAND LOGO */}
-  
-          <Link to="/" className="navbar-brand">
-  
-              <div className="navbar-brand-icon">
-                  <img
-                      src="/favicon-fragrance.png"
-                      alt="FRAGRANCE Logo"
-                  />
-              </div>
-  
-              <div className="navbar-brand-text">
-                  <h2>FRAGRANCE</h2>
-                  <p>LUXURY PERFUMERY</p>
-              </div>
-  
-          </Link>
+      {/* BRAND LOGO */}
+
+      <Link to="/" className="navbar-brand">
+        <div className="navbar-brand-icon">
+          <img src="/favicon-fragrance.png" alt="FRAGRANCE Logo" />
+        </div>
+
+        <div className="navbar-brand-text">
+          <h2>FRAGRANCE</h2>
+          <p>LUXURY PERFUMERY</p>
+        </div>
+      </Link>
 
       <div className="collections">
         <Link to="/">All Shop</Link>
 
         {loading && <span>Loading...</span>}
 
-        {!loading && !error && categories.map((category) => (
-          <Link
-            key={category.id}
-            to={`/category/${category.id}`}
-          >
-            {category.category_name}
-          </Link>
-        ))}
+        {!loading &&
+          !error &&
+          categories.map((category) => (
+            <Link key={category.id} to={`/category/${category.id}`}>
+              {category.category_name}
+            </Link>
+          ))}
 
         {error && <span>{error}</span>}
       </div>

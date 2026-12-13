@@ -1,710 +1,468 @@
-
 import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 
 import {
-    fetchAdminReturns,
-    clearReturnError,
+  fetchAdminReturns,
+  clearReturnError,
 } from "../../../features/adminfeatures/adminReturnSlice";
 import "./Returns.css";
 import Loading from "../../../components/Home page/Loading";
 
 const Returns = () => {
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
 
-    const dispatch = useDispatch();
-    const navigate = useNavigate();
+  // =========================================
+  // REDUX STATE
+  // =========================================
 
+  const { returns, count, next, previous, listLoading, error, stats } =
+    useSelector((state) => state.adminReturns);
 
-    // =========================================
-    // REDUX STATE
-    // =========================================
+  // =========================================
+  // LOCAL STATE
+  // =========================================
 
-    const {
-        returns,
-        count,
-        next,
-        previous,
-        listLoading,
-        error,
-        stats,
-    } = useSelector(
-        (state) => state.adminReturns
-    );
+  const [search, setSearch] = useState("");
 
+  const [debouncedSearch, setDebouncedSearch] = useState("");
 
-    // =========================================
-    // LOCAL STATE
-    // =========================================
+  const [returnStatus, setReturnStatus] = useState("");
 
-    const [search, setSearch] = useState("");
+  const [sortBy, setSortBy] = useState("-requested_at");
 
-    const [debouncedSearch, setDebouncedSearch] = useState("");
+  const [page, setPage] = useState(1);
 
-    const [returnStatus, setReturnStatus] = useState("");
+  const [pageSize] = useState(5);
 
-    const [sortBy, setSortBy] = useState("-requested_at");
+  // =========================================
+  // SEARCH DEBOUNCE
+  // =========================================
 
-    const [page, setPage] = useState(1);
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearch(search.trim());
+    }, 400);
 
-    const [pageSize] = useState(5);
+    return () => clearTimeout(timer);
+  }, [search]);
 
+  // =========================================
+  // FETCH RETURNS
+  // =========================================
 
-    // =========================================
-    // SEARCH DEBOUNCE
-    // =========================================
-
-    useEffect(() => {
-
-        const timer = setTimeout(() => {
-
-            setDebouncedSearch(search.trim());
-
-        }, 400);
-
-        return () => clearTimeout(timer);
-
-    }, [search]);
-
-
-    // =========================================
-    // FETCH RETURNS
-    // =========================================
-
-    useEffect(() => {
-
-        dispatch(
-            fetchAdminReturns({
-                page,
-                page_size: pageSize,
-                search: debouncedSearch,
-                return_status: returnStatus,
-                sort_by: sortBy,
-            })
-        );
-
-    }, [
-        dispatch,
+  useEffect(() => {
+    dispatch(
+      fetchAdminReturns({
         page,
-        pageSize,
-        debouncedSearch,
-        returnStatus,
-        sortBy,
-    ]);
-
-
-    // =========================================
-    // CLEAR ERROR ON UNMOUNT
-    // =========================================
-
-    useEffect(() => {
-
-        return () => {
-
-            dispatch(clearReturnError());
-
-        };
-
-    }, [dispatch]);
-
-
-    // =========================================
-    // PAGINATION
-    // =========================================
-
-    const totalPages = Math.ceil(
-        count / pageSize
+        page_size: pageSize,
+        search: debouncedSearch,
+        return_status: returnStatus,
+        sort_by: sortBy,
+      }),
     );
+  }, [dispatch, page, pageSize, debouncedSearch, returnStatus, sortBy]);
 
+  // =========================================
+  // CLEAR ERROR ON UNMOUNT
+  // =========================================
 
-    const handlePrevious = () => {
-
-        if (previous && page > 1) {
-
-            setPage((prev) => prev - 1);
-
-        }
-
+  useEffect(() => {
+    return () => {
+      dispatch(clearReturnError());
     };
+  }, [dispatch]);
 
+  // =========================================
+  // PAGINATION
+  // =========================================
 
-    const handleNext = () => {
+  const totalPages = Math.ceil(count / pageSize);
 
-        if (next && page < totalPages) {
+  const handlePrevious = () => {
+    if (previous && page > 1) {
+      setPage((prev) => prev - 1);
+    }
+  };
 
-            setPage((prev) => prev + 1);
+  const handleNext = () => {
+    if (next && page < totalPages) {
+      setPage((prev) => prev + 1);
+    }
+  };
 
-        }
+  // =========================================
+  // SEARCH HANDLER
+  // =========================================
 
-    };
+  const handleSearch = (e) => {
+    setSearch(e.target.value);
 
+    setPage(1);
+  };
 
-    // =========================================
-    // SEARCH HANDLER
-    // =========================================
+  // =========================================
+  // STATUS FILTER HANDLER
+  // =========================================
 
-    const handleSearch = (e) => {
+  const handleStatusFilter = (e) => {
+    setReturnStatus(e.target.value);
 
-        setSearch(e.target.value);
+    setPage(1);
+  };
 
-        setPage(1);
+  // =========================================
+  // SORT HANDLER
+  // =========================================
 
-    };
+  const handleSort = (e) => {
+    setSortBy(e.target.value);
 
+    setPage(1);
+  };
 
-    // =========================================
-    // STATUS FILTER HANDLER
-    // =========================================
+  // =========================================
+  // CLEAR ALL FILTERS
+  // =========================================
 
-    const handleStatusFilter = (e) => {
+  const handleClear = () => {
+    setSearch("");
 
-        setReturnStatus(e.target.value);
+    setDebouncedSearch("");
 
-        setPage(1);
+    setReturnStatus("");
 
-    };
+    setSortBy("-requested_at");
 
+    setPage(1);
+  };
 
-    // =========================================
-    // SORT HANDLER
-    // =========================================
+  // =========================================
+  // VIEW RETURN DETAILS
+  // =========================================
 
-    const handleSort = (e) => {
+  const handleViewDetails = (returnId) => {
+    navigate(`/admin/returns/${returnId}`);
+  };
 
-        setSortBy(e.target.value);
+  // =========================================
+  // DATE FORMAT
+  // =========================================
 
-        setPage(1);
+  const formatDate = (date) => {
+    if (!date) return "N/A";
 
-    };
+    return new Date(date).toLocaleDateString("en-IN", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+    });
+  };
 
+  // =========================================
+  // STATUS CLASS
+  // =========================================
 
-    // =========================================
-    // CLEAR ALL FILTERS
-    // =========================================
+  const getStatusClass = (status) => {
+    switch (status) {
+      case "Requested":
+        return "return-status-requested";
 
-    const handleClear = () => {
+      case "Approved":
+        return "return-status-approved";
 
-        setSearch("");
+      case "Rejected":
+        return "return-status-rejected";
 
-        setDebouncedSearch("");
+      case "Completed":
+        return "return-status-completed";
 
-        setReturnStatus("");
+      default:
+        return "";
+    }
+  };
 
-        setSortBy("-requested_at");
+  // =========================================
+  // DISPLAY RANGE
+  // =========================================
 
-        setPage(1);
+  const startItem = count === 0 ? 0 : (page - 1) * pageSize + 1;
 
-    };
+  const endItem = Math.min(page * pageSize, count);
 
+  // =========================================
+  // RENDER
+  // =========================================
 
-    // =========================================
-    // VIEW RETURN DETAILS
-    // =========================================
-
-    const handleViewDetails = (returnId) => {
-
-        navigate(`/admin/returns/${returnId}`);
-
-    };
-
-
-    // =========================================
-    // DATE FORMAT
-    // =========================================
-
-    const formatDate = (date) => {
-
-        if (!date) return "N/A";
-
-        return new Date(date).toLocaleDateString(
-            "en-IN",
-            {
-                day: "2-digit",
-                month: "short",
-                year: "numeric",
-            }
-        );
-
-    };
-
-
-    // =========================================
-    // STATUS CLASS
-    // =========================================
-
-    const getStatusClass = (status) => {
-
-        switch (status) {
-
-            case "Requested":
-                return "return-status-requested";
-
-            case "Approved":
-                return "return-status-approved";
-
-            case "Rejected":
-                return "return-status-rejected";
-
-            case "Completed":
-                return "return-status-completed";
-
-            default:
-                return "";
-
-        }
-
-    };
-
-
-    // =========================================
-    // DISPLAY RANGE
-    // =========================================
-
-    const startItem = count === 0
-        ? 0
-        : (page - 1) * pageSize + 1;
-
-    const endItem = Math.min(
-        page * pageSize,
-        count
-    );
-
-
-    // =========================================
-    // RENDER
-    // =========================================
-
-    return (
-
-        <div className="admin-returns-page">
-
-
-            {/* =================================
+  return (
+    <div className="admin-returns-page">
+      {/* =================================
                 PAGE HEADER
             ================================= */}
 
-            <div className="returns-page-header">
+      <div className="returns-page-header">
+        <div>
+          <h2>Return Management</h2>
 
-                <div>
+          <p>Manage and track customer return requests.</p>
+        </div>
+      </div>
 
-                    <h2>Return Management</h2>
-
-                    <p>
-                        Manage and track customer return requests.
-                    </p>
-
-                </div>
-
-            </div>
-
-
-            {/* =================================
+      {/* =================================
                 stats
             ================================= */}
 
-            <div className="returns-summary">
+      <div className="returns-summary">
+        <div className="returns-summary-card">
+          <span>Total Return Requests</span>
+          <strong>{stats.total_returns}</strong>
+        </div>
 
-                <div className="returns-summary-card">
-                    <span>Total Return Requests</span>
-                    <strong>{stats.total_returns}</strong>
-                </div>
+        <div className="returns-summary-card">
+          <span>Requested</span>
+          <strong>{stats.requested}</strong>
+        </div>
 
-                <div className="returns-summary-card">
-                    <span>Requested</span>
-                    <strong>{stats.requested}</strong>
-                </div>
+        <div className="returns-summary-card">
+          <span>Approved</span>
+          <strong>{stats.approved}</strong>
+        </div>
 
-                <div className="returns-summary-card">
-                    <span>Approved</span>
-                    <strong>{stats.approved}</strong>
-                </div>
+        <div className="returns-summary-card">
+          <span>Rejected</span>
+          <strong>{stats.rejected}</strong>
+        </div>
+      </div>
 
-                <div className="returns-summary-card">
-                    <span>Rejected</span>
-                    <strong>{stats.rejected}</strong>
-                </div>
-
-
-            </div>
-
-
-            {/* =================================
+      {/* =================================
                 SEARCH AND FILTER
             ================================= */}
 
-            <div className="returns-toolbar">
+      <div className="returns-toolbar">
+        {/* SEARCH */}
 
+        <div className="returns-search">
+          <input
+            type="text"
+            placeholder="Search order, customer or product..."
+            value={search}
+            onChange={handleSearch}
+          />
+        </div>
 
-                {/* SEARCH */}
+        {/* STATUS FILTER */}
 
-                <div className="returns-search">
+        <div className="returns-filter">
+          <select value={returnStatus} onChange={handleStatusFilter}>
+            <option value="">All Return Status</option>
 
-                    <input
-                        type="text"
-                        placeholder="Search order, customer or product..."
-                        value={search}
-                        onChange={handleSearch}
-                    />
+            <option value="Requested">Requested</option>
 
-                </div>
+            <option value="Approved">Approved</option>
 
+            <option value="Rejected">Rejected</option>
+          </select>
+        </div>
 
-                {/* STATUS FILTER */}
+        {/* SORT */}
 
-                <div className="returns-filter">
+        <div className="returns-sort">
+          <select value={sortBy} onChange={handleSort}>
+            <option value="-requested_at">Latest First</option>
 
-                    <select
-                        value={returnStatus}
-                        onChange={handleStatusFilter}
-                    >
+            <option value="requested_at">Oldest First</option>
+          </select>
+        </div>
 
-                        <option value="">
-                            All Return Status
-                        </option>
+        {/* CLEAR */}
 
-                        <option value="Requested">
-                            Requested
-                        </option>
+        <button
+          type="button"
+          className="returns-clear-btn"
+          onClick={handleClear}
+        >
+          Clear
+        </button>
+      </div>
 
-                        <option value="Approved">
-                            Approved
-                        </option>
-
-                        <option value="Rejected">
-                            Rejected
-                        </option>
-
-                    </select>
-
-                </div>
-
-
-                {/* SORT */}
-
-                <div className="returns-sort">
-
-                    <select
-                        value={sortBy}
-                        onChange={handleSort}
-                    >
-
-                        <option value="-requested_at">
-                            Latest First
-                        </option>
-
-                        <option value="requested_at">
-                            Oldest First
-                        </option>
-                    </select>
-
-                </div>
-
-
-                {/* CLEAR */}
-
-                <button
-                    type="button"
-                    className="returns-clear-btn"
-                    onClick={handleClear}
-                >
-                    Clear
-                </button>
-
-            </div>
-
-
-            {/* =================================
+      {/* =================================
                 ERROR MESSAGE
             ================================= */}
 
-            {error && (
+      {error && <div className="returns-error">{error}</div>}
 
-                <div className="returns-error">
-
-                    {error}
-
-                </div>
-
-            )}
-
-
-            {/* =================================
+      {/* =================================
                 RETURNS TABLE
             ================================= */}
 
-            <div className="returns-table-container">
+      <div className="returns-table-container">
+        <table className="returns-table">
+          {/* TABLE HEADER */}
 
-                <table className="returns-table">
+          <thead>
+            <tr>
+              <th>Return ID</th>
 
+              <th>Order Number</th>
 
-                    {/* TABLE HEADER */}
+              <th>Customer</th>
 
-                    <thead>
+              <th>Product</th>
 
-                        <tr>
+              <th>Quantity</th>
 
-                            <th>Return ID</th>
+              <th>Reason</th>
 
-                            <th>Order Number</th>
+              <th>Requested Date</th>
 
-                            <th>Customer</th>
+              <th>Status</th>
 
-                            <th>Product</th>
+              <th>Action</th>
+            </tr>
+          </thead>
 
-                            <th>Quantity</th>
+          {/* TABLE BODY */}
 
-                            <th>Reason</th>
+          <tbody>
+            {/* LOADING */}
 
-                            <th>Requested Date</th>
+            {listLoading && <Loading />}
 
-                            <th>Status</th>
+            {/* EMPTY STATE */}
 
-                            <th>Action</th>
+            {!listLoading && returns.length === 0 && (
+              <tr>
+                <td colSpan="9" className="returns-empty">
+                  No return requests found.
+                </td>
+              </tr>
+            )}
 
-                        </tr>
+            {/* RETURN ITEMS */}
 
-                    </thead>
+            {!listLoading &&
+              returns.map((item) => (
+                <tr key={item.id}>
+                  {/* RETURN ID */}
 
+                  <td>#{item.id}</td>
 
-                    {/* TABLE BODY */}
+                  {/* ORDER NUMBER */}
 
-                    <tbody>
+                  <td className="returns-order-number">
+                    {item.order_number || "N/A"}
+                  </td>
 
+                  {/* CUSTOMER */}
 
-                        {/* LOADING */}
+                  <td>
+                    <div className="returns-customer">
+                      <strong>{item.user?.full_name || "N/A"}</strong>
 
-                        {listLoading && (
+                      <span>{item.user?.email || "N/A"}</span>
+                    </div>
+                  </td>
 
-                            <Loading/>
+                  {/* PRODUCT */}
 
-                        )}
+                  <td>
+                    <div className="returns-product">
+                      {item.order_item?.product_image ? (
+                        <img
+                          src={item.order_item.product_image}
+                          alt={item.order_item.product_name}
+                        />
+                      ) : (
+                        <div className="returns-no-image">No Image</div>
+                      )}
 
+                      <div>
+                        <strong>
+                          {item.order_item?.product_name || "N/A"}
+                        </strong>
 
-                        {/* EMPTY STATE */}
+                        <span>
+                          {item.order_item?.product_size_value
+                            ? `${item.order_item.product_size_value} ml`
+                            : ""}
+                        </span>
+                      </div>
+                    </div>
+                  </td>
 
-                        {!listLoading && returns.length === 0 && (
+                  {/* QUANTITY */}
 
-                            <tr>
+                  <td>{item.quantity}</td>
 
-                                <td
-                                    colSpan="9"
-                                    className="returns-empty"
-                                >
+                  {/* REASON */}
 
-                                    No return requests found.
-
-                                </td>
-
-                            </tr>
-
-                        )}
-
-
-                        {/* RETURN ITEMS */}
-
-                        {!listLoading && returns.map((item) => (
-
-                            <tr key={item.id}>
-
-
-                                {/* RETURN ID */}
-
-                                <td>
-                                    #{item.id}
-                                </td>
-
-
-                                {/* ORDER NUMBER */}
-
-                                <td className="returns-order-number">
-
-                                    {item.order_number || "N/A"}
-
-                                </td>
-
-
-                                {/* CUSTOMER */}
-
-                                <td>
-
-                                    <div className="returns-customer">
-
-                                        <strong>
-                                            {item.user?.full_name || "N/A"}
-                                        </strong>
-
-                                        <span>
-                                            {item.user?.email || "N/A"}
-                                        </span>
-
-                                    </div>
-
-                                </td>
-
-
-                                {/* PRODUCT */}
-
-                                <td>
-
-                                    <div className="returns-product">
-
-                                        {item.order_item?.product_image ? (
-
-                                            <img
-                                                src={item.order_item.product_image}
-                                                alt={item.order_item.product_name}
-                                            />
-
-                                        ) : (
-
-                                            <div className="returns-no-image">
-                                                No Image
-                                            </div>
-
-                                        )}
-
-                                        <div>
-
-                                            <strong>
-                                                {item.order_item?.product_name || "N/A"}
-                                            </strong>
-
-                                            <span>
-                                                {item.order_item?.product_size_value
-                                                    ? `${item.order_item.product_size_value} ml`
-                                                    : ""}
-                                            </span>
-
-                                        </div>
-
-                                    </div>
-
-                                </td>
-
-
-                                {/* QUANTITY */}
-
-                                <td>
-                                    {item.quantity}
-                                </td>
-
-
-                                {/* REASON */}
-
-                                <td className="returns-reason">
-
-                                    {item.reason || "N/A"}
-
-                                </td>
-
-
-                                {/* REQUESTED DATE */}
-
-                                <td>
-
-                                    {formatDate(item.requested_at)}
-
-                                </td>
-
-
-                                {/* STATUS */}
-
-                                <td>
-
-                                    <span
-                                        className={`returns-status-badge ${getStatusClass(item.return_status)}`}
-                                    >
-
-                                        {item.return_status}
-
-                                    </span>
-
-                                </td>
-
-
-                                {/* ACTION */}
-
-                                <td>
-
-                                    <button
-                                        type="button"
-                                        className="returns-view-btn"
-                                        onClick={() => handleViewDetails(item.id)}
-                                    >
-
-                                        View Details
-
-                                    </button>
-
-                                </td>
-
-
-                            </tr>
-
-                        ))}
-
-
-                    </tbody>
-
-                </table>
-
-            </div>
-
-
-            {/* =================================
+                  <td className="returns-reason">{item.reason || "N/A"}</td>
+
+                  {/* REQUESTED DATE */}
+
+                  <td>{formatDate(item.requested_at)}</td>
+
+                  {/* STATUS */}
+
+                  <td>
+                    <span
+                      className={`returns-status-badge ${getStatusClass(item.return_status)}`}
+                    >
+                      {item.return_status}
+                    </span>
+                  </td>
+
+                  {/* ACTION */}
+
+                  <td>
+                    <button
+                      type="button"
+                      className="returns-view-btn"
+                      onClick={() => handleViewDetails(item.id)}
+                    >
+                      View Details
+                    </button>
+                  </td>
+                </tr>
+              ))}
+          </tbody>
+        </table>
+      </div>
+
+      {/* =================================
                 PAGINATION
             ================================= */}
 
-            <div className="returns-pagination">
+      <div className="returns-pagination">
+        {/* PAGINATION INFO */}
 
+        {/* PAGINATION BUTTONS */}
 
-                {/* PAGINATION INFO */}
+        <div className="returns-pagination-buttons">
+          <button
+            type="button"
+            onClick={handlePrevious}
+            disabled={!previous || listLoading}
+          >
+            Previous
+          </button>
 
-               
+          <span>
+            Page {totalPages > 0 ? page : 0} of {totalPages}
+          </span>
 
-
-                {/* PAGINATION BUTTONS */}
-
-                <div className="returns-pagination-buttons">
-
-                    <button
-                        type="button"
-                        onClick={handlePrevious}
-                        disabled={!previous || listLoading}
-                    >
-
-                        Previous
-
-                    </button>
-
-
-                    <span>
-
-                        Page {totalPages > 0 ? page : 0} of {totalPages}
-
-                    </span>
-
-
-                    <button
-                        type="button"
-                        onClick={handleNext}
-                        disabled={!next || listLoading}
-                    >
-
-                        Next
-
-                    </button>
-
-                </div>
-
-            </div>
-
-
+          <button
+            type="button"
+            onClick={handleNext}
+            disabled={!next || listLoading}
+          >
+            Next
+          </button>
         </div>
-
-    );
-
+      </div>
+    </div>
+  );
 };
-
 
 export default Returns;

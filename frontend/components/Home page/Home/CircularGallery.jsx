@@ -1,38 +1,39 @@
-'use client';
+"use client";
 
-import { useEffect, useRef, useState } from 'react';
-import './CircularGallery.css';
+import { useEffect, useRef, useState } from "react";
+import "./CircularGallery.css";
 
-const DEFAULT_FONT = 'bold 30px Figtree';
-const DEFAULT_FONT_URL = 'https://fonts.googleapis.com/css2?family=Figtree:wght@400;700&display=swap';
+const DEFAULT_FONT = "bold 30px Figtree";
+const DEFAULT_FONT_URL =
+  "https://fonts.googleapis.com/css2?family=Figtree:wght@400;700&display=swap";
 const SEGMENTS_X = 32;
 const SEGMENTS_Y = 24;
 const INTRO_SECONDS = 1.4;
 const WORLD_HEIGHT = 16.57;
 const CLASSES = {
-  root: 'circular-gallery',
-  canvas: 'circular-gallery-canvas',
-  labels: 'circular-gallery-labels',
-  label: 'circular-gallery-label',
-  caption: 'circular-gallery-caption',
-  captionText: 'circular-gallery-caption-text',
-  close: 'circular-gallery-close',
-  hidden: 'circular-gallery-hidden'
+  root: "circular-gallery",
+  canvas: "circular-gallery-canvas",
+  labels: "circular-gallery-labels",
+  label: "circular-gallery-label",
+  caption: "circular-gallery-caption",
+  captionText: "circular-gallery-caption-text",
+  close: "circular-gallery-close",
+  hidden: "circular-gallery-hidden",
 };
 const STEPS = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
 const DEFAULT_ITEMS = [
-  { image: 'https://picsum.photos/seed/1/800/600', text: 'Bridge' },
-  { image: 'https://picsum.photos/seed/2/800/600', text: 'Desk Setup' },
-  { image: 'https://picsum.photos/seed/3/800/600', text: 'Waterfall' },
-  { image: 'https://picsum.photos/seed/4/800/600', text: 'Strawberries' },
-  { image: 'https://picsum.photos/seed/5/800/600', text: 'Deep Diving' },
-  { image: 'https://picsum.photos/seed/16/800/600', text: 'Train Track' },
-  { image: 'https://picsum.photos/seed/17/800/600', text: 'Santorini' },
-  { image: 'https://picsum.photos/seed/8/800/600', text: 'Blurry Lights' },
-  { image: 'https://picsum.photos/seed/9/800/600', text: 'New York' },
-  { image: 'https://picsum.photos/seed/10/800/600', text: 'Good Boy' },
-  { image: 'https://picsum.photos/seed/21/800/600', text: 'Coastline' },
-  { image: 'https://picsum.photos/seed/12/800/600', text: 'Palm Trees' }
+  { image: "https://picsum.photos/seed/1/800/600", text: "Bridge" },
+  { image: "https://picsum.photos/seed/2/800/600", text: "Desk Setup" },
+  { image: "https://picsum.photos/seed/3/800/600", text: "Waterfall" },
+  { image: "https://picsum.photos/seed/4/800/600", text: "Strawberries" },
+  { image: "https://picsum.photos/seed/5/800/600", text: "Deep Diving" },
+  { image: "https://picsum.photos/seed/16/800/600", text: "Train Track" },
+  { image: "https://picsum.photos/seed/17/800/600", text: "Santorini" },
+  { image: "https://picsum.photos/seed/8/800/600", text: "Blurry Lights" },
+  { image: "https://picsum.photos/seed/9/800/600", text: "New York" },
+  { image: "https://picsum.photos/seed/10/800/600", text: "Good Boy" },
+  { image: "https://picsum.photos/seed/21/800/600", text: "Coastline" },
+  { image: "https://picsum.photos/seed/12/800/600", text: "Palm Trees" },
 ];
 
 const VERTEX = `#version 300 es
@@ -125,18 +126,19 @@ void main() {
 
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 const mix = (a, b, t) => a + (b - a) * t;
-const ease = value => value * value * (3 - 2 * value);
+const ease = (value) => value * value * (3 - 2 * value);
 const wrap = (value, length) => ((value % length) + length) % length;
 
 function deriveFontFamilyFromUrl(url) {
-  const fileName = (url.split('/').pop() || 'custom-font').split('?')[0];
-  const base = fileName.replace(/\.(woff2?|ttf|otf|eot)$/i, '');
-  return base.replace(/[^a-zA-Z0-9-_ ]/g, '').trim() || 'CircularGalleryFont';
+  const fileName = (url.split("/").pop() || "custom-font").split("?")[0];
+  const base = fileName.replace(/\.(woff2?|ttf|otf|eot)$/i, "");
+  return base.replace(/[^a-zA-Z0-9-_ ]/g, "").trim() || "CircularGalleryFont";
 }
 
 async function loadFontFromStylesheet(url) {
   const response = await fetch(url);
-  if (!response.ok) throw new Error(`Failed to fetch font stylesheet (${response.status})`);
+  if (!response.ok)
+    throw new Error(`Failed to fetch font stylesheet (${response.status})`);
   const cssText = await response.text();
   const faceBlocks = cssText.match(/@font-face\s*{[^}]*}/g) || [];
   let family = null;
@@ -155,12 +157,12 @@ async function loadFontFromStylesheet(url) {
     if (rangeMatch) descriptors.unicodeRange = rangeMatch[1].trim();
     fontFaces.push(new FontFace(family, `url(${urlMatch[1]})`, descriptors));
   }
-  if (!family) throw new Error('No @font-face rule found in the stylesheet');
+  if (!family) throw new Error("No @font-face rule found in the stylesheet");
   await Promise.allSettled(
-    fontFaces.map(async face => {
+    fontFaces.map(async (face) => {
       await face.load();
       document.fonts.add(face);
-    })
+    }),
   );
   return family;
 }
@@ -177,16 +179,19 @@ async function resolveFont(font, fontUrl) {
   const url = fontUrl || (font === DEFAULT_FONT ? DEFAULT_FONT_URL : null);
   if (!url) return font;
   try {
-    const isStylesheet = url.includes('fonts.googleapis.com') || /\.css(\?.*)?$/i.test(url);
-    const family = isStylesheet ? await loadFontFromStylesheet(url) : await loadFontFromFile(url);
+    const isStylesheet =
+      url.includes("fonts.googleapis.com") || /\.css(\?.*)?$/i.test(url);
+    const family = isStylesheet
+      ? await loadFontFromStylesheet(url)
+      : await loadFontFromFile(url);
     const sizeMatch = font.match(/^\s*(.*?\d+px)/);
-    return `${sizeMatch ? sizeMatch[1].trim() : 'bold 30px'} "${family}"`;
+    return `${sizeMatch ? sizeMatch[1].trim() : "bold 30px"} "${family}"`;
   } catch {
     return font;
   }
 }
 
-const fontScale = font => {
+const fontScale = (font) => {
   const match = String(font).match(/(\d+(?:\.\d+)?)px/);
   return match ? parseFloat(match[1]) / 30 : 1;
 };
@@ -201,14 +206,14 @@ const compile = (gl, type, source) => {
   return null;
 };
 
-const link = gl => {
+const link = (gl) => {
   const vertex = compile(gl, gl.VERTEX_SHADER, VERTEX);
   const fragment = compile(gl, gl.FRAGMENT_SHADER, FRAGMENT);
   const program = gl.createProgram();
   if (!vertex || !fragment || !program) return null;
   gl.attachShader(program, vertex);
   gl.attachShader(program, fragment);
-  gl.bindAttribLocation(program, 0, 'aPosition');
+  gl.bindAttribLocation(program, 0, "aPosition");
   gl.linkProgram(program);
   gl.deleteShader(vertex);
   gl.deleteShader(fragment);
@@ -228,7 +233,7 @@ const link = gl => {
 const CircularGallery = ({
   items,
   bend = 3,
-  textColor = '#ffffff',
+  textColor = "#ffffff",
   borderRadius = 0.05,
   font = DEFAULT_FONT,
   fontUrl,
@@ -249,7 +254,7 @@ const CircularGallery = ({
   onItemClick,
   onActiveChange,
   dpr,
-  className = '',
+  className = "",
   style,
   ...rest
 }) => {
@@ -284,7 +289,7 @@ const CircularGallery = ({
     intro,
     onItemClick,
     onActiveChange,
-    dpr
+    dpr,
   };
   const settingsRef = useRef(settings);
   settingsRef.current = settings;
@@ -292,7 +297,7 @@ const CircularGallery = ({
   useEffect(() => {
     let alive = true;
     fontRef.current = font;
-    resolveFont(font, fontUrl).then(resolved => {
+    resolveFont(font, fontUrl).then((resolved) => {
       if (!alive) return;
       fontRef.current = resolved;
       engineRef.current?.wake();
@@ -307,14 +312,15 @@ const CircularGallery = ({
     const canvas = canvasRef.current;
     const labelLayer = labelsRef.current;
     const caption = captionRef.current;
-    const gl = canvas?.getContext('webgl2', {
+    const gl = canvas?.getContext("webgl2", {
       alpha: true,
       premultipliedAlpha: true,
       antialias: false,
       depth: false,
-      stencil: false
+      stencil: false,
     });
-    if (!container || !canvas || !labelLayer || !caption || !gl) return undefined;
+    if (!container || !canvas || !labelLayer || !caption || !gl)
+      return undefined;
 
     const program = link(gl);
     if (!program) return undefined;
@@ -322,7 +328,8 @@ const CircularGallery = ({
 
     const vertices = [];
     for (let y = 0; y <= SEGMENTS_Y; y++) {
-      for (let x = 0; x <= SEGMENTS_X; x++) vertices.push(x / SEGMENTS_X - 0.5, y / SEGMENTS_Y - 0.5);
+      for (let x = 0; x <= SEGMENTS_X; x++)
+        vertices.push(x / SEGMENTS_X - 0.5, y / SEGMENTS_Y - 0.5);
     }
     const indices = [];
     for (let y = 0; y < SEGMENTS_Y; y++) {
@@ -343,22 +350,38 @@ const CircularGallery = ({
     gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
     const indexBuffer = gl.createBuffer();
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, indexBuffer);
-    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(indices), gl.STATIC_DRAW);
+    gl.bufferData(
+      gl.ELEMENT_ARRAY_BUFFER,
+      new Uint16Array(indices),
+      gl.STATIC_DRAW,
+    );
 
-    const anisotropy = gl.getExtension('EXT_texture_filter_anisotropic');
+    const anisotropy = gl.getExtension("EXT_texture_filter_anisotropic");
     const blank = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, blank);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0, 0]));
+    gl.texImage2D(
+      gl.TEXTURE_2D,
+      0,
+      gl.RGBA,
+      1,
+      1,
+      0,
+      gl.RGBA,
+      gl.UNSIGNED_BYTE,
+      new Uint8Array([0, 0, 0, 0]),
+    );
 
-    const probe = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+    const probe = document
+      .createElement("canvas")
+      .getContext("2d", { willReadFrequently: true });
     const colorCache = new Map();
-    const parse = value => {
+    const parse = (value) => {
       const key = String(value);
       if (colorCache.has(key)) return colorCache.get(key);
       let rgb = [1, 1, 1];
       if (probe) {
         probe.clearRect(0, 0, 1, 1);
-        probe.fillStyle = '#ffffff';
+        probe.fillStyle = "#ffffff";
         probe.fillStyle = key;
         probe.fillRect(0, 0, 1, 1);
         const [r, g, b] = probe.getImageData(0, 0, 1, 1).data;
@@ -368,7 +391,8 @@ const CircularGallery = ({
       return rgb;
     };
 
-    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+    const reduce =
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
     const textures = new Map();
     const view = { width: 1, height: 1, ratio: 1 };
     const state = {
@@ -387,7 +411,7 @@ const CircularGallery = ({
       drag: null,
       lastInput: 0,
       active: 0,
-      spacing: 1
+      spacing: 1,
     };
     let cards = [];
     let pool = [];
@@ -398,29 +422,46 @@ const CircularGallery = ({
     let lastItems = null;
     let typing = false;
 
-    const textureFor = url => {
+    const textureFor = (url) => {
       const existing = textures.get(url);
       if (existing) return existing;
       const entry = { texture: null, aspect: 1, ready: 0, loaded: false };
       textures.set(url, entry);
       const image = new Image();
-      image.crossOrigin = 'anonymous';
-      image.decoding = 'async';
+      image.crossOrigin = "anonymous";
+      image.decoding = "async";
       image.onload = () => {
         if (!textures.has(url)) return;
         const texture = gl.createTexture();
         gl.bindTexture(gl.TEXTURE_2D, texture);
         gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
-        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
+        gl.texImage2D(
+          gl.TEXTURE_2D,
+          0,
+          gl.RGBA,
+          gl.RGBA,
+          gl.UNSIGNED_BYTE,
+          image,
+        );
         gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
         gl.generateMipmap(gl.TEXTURE_2D);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+        gl.texParameteri(
+          gl.TEXTURE_2D,
+          gl.TEXTURE_MIN_FILTER,
+          gl.LINEAR_MIPMAP_LINEAR,
+        );
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
         if (anisotropy) {
-          const max = gl.getParameter(anisotropy.MAX_TEXTURE_MAX_ANISOTROPY_EXT);
-          gl.texParameterf(gl.TEXTURE_2D, anisotropy.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(8, max));
+          const max = gl.getParameter(
+            anisotropy.MAX_TEXTURE_MAX_ANISOTROPY_EXT,
+          );
+          gl.texParameterf(
+            gl.TEXTURE_2D,
+            anisotropy.TEXTURE_MAX_ANISOTROPY_EXT,
+            Math.min(8, max),
+          );
         }
         entry.texture = texture;
         entry.aspect = image.naturalWidth / Math.max(1, image.naturalHeight);
@@ -431,8 +472,8 @@ const CircularGallery = ({
       return entry;
     };
 
-    const prune = list => {
-      const keep = new Set(list.map(item => item.image));
+    const prune = (list) => {
+      const keep = new Set(list.map((item) => item.image));
       textures.forEach((entry, url) => {
         if (keep.has(url)) return;
         if (entry.texture) gl.deleteTexture(entry.texture);
@@ -445,10 +486,14 @@ const CircularGallery = ({
       const height = 0.6 * view.height * s.itemSize;
       const width = height * s.itemAspect;
       const scale = Math.min(1, (view.width * 0.82) / width);
-      return { w: width * scale, h: height * scale, spacing: width * scale * (1 + s.gap) };
+      return {
+        w: width * scale,
+        h: height * scale,
+        spacing: width * scale * (1 + s.gap),
+      };
     };
 
-    const arcOf = x => {
+    const arcOf = (x) => {
       const s = settingsRef.current;
       if (!s.bend) return { y: 0, angle: 0 };
       const depth = (Math.abs(s.bend) * view.height) / WORLD_HEIGHT;
@@ -462,16 +507,16 @@ const CircularGallery = ({
 
     const captionSize = () => clamp(view.height * 0.045, 15, 22);
 
-    const ensurePool = spacing => {
+    const ensurePool = (spacing) => {
       const size = Math.ceil(view.width / Math.max(spacing, 1)) + 8;
       if (pool.length === size) return;
       labelLayer.replaceChildren();
       pool = Array.from({ length: size }, () => {
-        const el = document.createElement('span');
+        const el = document.createElement("span");
         el.className = CLASSES.label;
-        el.style.opacity = '0';
+        el.style.opacity = "0";
         labelLayer.appendChild(el);
-        return { el, slot: null, font: '', text: '' };
+        return { el, slot: null, font: "", text: "" };
       });
     };
 
@@ -485,18 +530,30 @@ const CircularGallery = ({
       const scroll = state.scroll + (1 - introEase) * spacing * 1.6;
       const margin = Math.max(20, Math.min(view.width, view.height) * 0.06);
       const baseLabel = h * 0.072 * fontScale(fontRef.current);
-      const openFrame = item => {
+      const openFrame = (item) => {
         const aspect = textureFor(item.image).aspect || w / h;
         const titleSpace = item.text && s.showTitles ? captionSize() * 2.4 : 0;
         const captionSpace = titleSpace + (item.description ? 52 : 0);
-        const width = Math.min(view.width - margin * 2, (view.height - margin * 2 - captionSpace) * aspect);
-        return { width, height: width / aspect, y: captionSpace / 2, titleSpace };
+        const width = Math.min(
+          view.width - margin * 2,
+          (view.height - margin * 2 - captionSpace) * aspect,
+        );
+        return {
+          width,
+          height: width / aspect,
+          y: captionSpace / 2,
+          titleSpace,
+        };
       };
       const activeFrame = openFrame(list[wrap(state.active, count)]);
       const spread = Math.max(0, activeFrame.width / 2 - w / 2);
       const activeX = state.active * spacing - scroll;
-      const first = Math.floor((scroll - view.width / 2 - spacing * 2) / spacing);
-      const lastSlot = Math.ceil((scroll + view.width / 2 + spacing * 2) / spacing);
+      const first = Math.floor(
+        (scroll - view.width / 2 - spacing * 2) / spacing,
+      );
+      const lastSlot = Math.ceil(
+        (scroll + view.width / 2 + spacing * 2) / spacing,
+      );
       const next = [];
       let lead = null;
       for (let slot = first; slot <= lastSlot; slot++) {
@@ -525,11 +582,13 @@ const CircularGallery = ({
           radius: s.borderRadius * Math.min(w, h),
           alpha: shown * mix(1, 0.12, state.open * (1 - focus)),
           dim: state.open * (1 - focus) * 0.4,
-          gray: s.grayscale ? 1 - Math.max(hover, focus, slot === state.active ? state.ring : 0) : 0,
+          gray: s.grayscale
+            ? 1 - Math.max(hover, focus, slot === state.active ? state.ring : 0)
+            : 0,
           focus,
           labelAlpha: mix(1 - state.open, 1, focus),
           labelSize: mix(baseLabel, captionSize(), focus),
-          frame
+          frame,
         };
         if (!lead || focus > lead.focus) lead = card;
         next.push(card);
@@ -537,13 +596,23 @@ const CircularGallery = ({
       next.sort((a, b) => a.focus - b.focus || Math.abs(b.x) - Math.abs(a.x));
       cards = next;
       const frame = lead && lead.focus > 0 ? lead.frame : activeFrame;
-      return { w, h, spacing, openH: frame.height, openY: frame.y, titleSpace: frame.titleSpace };
+      return {
+        w,
+        h,
+        spacing,
+        openH: frame.height,
+        openY: frame.y,
+        titleSpace: frame.titleSpace,
+      };
     };
 
-    const draw = metrics => {
+    const draw = (metrics) => {
       const s = settingsRef.current;
       const ratio = view.ratio;
-      const speed = Math.min(Math.abs(state.velocity) / Math.max(metrics.spacing * 4, 1), 1);
+      const speed = Math.min(
+        Math.abs(state.velocity) / Math.max(metrics.spacing * 4, 1),
+        1,
+      );
       const wavePx = reduce ? 0 : s.wave * speed * view.height * 0.08 * ratio;
       gl.viewport(0, 0, canvas.width, canvas.height);
       gl.clearColor(0, 0, 0, 0);
@@ -564,11 +633,14 @@ const CircularGallery = ({
       gl.uniform1i(u.uTexture, 0);
       const count = SEGMENTS_X * SEGMENTS_Y * 6;
       const blur = Math.max(10, metrics.h * 0.09) * ratio;
-      const place = card => {
+      const place = (card) => {
         gl.uniform2f(u.uCenter, card.x * ratio, card.y * ratio);
         gl.uniform2f(u.uSize, card.w * ratio, card.h * ratio);
         gl.uniform1f(u.uAngle, card.angle);
-        gl.uniform1f(u.uRadius, Math.min(card.radius, card.w / 2, card.h / 2) * ratio);
+        gl.uniform1f(
+          u.uRadius,
+          Math.min(card.radius, card.w / 2, card.h / 2) * ratio,
+        );
         gl.uniform1f(u.uWave, wavePx * (1 - card.focus));
         gl.uniform1f(u.uAlpha, card.alpha);
       };
@@ -578,14 +650,14 @@ const CircularGallery = ({
         gl.uniform2f(u.uShadowOffset, 0, -blur * 0.45);
         gl.uniform1f(u.uPad, blur * 1.6);
         gl.bindTexture(gl.TEXTURE_2D, blank);
-        cards.forEach(card => {
+        cards.forEach((card) => {
           place(card);
           gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_SHORT, 0);
         });
       }
       gl.uniform1f(u.uShadow, 0);
       gl.uniform1f(u.uPad, 10 * ratio);
-      cards.forEach(card => {
+      cards.forEach((card) => {
         place(card);
         const entry = card.entry;
         gl.bindTexture(gl.TEXTURE_2D, entry.texture || blank);
@@ -593,23 +665,26 @@ const CircularGallery = ({
         gl.uniform1f(u.uReady, entry.ready);
         gl.uniform1f(u.uGray, card.gray);
         gl.uniform1f(u.uDim, card.dim);
-        gl.uniform1f(u.uRing, card.slot === state.active ? state.ring * (1 - card.focus) : 0);
+        gl.uniform1f(
+          u.uRing,
+          card.slot === state.active ? state.ring * (1 - card.focus) : 0,
+        );
         gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_SHORT, 0);
       });
     };
 
-    const placeLabels = metrics => {
+    const placeLabels = (metrics) => {
       const s = settingsRef.current;
       ensurePool(metrics.spacing);
       const used = new Set();
       const font = fontRef.current;
-      const fade = value => {
+      const fade = (value) => {
         if (s.fadeEdges <= 0) return 1;
         const t = clamp(value / s.fadeEdges, 0, 1);
         return t * t * t * (t * (t * 6 - 15) + 10);
       };
       if (s.showTitles) {
-        cards.forEach(card => {
+        cards.forEach((card) => {
           if (!card.item.text) return;
           const entry = pool[wrap(card.slot, pool.length)];
           used.add(entry);
@@ -632,21 +707,29 @@ const CircularGallery = ({
           entry.el.style.fontSize = `${size}px`;
           entry.el.style.color = s.textColor;
           entry.el.style.transform = `translate(${cssX}px, ${cssY}px) translate(-50%, -50%) rotate(${-card.angle}rad)`;
-          entry.el.style.opacity = String(card.alpha * card.labelAlpha * mix(edge, 1, card.focus));
+          entry.el.style.opacity = String(
+            card.alpha * card.labelAlpha * mix(edge, 1, card.focus),
+          );
         });
       }
-      pool.forEach(entry => {
+      pool.forEach((entry) => {
         if (used.has(entry)) return;
-        if (entry.el.style.opacity !== '0') entry.el.style.opacity = '0';
+        if (entry.el.style.opacity !== "0") entry.el.style.opacity = "0";
       });
-      const top = view.height / 2 - (metrics.openY - metrics.openH / 2) + metrics.titleSpace + 4;
+      const top =
+        view.height / 2 -
+        (metrics.openY - metrics.openH / 2) +
+        metrics.titleSpace +
+        4;
       caption.style.transform = `translate(-50%, ${top}px)`;
-      caption.style.opacity = String(ease(clamp((state.open - 0.5) / 0.5, 0, 1)));
+      caption.style.opacity = String(
+        ease(clamp((state.open - 0.5) / 0.5, 0, 1)),
+      );
       caption.style.color = s.textColor;
       if (caption.dataset.font !== font) {
         caption.dataset.font = font;
         caption.style.font = font;
-        caption.style.fontWeight = '400';
+        caption.style.fontWeight = "400";
       }
       caption.style.fontSize = `${captionSize() * 0.8}px`;
     };
@@ -665,7 +748,7 @@ const CircularGallery = ({
       wake();
     };
 
-    const openSlot = slot => {
+    const openSlot = (slot) => {
       setSlot(slot);
       state.openTarget = 1;
       setOpen(true);
@@ -678,7 +761,7 @@ const CircularGallery = ({
       wake();
     };
 
-    const frame = now => {
+    const frame = (now) => {
       raf = 0;
       if (resizePending) {
         resizePending = false;
@@ -691,7 +774,7 @@ const CircularGallery = ({
       if (s.items !== lastItems) {
         lastItems = s.items;
         prune(s.items);
-        s.items.forEach(item => textureFor(item.image));
+        s.items.forEach((item) => textureFor(item.image));
       }
       const idle = now - state.lastInput > 1800;
       const auto =
@@ -706,17 +789,23 @@ const CircularGallery = ({
       const follow = reduce ? 1 : 1 - Math.pow(1 - s.scrollEase, dt * 60);
       const before = state.scroll;
       state.scroll += (state.target - state.scroll) * follow;
-      if (Math.abs(state.target - state.scroll) < 0.05) state.scroll = state.target;
+      if (Math.abs(state.target - state.scroll) < 0.05)
+        state.scroll = state.target;
       const velocity = (state.scroll - before) / dt;
-      state.velocity += (velocity - state.velocity) * (1 - Math.exp(-dt / 0.08));
+      state.velocity +=
+        (velocity - state.velocity) * (1 - Math.exp(-dt / 0.08));
       if (Math.abs(state.velocity) < 0.5) state.velocity = 0;
       state.waveTime += dt * 2.4;
       const openFollow = reduce ? 1 : 1 - Math.exp(-dt / 0.14);
       state.open += (state.openTarget - state.open) * openFollow;
-      if (Math.abs(state.openTarget - state.open) < 0.001) state.open = state.openTarget;
-      state.ring += ((state.keyboard ? 1 : 0) - state.ring) * (1 - Math.exp(-dt / 0.1));
-      if (Math.abs((state.keyboard ? 1 : 0) - state.ring) < 0.002) state.ring = state.keyboard ? 1 : 0;
-      if (state.intro < 1) state.intro = Math.min(1, state.intro + dt / INTRO_SECONDS);
+      if (Math.abs(state.openTarget - state.open) < 0.001)
+        state.open = state.openTarget;
+      state.ring +=
+        ((state.keyboard ? 1 : 0) - state.ring) * (1 - Math.exp(-dt / 0.1));
+      if (Math.abs((state.keyboard ? 1 : 0) - state.ring) < 0.002)
+        state.ring = state.keyboard ? 1 : 0;
+      if (state.intro < 1)
+        state.intro = Math.min(1, state.intro + dt / INTRO_SECONDS);
       let settling = false;
       state.hover.forEach((value, slot) => {
         const goal = slot === state.hovered ? 1 : 0;
@@ -729,10 +818,13 @@ const CircularGallery = ({
           settling = true;
         }
       });
-      if (state.openTarget > 0 && !state.focus.has(state.active)) state.focus.set(state.active, 0);
+      if (state.openTarget > 0 && !state.focus.has(state.active))
+        state.focus.set(state.active, 0);
       state.focus.forEach((value, slot) => {
         const goal = state.openTarget > 0 && slot === state.active ? 1 : 0;
-        const next = reduce ? goal : value + (goal - value) * (1 - Math.exp(-dt / 0.16));
+        const next = reduce
+          ? goal
+          : value + (goal - value) * (1 - Math.exp(-dt / 0.16));
         if (Math.abs(goal - next) < 0.001) {
           if (goal === 0) state.focus.delete(slot);
           else state.focus.set(slot, 1);
@@ -741,12 +833,14 @@ const CircularGallery = ({
           settling = true;
         }
       });
-      textures.forEach(entry => {
+      textures.forEach((entry) => {
         if (!entry.loaded || entry.ready >= 1) return;
         entry.ready = reduce ? 1 : Math.min(1, entry.ready + dt / 0.45);
         settling = true;
       });
-      const slot = auto ? Math.round(state.scroll / Math.max(state.spacing, 1)) : nearest();
+      const slot = auto
+        ? Math.round(state.scroll / Math.max(state.spacing, 1))
+        : nearest();
       if (slot !== state.active && !state.drag) {
         state.active = slot;
         const index = wrap(slot, s.items.length);
@@ -769,7 +863,8 @@ const CircularGallery = ({
     };
 
     function wake() {
-      if (!raf && visible && !document.hidden) raf = requestAnimationFrame(frame);
+      if (!raf && visible && !document.hidden)
+        raf = requestAnimationFrame(frame);
     }
 
     let resizePending = false;
@@ -794,9 +889,12 @@ const CircularGallery = ({
       wake();
     };
 
-    const point = event => {
+    const point = (event) => {
       const rect = container.getBoundingClientRect();
-      return { x: event.clientX - rect.left - rect.width / 2, y: rect.height / 2 - (event.clientY - rect.top) };
+      return {
+        x: event.clientX - rect.left - rect.width / 2,
+        y: rect.height / 2 - (event.clientY - rect.top),
+      };
     };
 
     const hit = ({ x, y }) => {
@@ -809,20 +907,21 @@ const CircularGallery = ({
         const s = Math.sin(-card.angle);
         const lx = c * dx - s * dy;
         const ly = s * dx + c * dy;
-        if (Math.abs(lx) <= card.w / 2 && Math.abs(ly) <= card.h / 2) return card;
+        if (Math.abs(lx) <= card.w / 2 && Math.abs(ly) <= card.h / 2)
+          return card;
       }
       return null;
     };
 
-    const setPointer = card => {
+    const setPointer = (card) => {
       const slot = card ? card.slot : null;
       if (slot !== state.hovered) {
         state.hovered = slot;
         if (slot !== null && !state.hover.has(slot)) state.hover.set(slot, 0);
         wake();
       }
-      if (card) container.setAttribute('data-pointer', '');
-      else container.removeAttribute('data-pointer');
+      if (card) container.setAttribute("data-pointer", "");
+      else container.removeAttribute("data-pointer");
     };
 
     const snapNow = () => {
@@ -831,8 +930,9 @@ const CircularGallery = ({
       setSlot(nearest());
     };
 
-    const onPointerDown = event => {
-      if (event.button !== 0 || event.target.closest('[data-gallery-close]')) return;
+    const onPointerDown = (event) => {
+      if (event.button !== 0 || event.target.closest("[data-gallery-close]"))
+        return;
       const p = point(event);
       state.drag = {
         id: event.pointerId,
@@ -841,29 +941,30 @@ const CircularGallery = ({
         start: state.target,
         moved: false,
         samples: [],
-        p
+        p,
       };
       state.lastInput = performance.now();
       wake();
     };
 
-    const onPointerMove = event => {
+    const onPointerMove = (event) => {
       const drag = state.drag;
       if (drag && drag.id === event.pointerId) {
         const dx = event.clientX - drag.x0;
         const dy = event.clientY - drag.y0;
         if (!drag.moved && Math.hypot(dx, dy) > 6) {
-          if (Math.abs(dy) > Math.abs(dx) && event.pointerType !== 'mouse') {
+          if (Math.abs(dy) > Math.abs(dx) && event.pointerType !== "mouse") {
             state.drag = null;
             return;
           }
           drag.moved = true;
           container.setPointerCapture?.(event.pointerId);
-          container.setAttribute('data-dragging', '');
+          container.setAttribute("data-dragging", "");
           setPointer(null);
         }
         if (drag.moved) {
-          state.target = drag.start - dx * (settingsRef.current.scrollSpeed / 2);
+          state.target =
+            drag.start - dx * (settingsRef.current.scrollSpeed / 2);
           drag.samples.push({ x: event.clientX, t: performance.now() });
           if (drag.samples.length > 6) drag.samples.shift();
           state.lastInput = performance.now();
@@ -871,15 +972,16 @@ const CircularGallery = ({
         }
         return;
       }
-      if (event.pointerType === 'mouse') setPointer(hit(point(event)));
+      if (event.pointerType === "mouse") setPointer(hit(point(event)));
     };
 
-    const onPointerUp = event => {
+    const onPointerUp = (event) => {
       const drag = state.drag;
       if (!drag || drag.id !== event.pointerId) return;
       state.drag = null;
-      container.removeAttribute('data-dragging');
-      if (container.hasPointerCapture?.(event.pointerId)) container.releasePointerCapture(event.pointerId);
+      container.removeAttribute("data-dragging");
+      if (container.hasPointerCapture?.(event.pointerId))
+        container.releasePointerCapture(event.pointerId);
       if (drag.moved) {
         const samples = drag.samples;
         if (samples.length > 1) {
@@ -907,10 +1009,10 @@ const CircularGallery = ({
       else openSlot(card.slot);
     };
 
-    const onPointerCancel = event => {
+    const onPointerCancel = (event) => {
       if (state.drag && state.drag.id === event.pointerId) {
         state.drag = null;
-        container.removeAttribute('data-dragging');
+        container.removeAttribute("data-dragging");
         snapNow();
       }
     };
@@ -919,9 +1021,13 @@ const CircularGallery = ({
       setPointer(null);
     };
 
-    const onWheel = event => {
-      const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? view.height : 1;
-      const delta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
+    const onWheel = (event) => {
+      const unit =
+        event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? view.height : 1;
+      const delta =
+        Math.abs(event.deltaX) > Math.abs(event.deltaY)
+          ? event.deltaX
+          : event.deltaY;
       if (!delta) return;
       event.preventDefault();
       state.target += delta * unit * (settingsRef.current.scrollSpeed / 2);
@@ -931,45 +1037,50 @@ const CircularGallery = ({
       wake();
     };
 
-    const onKeyDown = event => {
+    const onKeyDown = (event) => {
       const s = settingsRef.current;
       const step = STEPS[event.key];
       state.lastInput = performance.now();
       if (step) {
         event.preventDefault();
-        if (container.contains(document.activeElement) && document.activeElement !== container) state.keyboard = true;
+        if (
+          container.contains(document.activeElement) &&
+          document.activeElement !== container
+        )
+          state.keyboard = true;
         setSlot(nearest() + step);
         const index = wrap(state.active, s.items.length);
-        if (container.contains(document.activeElement)) buttonsRef.current[index]?.focus({ preventScroll: true });
+        if (container.contains(document.activeElement))
+          buttonsRef.current[index]?.focus({ preventScroll: true });
         return;
       }
-      if (event.key === 'Home' || event.key === 'End') {
+      if (event.key === "Home" || event.key === "End") {
         event.preventDefault();
         const base = nearest() - wrap(nearest(), s.items.length);
-        setSlot(event.key === 'Home' ? base : base + s.items.length - 1);
+        setSlot(event.key === "Home" ? base : base + s.items.length - 1);
         return;
       }
-      if (event.key === 'Escape' && state.openTarget > 0) {
+      if (event.key === "Escape" && state.openTarget > 0) {
         event.preventDefault();
         close();
       }
     };
 
-    const onFocusIn = event => {
-      if (!event.target.closest('[data-gallery-list]')) return;
-      state.keyboard = typing || event.target.matches(':focus-visible');
+    const onFocusIn = (event) => {
+      if (!event.target.closest("[data-gallery-list]")) return;
+      state.keyboard = typing || event.target.matches(":focus-visible");
       wake();
     };
 
-    const onAnyKey = event => {
-      if (event.key === 'Tab' || event.key.startsWith('Arrow')) typing = true;
+    const onAnyKey = (event) => {
+      if (event.key === "Tab" || event.key.startsWith("Arrow")) typing = true;
     };
 
     const onAnyPointer = () => {
       typing = false;
     };
 
-    const onFocusOut = event => {
+    const onFocusOut = (event) => {
       if (container.contains(event.relatedTarget)) return;
       state.keyboard = false;
       wake();
@@ -982,44 +1093,44 @@ const CircularGallery = ({
 
     const resizeObserver = new ResizeObserver(resize);
     resizeObserver.observe(container);
-    const intersection = new IntersectionObserver(entries => {
-      visible = entries.some(entry => entry.isIntersecting);
+    const intersection = new IntersectionObserver((entries) => {
+      visible = entries.some((entry) => entry.isIntersecting);
       if (visible) {
         last = 0;
         wake();
       }
     });
     intersection.observe(container);
-    container.addEventListener('pointerdown', onPointerDown);
-    container.addEventListener('pointermove', onPointerMove);
-    container.addEventListener('pointerup', onPointerUp);
-    container.addEventListener('pointercancel', onPointerCancel);
-    container.addEventListener('pointerleave', onPointerLeave);
-    container.addEventListener('wheel', onWheel, { passive: false });
-    container.addEventListener('keydown', onKeyDown);
-    container.addEventListener('focusin', onFocusIn);
-    container.addEventListener('focusout', onFocusOut);
-    document.addEventListener('visibilitychange', onVisibility);
-    document.addEventListener('keydown', onAnyKey, true);
-    document.addEventListener('pointerdown', onAnyPointer, true);
+    container.addEventListener("pointerdown", onPointerDown);
+    container.addEventListener("pointermove", onPointerMove);
+    container.addEventListener("pointerup", onPointerUp);
+    container.addEventListener("pointercancel", onPointerCancel);
+    container.addEventListener("pointerleave", onPointerLeave);
+    container.addEventListener("wheel", onWheel, { passive: false });
+    container.addEventListener("keydown", onKeyDown);
+    container.addEventListener("focusin", onFocusIn);
+    container.addEventListener("focusout", onFocusOut);
+    document.addEventListener("visibilitychange", onVisibility);
+    document.addEventListener("keydown", onAnyKey, true);
+    document.addEventListener("pointerdown", onAnyPointer, true);
     lastItems = settingsRef.current.items;
-    lastItems.forEach(item => textureFor(item.image));
+    lastItems.forEach((item) => textureFor(item.image));
     resize();
 
-    const slotFor = index => {
+    const slotFor = (index) => {
       const count = settingsRef.current.items.length;
       const slot = nearest();
       const base = slot - wrap(slot, count) + index;
       return [base - count, base, base + count].reduce((best, value) =>
-        Math.abs(value - slot) < Math.abs(best - slot) ? value : best
+        Math.abs(value - slot) < Math.abs(best - slot) ? value : best,
       );
     };
 
     engineRef.current = {
       wake,
-      open: index => openSlot(slotFor(index)),
-      focus: index => setSlot(slotFor(index), false),
-      close
+      open: (index) => openSlot(slotFor(index)),
+      focus: (index) => setSlot(slotFor(index), false),
+      close,
     };
 
     return () => {
@@ -1028,26 +1139,29 @@ const CircularGallery = ({
       engineRef.current = null;
       resizeObserver.disconnect();
       intersection.disconnect();
-      container.removeEventListener('pointerdown', onPointerDown);
-      container.removeEventListener('pointermove', onPointerMove);
-      container.removeEventListener('pointerup', onPointerUp);
-      container.removeEventListener('pointercancel', onPointerCancel);
-      container.removeEventListener('pointerleave', onPointerLeave);
-      container.removeEventListener('wheel', onWheel);
-      container.removeEventListener('keydown', onKeyDown);
-      container.removeEventListener('focusin', onFocusIn);
-      container.removeEventListener('focusout', onFocusOut);
-      document.removeEventListener('visibilitychange', onVisibility);
-      document.removeEventListener('keydown', onAnyKey, true);
-      document.removeEventListener('pointerdown', onAnyPointer, true);
+      container.removeEventListener("pointerdown", onPointerDown);
+      container.removeEventListener("pointermove", onPointerMove);
+      container.removeEventListener("pointerup", onPointerUp);
+      container.removeEventListener("pointercancel", onPointerCancel);
+      container.removeEventListener("pointerleave", onPointerLeave);
+      container.removeEventListener("wheel", onWheel);
+      container.removeEventListener("keydown", onKeyDown);
+      container.removeEventListener("focusin", onFocusIn);
+      container.removeEventListener("focusout", onFocusOut);
+      document.removeEventListener("visibilitychange", onVisibility);
+      document.removeEventListener("keydown", onAnyKey, true);
+      document.removeEventListener("pointerdown", onAnyPointer, true);
       labelLayer.replaceChildren();
-      textures.forEach(entry => entry.texture && gl.deleteTexture(entry.texture));
+      textures.forEach(
+        (entry) => entry.texture && gl.deleteTexture(entry.texture),
+      );
       gl.deleteTexture(blank);
       gl.deleteProgram(program.program);
       gl.deleteBuffer(vertexBuffer);
       gl.deleteBuffer(indexBuffer);
       gl.deleteVertexArray(vao);
-      if (!canvas.isConnected) gl.getExtension('WEBGL_lose_context')?.loseContext();
+      if (!canvas.isConnected)
+        gl.getExtension("WEBGL_lose_context")?.loseContext();
     };
   }, []);
 
@@ -1061,7 +1175,7 @@ const CircularGallery = ({
   return (
     <div
       ref={containerRef}
-      className={`${CLASSES.root}${className ? ` ${className}` : ''}`}
+      className={`${CLASSES.root}${className ? ` ${className}` : ""}`}
       style={{ color: textColor, ...style }}
       role="region"
       aria-roledescription="carousel"
@@ -1071,19 +1185,32 @@ const CircularGallery = ({
       <canvas ref={canvasRef} className={CLASSES.canvas} aria-hidden="true" />
       <div ref={labelsRef} className={CLASSES.labels} aria-hidden="true" />
       <div ref={captionRef} className={CLASSES.caption} aria-hidden={!open}>
-        {current?.description && <p className={CLASSES.captionText}>{current.description}</p>}
+        {current?.description && (
+          <p className={CLASSES.captionText}>{current.description}</p>
+        )}
       </div>
       <button
         type="button"
         className={CLASSES.close}
         data-gallery-close=""
-        data-visible={open ? '' : undefined}
+        data-visible={open ? "" : undefined}
         tabIndex={open ? 0 : -1}
         aria-label="Close"
         onClick={() => engineRef.current?.close()}
       >
-        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
-          <path d="M4 4l10 10M14 4L4 14" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+        <svg
+          width="18"
+          height="18"
+          viewBox="0 0 18 18"
+          fill="none"
+          aria-hidden="true"
+        >
+          <path
+            d="M4 4l10 10M14 4L4 14"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+          />
         </svg>
       </button>
       <ul className={CLASSES.hidden} data-gallery-list="">
@@ -1091,12 +1218,12 @@ const CircularGallery = ({
           <li key={`${item.image}-${index}`}>
             <button
               type="button"
-              ref={el => {
+              ref={(el) => {
                 buttonsRef.current[index] = el;
               }}
               tabIndex={index === active ? 0 : -1}
-              aria-label={`${item.text || item.alt || 'Image'}, ${index + 1} of ${count}`}
-              aria-current={index === active ? 'true' : undefined}
+              aria-label={`${item.text || item.alt || "Image"}, ${index + 1} of ${count}`}
+              aria-current={index === active ? "true" : undefined}
               onFocus={() => engineRef.current?.focus(index)}
               onClick={() => engineRef.current?.open(index)}
             >
@@ -1106,7 +1233,9 @@ const CircularGallery = ({
         ))}
       </ul>
       <div className={CLASSES.hidden} aria-live="polite">
-        {open && current ? `${current.text || current.alt || 'Image'} opened` : ''}
+        {open && current
+          ? `${current.text || current.alt || "Image"} opened`
+          : ""}
       </div>
     </div>
   );

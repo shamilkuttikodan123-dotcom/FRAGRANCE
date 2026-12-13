@@ -1,25 +1,24 @@
-
-@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+@import url("https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap");
 
 /* =========================================
    FRAGRANCE - PREMIUM LUXURY NAVBAR
 ========================================= */
 
 :root {
-    --nav-bg: #111110;
-    --nav-bg-light: #191817;
-    --nav-gold: #D4AF37;
-    --nav-gold-light: #F2CA50;
-    --nav-text: #EAE6DF;
-    --nav-muted: #A9A39A;
-    --nav-border: rgba(212, 175, 55, 0.17);
-    --nav-transition: all 0.35s ease;
+  --nav-bg: #111110;
+  --nav-bg-light: #191817;
+  --nav-gold: #d4af37;
+  --nav-gold-light: #f2ca50;
+  --nav-text: #eae6df;
+  --nav-muted: #a9a39a;
+  --nav-border: rgba(212, 175, 55, 0.17);
+  --nav-transition: all 0.35s ease;
 }
 
 /* GLOBAL */
 
 * {
-    box-sizing: border-box;
+  box-sizing: border-box;
 }
 
 /* =========================================
@@ -27,59 +26,58 @@
 ========================================= */
 
 .navbar {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    min-height: 86px;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  min-height: 86px;
 
-    padding: 0 5.5%;
-    z-index: 1000;
+  padding: 0 5.5%;
+  z-index: 1000;
 
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
 
-    background:
-        linear-gradient(
-            115deg,
-            rgba(17, 17, 16, 0.98),
-            rgba(25, 24, 22, 0.97),
-            rgba(17, 17, 16, 0.98)
-        );
+  background: linear-gradient(
+    115deg,
+    rgba(17, 17, 16, 0.98),
+    rgba(25, 24, 22, 0.97),
+    rgba(17, 17, 16, 0.98)
+  );
 
-    border-bottom: 1px solid var(--nav-border);
+  border-bottom: 1px solid var(--nav-border);
 
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
 
-    box-shadow:
-        0 8px 35px rgba(0, 0, 0, 0.28),
-        0 1px 0 rgba(212, 175, 55, 0.04);
+  box-shadow:
+    0 8px 35px rgba(0, 0, 0, 0.28),
+    0 1px 0 rgba(212, 175, 55, 0.04);
 
-    transition: var(--nav-transition);
+  transition: var(--nav-transition);
 }
 
 /* Subtle gold bottom line */
 
 .navbar::after {
-    content: "";
+  content: "";
 
-    position: absolute;
-    bottom: -1px;
-    left: 5.5%;
+  position: absolute;
+  bottom: -1px;
+  left: 5.5%;
 
-    width: 89%;
-    height: 1px;
+  width: 89%;
+  height: 1px;
 
-    background: linear-gradient(
-        90deg,
-        transparent,
-        rgba(212, 175, 55, 0.45),
-        transparent
-    );
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(212, 175, 55, 0.45),
+    transparent
+  );
 
-    pointer-events: none;
+  pointer-events: none;
 }
 
 /* =========================================
@@ -87,30 +85,28 @@
 ========================================= */
 
 .logo {
-    position: relative;
+  position: relative;
 
-    color: var(--nav-gold);
+  color: var(--nav-gold);
 
-    font-family: "Playfair Display", serif;
-    font-size: 30px;
-    font-weight: 600;
+  font-family: "Playfair Display", serif;
+  font-size: 30px;
+  font-weight: 600;
 
-    letter-spacing: 4px;
-    white-space: nowrap;
+  letter-spacing: 4px;
+  white-space: nowrap;
 
-    cursor: pointer;
+  cursor: pointer;
 
-    text-shadow:
-        0 0 18px rgba(212, 175, 55, 0.12);
+  text-shadow: 0 0 18px rgba(212, 175, 55, 0.12);
 
-    transition: var(--nav-transition);
+  transition: var(--nav-transition);
 }
 
 .logo:hover {
-    color: var(--nav-gold-light);
+  color: var(--nav-gold-light);
 
-    text-shadow:
-        0 0 22px rgba(242, 202, 80, 0.25);
+  text-shadow: 0 0 22px rgba(242, 202, 80, 0.25);
 }
 
 /* =========================================
@@ -118,72 +114,68 @@
 ========================================= */
 
 .collections {
-    display: flex;
-    align-items: center;
-    justify-content: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 
-    gap: clamp(18px, 2.1vw, 32px);
+  gap: clamp(18px, 2.1vw, 32px);
 }
 
 .collections a {
-    position: relative;
+  position: relative;
 
-    padding: 12px 0;
+  padding: 12px 0;
 
-    color: #C8C2B9;
+  color: #c8c2b9;
 
-    font-family: "Plus Jakarta Sans", sans-serif;
-    font-size: 10px;
-    font-weight: 600;
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: 10px;
+  font-weight: 600;
 
-    letter-spacing: 1.25px;
-    text-transform: uppercase;
-    text-decoration: none;
+  letter-spacing: 1.25px;
+  text-transform: uppercase;
+  text-decoration: none;
 
-    white-space: nowrap;
+  white-space: nowrap;
 
-    transition: var(--nav-transition);
+  transition: var(--nav-transition);
 }
 
 /* Elegant gold underline */
 
 .collections a::after {
-    content: "";
+  content: "";
 
-    position: absolute;
-    left: 50%;
-    bottom: 4px;
+  position: absolute;
+  left: 50%;
+  bottom: 4px;
 
-    width: 0;
-    height: 1px;
+  width: 0;
+  height: 1px;
 
-    background: linear-gradient(
-        90deg,
-        var(--nav-gold),
-        var(--nav-gold-light)
-    );
+  background: linear-gradient(90deg, var(--nav-gold), var(--nav-gold-light));
 
-    transform: translateX(-50%);
+  transform: translateX(-50%);
 
-    transition: width 0.35s ease;
+  transition: width 0.35s ease;
 }
 
 .collections a:hover {
-    color: var(--nav-gold-light);
+  color: var(--nav-gold-light);
 }
 
 .collections a:hover::after {
-    width: 100%;
+  width: 100%;
 }
 
 /* Category loading and error */
 
 .collections span {
-    color: var(--nav-muted);
+  color: var(--nav-muted);
 
-    font-family: "Plus Jakarta Sans", sans-serif;
-    font-size: 10px;
-    letter-spacing: 0.5px;
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: 10px;
+  letter-spacing: 0.5px;
 }
 
 /* =========================================
@@ -191,63 +183,62 @@
 ========================================= */
 
 .customer-icons {
-    display: flex;
-    align-items: center;
-    justify-content: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 
-    gap: 23px;
+  gap: 23px;
 }
 
 .customer-icons > * {
-    flex-shrink: 0;
+  flex-shrink: 0;
 }
 
 /* Common icon */
 
 .nav-icon {
-    position: relative;
+  position: relative;
 
-    width: 38px;
-    height: 38px;
+  width: 38px;
+  height: 38px;
 
-    display: flex;
-    align-items: center;
-    justify-content: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 
-    color: var(--nav-text);
-    text-decoration: none;
+  color: var(--nav-text);
+  text-decoration: none;
 
-    border: 1px solid transparent;
-    border-radius: 50%;
+  border: 1px solid transparent;
+  border-radius: 50%;
 
-    transition: var(--nav-transition);
+  transition: var(--nav-transition);
 }
 
 .nav-icon svg {
-    width: 20px;
-    height: 20px;
+  width: 20px;
+  height: 20px;
 
-    stroke-width: 1.5;
+  stroke-width: 1.5;
 
-    transition: var(--nav-transition);
+  transition: var(--nav-transition);
 }
 
 /* Premium icon hover */
 
 .nav-icon:hover {
-    color: var(--nav-gold-light);
+  color: var(--nav-gold-light);
 
-    background: rgba(212, 175, 55, 0.07);
-    border-color: rgba(212, 175, 55, 0.22);
+  background: rgba(212, 175, 55, 0.07);
+  border-color: rgba(212, 175, 55, 0.22);
 
-    transform: translateY(-2px);
+  transform: translateY(-2px);
 
-    box-shadow:
-        0 4px 16px rgba(212, 175, 55, 0.08);
+  box-shadow: 0 4px 16px rgba(212, 175, 55, 0.08);
 }
 
 .nav-icon:hover svg {
-    stroke: var(--nav-gold-light);
+  stroke: var(--nav-gold-light);
 }
 
 /* =========================================
@@ -256,60 +247,55 @@
 
 .wishlist-nav-icon,
 .cart-nav-icon {
-    position: relative;
+  position: relative;
 }
 
 /* Count badge */
 
 .wishlist-count-badge,
 .cart-count-badge {
-    position: absolute;
-    top: -3px;
-    right: -5px;
+  position: absolute;
+  top: -3px;
+  right: -5px;
 
-    min-width: 19px;
-    height: 19px;
+  min-width: 19px;
+  height: 19px;
 
-    display: flex;
-    align-items: center;
-    justify-content: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 
-    padding: 0 5px;
+  padding: 0 5px;
 
-    background: linear-gradient(
-        135deg,
-        #F2CA50,
-        #D4AF37
-    );
+  background: linear-gradient(135deg, #f2ca50, #d4af37);
 
-    color: #171512;
+  color: #171512;
 
-    border: 2px solid #111110;
-    border-radius: 50px;
+  border: 2px solid #111110;
+  border-radius: 50px;
 
-    font-family: "Plus Jakarta Sans", sans-serif;
-    font-size: 9px;
-    font-weight: 800;
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: 9px;
+  font-weight: 800;
 
-    line-height: 1;
-    white-space: nowrap;
+  line-height: 1;
+  white-space: nowrap;
 
-    box-shadow:
-        0 2px 8px rgba(212, 175, 55, 0.25);
+  box-shadow: 0 2px 8px rgba(212, 175, 55, 0.25);
 
-    animation: badgeAppear 0.3s ease;
+  animation: badgeAppear 0.3s ease;
 }
 
 @keyframes badgeAppear {
-    from {
-        opacity: 0;
-        transform: scale(0.5);
-    }
+  from {
+    opacity: 0;
+    transform: scale(0.5);
+  }
 
-    to {
-        opacity: 1;
-        transform: scale(1);
-    }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
 
 /* =========================================
@@ -317,7 +303,7 @@
 ========================================= */
 
 .customer-icons > * {
-    flex-shrink: 0;
+  flex-shrink: 0;
 }
 
 /* =========================================
@@ -325,28 +311,27 @@
 ========================================= */
 
 @media (max-width: 1350px) {
+  .navbar {
+    padding: 0 3.5%;
+  }
 
-    .navbar {
-        padding: 0 3.5%;
-    }
+  .logo {
+    font-size: 26px;
+    letter-spacing: 3px;
+  }
 
-    .logo {
-        font-size: 26px;
-        letter-spacing: 3px;
-    }
+  .collections {
+    gap: 17px;
+  }
 
-    .collections {
-        gap: 17px;
-    }
+  .collections a {
+    font-size: 9px;
+    letter-spacing: 0.8px;
+  }
 
-    .collections a {
-        font-size: 9px;
-        letter-spacing: 0.8px;
-    }
-
-    .customer-icons {
-        gap: 16px;
-    }
+  .customer-icons {
+    gap: 16px;
+  }
 }
 
 /* =========================================
@@ -354,42 +339,41 @@
 ========================================= */
 
 @media (max-width: 1050px) {
+  .navbar {
+    min-height: 82px;
 
-    .navbar {
-        min-height: 82px;
+    padding: 15px 4%;
 
-        padding: 15px 4%;
+    flex-wrap: wrap;
+    row-gap: 12px;
+  }
 
-        flex-wrap: wrap;
-        row-gap: 12px;
-    }
+  .logo {
+    font-size: 25px;
+  }
 
-    .logo {
-        font-size: 25px;
-    }
+  .customer-icons {
+    margin-left: auto;
+  }
 
-    .customer-icons {
-        margin-left: auto;
-    }
+  .collections {
+    order: 3;
 
-    .collections {
-        order: 3;
+    width: 100%;
 
-        width: 100%;
+    justify-content: center;
+    flex-wrap: wrap;
 
-        justify-content: center;
-        flex-wrap: wrap;
+    gap: 8px 25px;
 
-        gap: 8px 25px;
+    padding-top: 12px;
 
-        padding-top: 12px;
+    border-top: 1px solid rgba(212, 175, 55, 0.1);
+  }
 
-        border-top: 1px solid rgba(212, 175, 55, 0.10);
-    }
-
-    .collections a {
-        font-size: 10px;
-    }
+  .collections a {
+    font-size: 10px;
+  }
 }
 
 /* =========================================
@@ -397,76 +381,75 @@
 ========================================= */
 
 @media (max-width: 600px) {
+  .navbar {
+    min-height: 72px;
 
-    .navbar {
-        min-height: 72px;
+    padding: 13px 18px;
 
-        padding: 13px 18px;
+    gap: 10px;
+  }
 
-        gap: 10px;
-    }
+  .navbar::after {
+    left: 4%;
+    width: 92%;
+  }
 
-    .navbar::after {
-        left: 4%;
-        width: 92%;
-    }
+  .logo {
+    font-size: 21px;
+    letter-spacing: 2px;
+  }
 
-    .logo {
-        font-size: 21px;
-        letter-spacing: 2px;
-    }
+  .customer-icons {
+    gap: 9px;
+  }
 
-    .customer-icons {
-        gap: 9px;
-    }
+  .nav-icon {
+    width: 32px;
+    height: 32px;
+  }
 
-    .nav-icon {
-        width: 32px;
-        height: 32px;
-    }
+  .nav-icon svg {
+    width: 18px;
+    height: 18px;
+  }
 
-    .nav-icon svg {
-        width: 18px;
-        height: 18px;
-    }
+  .wishlist-count-badge,
+  .cart-count-badge {
+    top: -4px;
+    right: -4px;
 
-    .wishlist-count-badge,
-    .cart-count-badge {
-        top: -4px;
-        right: -4px;
+    min-width: 17px;
+    height: 17px;
 
-        min-width: 17px;
-        height: 17px;
+    font-size: 8px;
+  }
 
-        font-size: 8px;
-    }
+  .collections {
+    width: 100%;
 
-    .collections {
-        width: 100%;
+    justify-content: flex-start;
+    flex-wrap: nowrap;
 
-        justify-content: flex-start;
-        flex-wrap: nowrap;
+    overflow-x: auto;
 
-        overflow-x: auto;
+    gap: 25px;
 
-        gap: 25px;
+    padding: 12px 0 7px;
 
-        padding: 12px 0 7px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
 
-        scrollbar-width: none;
-        -webkit-overflow-scrolling: touch;
-    }
+  .collections::-webkit-scrollbar {
+    display: none;
+  }
 
-    .collections::-webkit-scrollbar {
-        display: none;
-    }
+  .collections a {
+    flex-shrink: 0;
 
-    .collections a {
-        flex-shrink: 0;
-
-        font-size: 9px;
-        letter-spacing: 0.9px;
-    }
+    font-size: 9px;
+    letter-spacing: 0.9px;
+  }
 }
 
 /* =========================================
@@ -474,33 +457,32 @@
 ========================================= */
 
 @media (max-width: 380px) {
+  .navbar {
+    padding: 12px;
+  }
 
-    .navbar {
-        padding: 12px;
-    }
+  .logo {
+    font-size: 18px;
+    letter-spacing: 1.5px;
+  }
 
-    .logo {
-        font-size: 18px;
-        letter-spacing: 1.5px;
-    }
+  .customer-icons {
+    gap: 5px;
+  }
 
-    .customer-icons {
-        gap: 5px;
-    }
+  .nav-icon {
+    width: 29px;
+    height: 29px;
+  }
 
-    .nav-icon {
-        width: 29px;
-        height: 29px;
-    }
+  .nav-icon svg {
+    width: 17px;
+    height: 17px;
+  }
 
-    .nav-icon svg {
-        width: 17px;
-        height: 17px;
-    }
-
-    .collections {
-        gap: 20px;
-    }
+  .collections {
+    gap: 20px;
+  }
 }
 
 /* =========================================
@@ -508,63 +490,63 @@
 ========================================= */
 
 .navbar-brand {
-    display: flex;
-    align-items: center;
-    gap: 13px;
+  display: flex;
+  align-items: center;
+  gap: 13px;
 
-    text-decoration: none;
-    flex-shrink: 0;
+  text-decoration: none;
+  flex-shrink: 0;
 }
 
 .navbar-brand-icon {
-    width: 42px;
-    height: 42px;
+  width: 42px;
+  height: 42px;
 
-    display: flex;
-    align-items: center;
-    justify-content: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 
-    flex-shrink: 0;
-    overflow: hidden;
+  flex-shrink: 0;
+  overflow: hidden;
 
-    background: #131314;
-    border-radius: 8px;
+  background: #131314;
+  border-radius: 8px;
 }
 
 .navbar-brand-icon img {
-    width: 100%;
-    height: 100%;
+  width: 100%;
+  height: 100%;
 
-    object-fit: contain;
-    display: block;
+  object-fit: contain;
+  display: block;
 }
 
 .navbar-brand-text {
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
 }
 
 .navbar-brand-text h2 {
-    margin: 0;
+  margin: 0;
 
-    color: #D4AF37;
+  color: #d4af37;
 
-    font-family: "Playfair Display", serif;
-    font-size: 21px;
-    font-weight: 600;
+  font-family: "Playfair Display", serif;
+  font-size: 21px;
+  font-weight: 600;
 
-    letter-spacing: 2px;
+  letter-spacing: 2px;
 }
 
 .navbar-brand-text p {
-    margin: 0;
+  margin: 0;
 
-    color: #929092;
+  color: #929092;
 
-    font-family: "Plus Jakarta Sans", sans-serif;
-    font-size: 8px;
-    font-weight: 600;
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: 8px;
+  font-weight: 600;
 
-    letter-spacing: 1.5px;
+  letter-spacing: 1.5px;
 }

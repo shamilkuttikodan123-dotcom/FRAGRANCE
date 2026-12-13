@@ -1,262 +1,206 @@
-import { useState, useRef,useEffect } from "react";import { useDispatch, useSelector } from "react-redux";
+import { useState, useRef, useEffect } from "react";
+import { useDispatch, useSelector } from "react-redux";
 import { useLocation, useNavigate, Link } from "react-router-dom";
-import {verifyForgotPasswordOTP,resendForgotPasswordOTP,clearAuthErrors} from "../../../features/user/authSlice";
-import './VerifyResetPassword.css'
+import {
+  verifyForgotPasswordOTP,
+  resendForgotPasswordOTP,
+  clearAuthErrors,
+} from "../../../features/user/authSlice";
+import "./VerifyResetPassword.css";
 function VerifyResetPassword() {
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+  const location = useLocation();
 
-    const dispatch = useDispatch();
-    const navigate = useNavigate();
-    const location = useLocation();
+  const email = location.state?.email || "";
 
+  const {
+    verifyResetLoading,
+    verifyResetError,
+    resendForgotPasswordLoading,
+    resendForgotPasswordError,
+  } = useSelector((state) => state.auth);
 
-    const email = location.state?.email || "";
+  const [otp, setOtp] = useState("");
+  const inputRefs = useRef([]);
 
-    const { verifyResetLoading,
-         verifyResetError,
-          resendForgotPasswordLoading,
-          resendForgotPasswordError} = useSelector((state) => state.auth);
+  // Unique localStorage key for each email
+  const timerKey = `forgot_otp_resend_expiry_${email}`;
 
-    const [otp, setOtp] = useState("");
-    const inputRefs = useRef([]);
+  // Get remaining countdown from localStorage
+  const [countdown, setCountdown] = useState(() => {
+    if (!email) return 0;
 
+    const savedExpiry = localStorage.getItem(timerKey);
 
+    if (savedExpiry) {
+      const remaining = Math.ceil((Number(savedExpiry) - Date.now()) / 1000);
 
+      return Math.max(0, remaining);
+    }
 
-        // Unique localStorage key for each email
-    const timerKey = `forgot_otp_resend_expiry_${email}`;
+    // First time page opens
+    const expiryTime = Date.now() + 25 * 1000;
 
-    // Get remaining countdown from localStorage
-    const [countdown, setCountdown] = useState(() => {
+    localStorage.setItem(timerKey, expiryTime);
 
-        if (!email) return 0;
+    return 25;
+  });
 
-        const savedExpiry = localStorage.getItem(timerKey);
+  useEffect(() => {
+    dispatch(clearAuthErrors());
+  }, [dispatch]);
 
-        if (savedExpiry) {
+  useEffect(() => {
+    if (!email) return;
 
-            const remaining = Math.ceil(
-                (Number(savedExpiry) - Date.now()) / 1000
-            );
+    const timer = setInterval(() => {
+      const savedExpiry = localStorage.getItem(timerKey);
 
-            return Math.max(0, remaining);
-        }
+      if (!savedExpiry) {
+        setCountdown(0);
+        return;
+      }
 
-        // First time page opens
-        const expiryTime = Date.now() + 25 * 1000;
+      const remaining = Math.ceil((Number(savedExpiry) - Date.now()) / 1000);
 
-        localStorage.setItem(timerKey, expiryTime);
+      setCountdown(Math.max(0, remaining));
+    }, 1000);
 
-        return 25;
-    });
+    return () => clearInterval(timer);
+  }, [email, timerKey]);
 
-
-    useEffect(() => {
-            dispatch(clearAuthErrors());
-        }, [dispatch]);
-    
-
-        useEffect(() => {
-
-            if (!email) return;
-
-            const timer = setInterval(() => {
-
-                const savedExpiry = localStorage.getItem(timerKey);
-
-                if (!savedExpiry) {
-                    setCountdown(0);
-                    return;
-                }
-
-                const remaining = Math.ceil(
-                    (Number(savedExpiry) - Date.now()) / 1000
-                );
-
-                setCountdown(Math.max(0, remaining));
-
-            }, 1000);
-
-            return () => clearInterval(timer);
-
-        }, [email, timerKey]);
-
-
-
-    const handleSubmit = async (e) => {
-        e.preventDefault();
-
-        try {
-            const result = await dispatch(
-                verifyForgotPasswordOTP({
-                    email,
-                    otp
-                })
-            ).unwrap();
-
-            navigate("/login/reset-password", {
-                replace: true,
-                state: {
-                    resetToken: result.reset_token
-                }
-            });
-
-        } catch (error) {
-            console.log(error);
-        }
-    };
-
-
-    const handleResendOTP = async () => {
-
-    if (countdown > 0 || resendForgotPasswordLoading) return;
-        dispatch(clearAuthErrors());
-
+  const handleSubmit = async (e) => {
+    e.preventDefault();
 
     try {
+      const result = await dispatch(
+        verifyForgotPasswordOTP({
+          email,
+          otp,
+        }),
+      ).unwrap();
 
-        await dispatch(
-            resendForgotPasswordOTP(email)
-        ).unwrap();
-
-        setOtp("");
-
-        inputRefs.current[0]?.focus();
-        const expiryTime = Date.now() + 25 * 1000;
-
-        localStorage.setItem(timerKey, expiryTime);
-
-        setCountdown(25);
-
+      navigate("/login/reset-password", {
+        replace: true,
+        state: {
+          resetToken: result.reset_token,
+        },
+      });
     } catch (error) {
-
-        console.log(error);
-
+      console.log(error);
     }
-};
-    if (!email) {
-        return (
-            <div className="forgot-container">
-                <div className="forgot-form">
-                    <p>Please enter your email first.</p>
-                    <Link to="/forgot-password">
-                        Go to Forgot Password
-                    </Link>
-                </div>
-            </div>
-        );
+  };
+
+  const handleResendOTP = async () => {
+    if (countdown > 0 || resendForgotPasswordLoading) return;
+    dispatch(clearAuthErrors());
+
+    try {
+      await dispatch(resendForgotPasswordOTP(email)).unwrap();
+
+      setOtp("");
+
+      inputRefs.current[0]?.focus();
+      const expiryTime = Date.now() + 25 * 1000;
+
+      localStorage.setItem(timerKey, expiryTime);
+
+      setCountdown(25);
+    } catch (error) {
+      console.log(error);
     }
-
-        
-
+  };
+  if (!email) {
     return (
-        <div className="forgot-container">
+      <div className="forgot-container">
+        <div className="forgot-form">
+          <p>Please enter your email first.</p>
+          <Link to="/forgot-password">Go to Forgot Password</Link>
+        </div>
+      </div>
+    );
+  }
 
-            <form className="forgot-form" onSubmit={handleSubmit}>
-               
+  return (
+    <div className="forgot-container">
+      <form className="forgot-form" onSubmit={handleSubmit}>
+        <h2>Verify OTP</h2>
 
-                <h2>Verify OTP</h2>
+        <p>
+          Enter the 6-digit OTP sent to
+          <strong> {email}</strong>
+        </p>
 
-                <p>
-                    Enter the 6-digit OTP sent to
-                    <strong> {email}</strong>
-                </p>
-
-                {/* OTP Input Boxes */}
+        {/* OTP Input Boxes */}
 
         <div className="otp-input-group">
+          {Array.from({ length: 6 }).map((_, index) => (
+            <input
+              key={index}
+              ref={(element) => {
+                inputRefs.current[index] = element;
+              }}
+              type="text"
+              value={otp[index] || ""}
+              maxLength={1}
+              inputMode="numeric"
 
-            {Array.from({ length: 6 }).map((_, index) => (
+              onChange={(e) => {
+                const digit = e.target.value.replace(/\D/g, "").slice(-1);
 
-                <input
-                    key={index}
-                    ref={(element) => {
-                        inputRefs.current[index] = element;
-                    }}
-                    type="text"
-                    value={otp[index] || ""}
-                    maxLength={1}
-                    inputMode="numeric"
+                const updatedOTP = otp.split("");
 
-                   onChange={(e) => {
+                updatedOTP[index] = digit;
 
-                            const digit = e.target.value.replace(/\D/g, "").slice(-1);
+                const newOTP = updatedOTP.join("").slice(0, 6);
 
-                            const updatedOTP = otp.split("");
+                setOtp(newOTP);
 
-                            updatedOTP[index] = digit;
-
-                            const newOTP = updatedOTP.join("").slice(0, 6);
-
-                            setOtp(newOTP);
-
-                            if (digit && index < 5) {
-                                inputRefs.current[index + 1]?.focus();
-                            }
-
-                        }}
-                    onKeyDown={(e) => {
-
-                        if (
-                            e.key === "Backspace" &&
-                            !otp[index] &&
-                            index > 0
-                        ) {
-                            inputRefs.current[index - 1]?.focus();
-                        }
-                    }}
-                />
-
-            ))}
-
+                if (digit && index < 5) {
+                  inputRefs.current[index + 1]?.focus();
+                }
+              }}
+              onKeyDown={(e) => {
+                if (e.key === "Backspace" && !otp[index] && index > 0) {
+                  inputRefs.current[index - 1]?.focus();
+                }
+              }}
+            />
+          ))}
         </div>
 
-                {verifyResetError && (
-                    <p className="error-message">
-                        {verifyResetError.otp ||
-                        verifyResetError.email ||
-                        "OTP verification failed."}
-                    </p>
-                )}
+        {verifyResetError && (
+          <p className="error-message">
+            {verifyResetError.otp ||
+              verifyResetError.email ||
+              "OTP verification failed."}
+          </p>
+        )}
 
-                <button
-                    type="submit"
-                    disabled={verifyResetLoading || otp.length !== 6}
-                >
-                    {verifyResetLoading ? "Verifying..." : "Verify OTP"}
-                </button>
-                        {countdown > 0 ? (
+        <button type="submit" disabled={verifyResetLoading || otp.length !== 6}>
+          {verifyResetLoading ? "Verifying..." : "Verify OTP"}
+        </button>
+        {countdown > 0 ? (
+          <p>Resend OTP in {countdown} seconds</p>
+        ) : (
+          <button
+            type="button"
+            onClick={handleResendOTP}
+            disabled={resendForgotPasswordLoading}
+          >
+            {resendForgotPasswordLoading ? "Sending..." : "Resend OTP"}
+          </button>
+        )}
 
-                        <p>
-                            Resend OTP in {countdown} seconds
-                        </p>
-
-                    ) : (
-
-                        <button
-                            type="button"
-                            onClick={handleResendOTP}
-                            disabled={resendForgotPasswordLoading}
-                        >
-                            {resendForgotPasswordLoading ? "Sending..." : "Resend OTP"}
-                        </button>
-
-                    )}
-
-                    {resendForgotPasswordError && (
-                            <p className="error-message">
-                                {resendForgotPasswordError.message ||
-                                "Unable to resend OTP."}
-                            </p>
-                        )}
-
-            </form>
-
-       
-
-
-
-        </div>
-    );
+        {resendForgotPasswordError && (
+          <p className="error-message">
+            {resendForgotPasswordError.message || "Unable to resend OTP."}
+          </p>
+        )}
+      </form>
+    </div>
+  );
 }
 
 export default VerifyResetPassword;

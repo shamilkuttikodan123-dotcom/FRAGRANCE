@@ -1,165 +1,130 @@
-
 import { NavLink } from "react-router-dom";
 
 import {
-    LayoutDashboard,
-    Package,
-    Tags,
-    Gift,
-    ShoppingBag,
-    Users,
-    TicketPercent,
-    RotateCcw,
-    Star,
-    ChartNoAxesCombined,
-    Settings,
-    LogOut
+  LayoutDashboard,
+  Package,
+  Tags,
+  Gift,
+  ShoppingBag,
+  Users,
+  TicketPercent,
+  RotateCcw,
+  Star,
+  ChartNoAxesCombined,
+  Settings,
+  LogOut,
 } from "lucide-react";
 
 import "./AdminSidebar.css";
 
-
 function AdminSidebar() {
+  const menuItems = [
+    {
+      name: "Dashboard",
+      path: "/admin/dashboard",
+      icon: LayoutDashboard,
+    },
 
-    const menuItems = [
+    {
+      name: "Sales Report",
+      path: "/admin/sales-report",
+      icon: ChartNoAxesCombined,
+    },
 
-        {
-            name: "Dashboard",
-            path: "/admin/dashboard",
-            icon: LayoutDashboard
-        },
+    {
+      name: "Customers",
+      path: "/admin/customers",
+      icon: Users,
+    },
 
-        {
-            name: "Sales Report",
-            path: "/admin/sales-report",
-            icon: ChartNoAxesCombined
-        },
+    {
+      name: "Products",
+      path: "/admin/products",
+      icon: Package,
+    },
 
-        {
-            name: "Customers",
-            path: "/admin/customers",
-            icon: Users
-        },
+    {
+      name: "Category",
+      path: "/admin/categories",
+      icon: Tags,
+    },
 
-        {
-            name: "Products",
-            path: "/admin/products",
-            icon: Package
-        },
+    {
+      name: "Referrals",
+      path: "/admin/referrals",
+      icon: Gift,
+    },
 
-        {
-            name: "Category",
-            path: "/admin/categories",
-            icon: Tags
-        },
+    {
+      name: "Orders",
+      path: "/admin/orders",
+      icon: ShoppingBag,
+    },
 
-        {
-            name: "Referrals",
-            path: "/admin/referrals",
-            icon: Gift
-        },
+    {
+      name: "Coupons",
+      path: "/admin/coupens",
+      icon: TicketPercent,
+    },
 
-        {
-            name: "Orders",
-            path: "/admin/orders",
-            icon: ShoppingBag
-        },
+    {
+      name: "Returns",
+      path: "/admin/returns",
+      icon: RotateCcw,
+    },
 
-        {
-            name: "Coupons",
-            path: "/admin/coupens",
-            icon: TicketPercent
-        },
+    {
+      name: "Reviews",
+      path: "/admin/reviews",
+      icon: Star,
+    },
+    {
+      name: "Sign Out",
+      path: "/admin/signout",
+      icon: LogOut,
+    },
+  ];
 
-        {
-            name: "Returns",
-            path: "/admin/returns",
-            icon: RotateCcw
-        },
+  return (
+    <aside className="admin-sidebar">
+      {/* BRAND */}
 
-        {
-            name: "Reviews",
-            path: "/admin/reviews",
-            icon: Star
-        },
-        {
-            name: 'Sign Out',
-            path: '/admin/signout',
-            icon:LogOut
-            }
+      <div className="admin-sidebar-brand">
+        <div className="admin-brand-icon">
+          <img src="/favicon-fragrance.png" alt="FRAGRANCE Logo" />
+        </div>
 
-    ];
+        <div className="admin-brand-text">
+          <h2>FRAGRANCE</h2>
 
+          <p>LUXURY PERFUMERY</p>
+        </div>
+      </div>
 
-    return (
+      {/* MENU */}
 
-        <aside className="admin-sidebar">
+      <nav className="admin-sidebar-menu">
+        {menuItems.map((item) => {
+          const Icon = item.icon;
 
+          return (
+            <NavLink
+              key={item.name}
+              to={item.path}
+              end={item.path === "/admin/dashboard"}
+              className={({ isActive }) =>
+                `admin-sidebar-link ${isActive ? "active" : ""}`
+              }
+            >
+              <Icon size={17} strokeWidth={1.8} />
 
-            {/* BRAND */}
-
-            <div className="admin-sidebar-brand">
-
-             
-                <div className="admin-brand-icon">
-                <img src="/favicon-fragrance.png" alt="FRAGRANCE Logo" />
-            </div>
-
-                <div className="admin-brand-text">
-
-                    <h2>FRAGRANCE</h2>
-
-                <p>LUXURY PERFUMERY</p>
-
-                </div>
-
-            </div>
-
-
-            {/* MENU */}
-
-            <nav className="admin-sidebar-menu">
-
-                {menuItems.map((item) => {
-
-                    const Icon = item.icon;
-
-                    return (
-
-                        <NavLink
-                            key={item.name}
-                            to={item.path}
-                            end={item.path === "/admin/dashboard"}
-                            className={({ isActive }) =>
-                                `admin-sidebar-link ${
-                                    isActive ? "active" : ""
-                                }`
-                            }
-                        >
-
-                            <Icon
-                                size={17}
-                                strokeWidth={1.8}
-                            />
-
-                            <span>{item.name}</span>
-
-                        </NavLink>
-
-                    );
-
-                })}
-
-            </nav>
-
-
-
-          
-
-        </aside>
-
-    );
-
+              <span>{item.name}</span>
+            </NavLink>
+          );
+        })}
+      </nav>
+    </aside>
+  );
 }
 
 export default AdminSidebar;

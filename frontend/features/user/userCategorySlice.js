@@ -1,28 +1,27 @@
-
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import { apiRequest } from "../../src/utils/apiRequest";
 // Fetch active categories for customers
 export const fetchUserCategories = createAsyncThunk(
   "userCategory/fetchUserCategories",
-  async (_, {rejectWithValue,dispatch }) => {
+  async (_, { rejectWithValue, dispatch }) => {
     try {
-        const response = await apiRequest(
+      const response = await apiRequest(
         "/user/categories/",
         {
-            method: "GET",
+          method: "GET",
         },
-        dispatch
-        );
+        dispatch,
+      );
 
-        return response;
+      return response;
     } catch (error) {
       return rejectWithValue(
         error.response?.data?.detail ||
-        error.response?.data?.error ||
-        "Failed to fetch categories"
+          error.response?.data?.error ||
+          "Failed to fetch categories",
       );
     }
-  }
+  },
 );
 
 const userCategorySlice = createSlice({

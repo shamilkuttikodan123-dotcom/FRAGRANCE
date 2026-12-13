@@ -1,6 +1,3 @@
-
-
-
 import React, { useEffect, useMemo } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
@@ -16,7 +13,7 @@ function CategoryBanner() {
   const navigate = useNavigate();
 
   const { categories, loading, error } = useSelector(
-    (state) => state.userCategory
+    (state) => state.userCategory,
   );
 
   useEffect(() => {
@@ -84,13 +81,9 @@ function CategoryBanner() {
       </div>
 
       <div className="category-banner__header">
-        <span className="category-banner__eyebrow">
-          THE OLFACTIVE SPECTRUM
-        </span>
+        <span className="category-banner__eyebrow">THE OLFACTIVE SPECTRUM</span>
 
-        <h2 className="category-banner__title">
-          Curated Collections
-        </h2>
+        <h2 className="category-banner__title">Curated Collections</h2>
       </div>
 
       <div className="category-banner__gallery">

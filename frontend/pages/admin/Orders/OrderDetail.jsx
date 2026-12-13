@@ -1,14 +1,13 @@
-
 import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate, useParams } from "react-router-dom";
 
 import {
-    fetchAdminOrderDetail,
-    updateAdminOrderItemStatus,
-    cancelAdminOrder,
-    clearAdminOrderErrors,
-    clearSelectedAdminOrder,
+  fetchAdminOrderDetail,
+  updateAdminOrderItemStatus,
+  cancelAdminOrder,
+  clearAdminOrderErrors,
+  clearSelectedAdminOrder,
 } from "../../../features/adminfeatures/adminOrderSlice";
 import { createPortal } from "react-dom";
 import { useToast } from "../../../components/Home page/common/ToastContext";
@@ -21,145 +20,130 @@ import { AlertTriangle } from "lucide-react";
 // =========================================
 
 const formatCurrency = (amount) =>
-    new Intl.NumberFormat("en-IN", {
-        style: "currency",
-        currency: "INR",
-        maximumFractionDigits: 2,
-    }).format(Number(amount || 0));
-
+  new Intl.NumberFormat("en-IN", {
+    style: "currency",
+    currency: "INR",
+    maximumFractionDigits: 2,
+  }).format(Number(amount || 0));
 
 const formatDate = (date) => {
-    if (!date) return "-";
+  if (!date) return "-";
 
-    return new Date(date).toLocaleString("en-IN", {
-        day: "2-digit",
-        month: "short",
-        year: "numeric",
-        hour: "2-digit",
-        minute: "2-digit",
-    });
+  return new Date(date).toLocaleString("en-IN", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
 };
 
-
 const getStatusClass = (status = "") =>
-    status.toLowerCase().replaceAll(" ", "-");
-
+  status.toLowerCase().replaceAll(" ", "-");
 
 // Convert backend errors into readable messages
 const getErrorMessage = (error, fallback) => {
-    if (!error) return fallback;
+  if (!error) return fallback;
 
-    if (typeof error === "string") return error;
+  if (typeof error === "string") return error;
 
-    if (error.detail) return error.detail;
-    if (error.message) return error.message;
-    if (error.status) return error.status;
+  if (error.detail) return error.detail;
+  if (error.message) return error.message;
+  if (error.status) return error.status;
 
-    const firstError = Object.values(error)[0];
+  const firstError = Object.values(error)[0];
 
-    if (Array.isArray(firstError)) {
-        return firstError[0];
-    }
+  if (Array.isArray(firstError)) {
+    return firstError[0];
+  }
 
-    if (typeof firstError === "string") {
-        return firstError;
-    }
+  if (typeof firstError === "string") {
+    return firstError;
+  }
 
-    return fallback;
+  return fallback;
 };
-
 
 // =========================================
 // INDIVIDUAL ITEM STATUS TRANSITIONS
 // =========================================
 
 const ITEM_NEXT_STATUS = {
-    Pending: "Processing",
-    Processing: "Shipped",
-    Shipped: "Delivered",
+  Pending: "Processing",
+  Processing: "Shipped",
+  Shipped: "Delivered",
 };
-
 
 // =========================================
 // ORDER DETAIL COMPONENT
 // =========================================
 
 function OrderDetail() {
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
 
-    const dispatch = useDispatch();
-    const navigate = useNavigate();
+  const { order_id } = useParams();
 
-    const { order_id  } = useParams();
+  const { showToast } = useToast();
 
-    const { showToast } = useToast();
+  // =====================================
+  // REDUX STATE
+  // =====================================
 
+  const {
+    selectedOrder,
+    detailLoading,
+    detailError,
+    statusLoading,
+    cancellationLoading,
+    cancellationError,
+  } = useSelector((state) => state.adminOrder);
 
-    // =====================================
-    // REDUX STATE
-    // =====================================
+  // =====================================
+  // LOCAL STATE
+  // =====================================
 
-    const {
-        selectedOrder,
-        detailLoading,
-        detailError,
-        statusLoading,
-        cancellationLoading,
-        cancellationError,
-    } = useSelector((state) => state.adminOrder);
+  const [showCancelModal, setShowCancelModal] = useState(false);
 
+  const [cancelItemId, setCancelItemId] = useState("");
 
-    // =====================================
-    // LOCAL STATE
-    // =====================================
+  const [cancelReason, setCancelReason] = useState("");
 
-    const [showCancelModal, setShowCancelModal] = useState(false);
+  const [updatingItemId, setUpdatingItemId] = useState(null);
 
-    const [cancelItemId, setCancelItemId] = useState("");
+  // =====================================
+  // FETCH ORDER DETAILS
+  // =====================================
 
-    const [cancelReason, setCancelReason] = useState("");
+  useEffect(() => {
+    dispatch(clearAdminOrderErrors());
 
-    const [updatingItemId, setUpdatingItemId] = useState(null);
+    dispatch(clearSelectedAdminOrder());
 
+    dispatch(fetchAdminOrderDetail(order_id));
 
-    // =====================================
-    // FETCH ORDER DETAILS
-    // =====================================
+    return () => {
+      dispatch(clearSelectedAdminOrder());
+    };
+  }, [dispatch, order_id]);
 
-    useEffect(() => {
+  // =====================================
+  // ELIGIBLE CANCELLATION ITEMS
+  // =====================================
 
-        dispatch(clearAdminOrderErrors());
+  const cancellableItems =
+    selectedOrder?.items?.filter((item) =>
+      ["Pending", "Processing"].includes(item.status),
+    ) || [];
 
-        dispatch(clearSelectedAdminOrder());
+  const selectedCancelItem =
+    cancellableItems.find((item) => Number(item.id) === Number(cancelItemId)) ||
+    null;
 
-        dispatch(fetchAdminOrderDetail(order_id));
-
-        return () => {
-            dispatch(clearSelectedAdminOrder());
-        };
-
-    }, [dispatch, order_id]);
-
-
-    // =====================================
-    // ELIGIBLE CANCELLATION ITEMS
-    // =====================================
-
-    const cancellableItems =
-        selectedOrder?.items?.filter((item) =>
-            ["Pending", "Processing"].includes(item.status)
-        ) || [];
-
-
-    const selectedCancelItem =
-    cancellableItems.find(
-        (item) => Number(item.id) === Number(cancelItemId)
-    ) || null;
-
-    // =====================================
-    // UPDATE INDIVIDUAL PRODUCT STATUS
-    // =====================================
-const handleUpdateItemStatus = async (item) => {
-
+  // =====================================
+  // UPDATE INDIVIDUAL PRODUCT STATUS
+  // =====================================
+  const handleUpdateItemStatus = async (item) => {
     if (!selectedOrder || updatingItemId !== null) return;
 
     const nextStatus = ITEM_NEXT_STATUS[item.status];
@@ -171,50 +155,40 @@ const handleUpdateItemStatus = async (item) => {
     dispatch(clearAdminOrderErrors());
 
     try {
+      const result = await dispatch(
+        updateAdminOrderItemStatus({
+          orderId: selectedOrder.order_number,
+          order_item_id: item.id,
+          status: nextStatus,
+        }),
+      );
 
-        const result = await dispatch(
-            updateAdminOrderItemStatus({
-                orderId: selectedOrder.order_number,
-                order_item_id: item.id,
-                status: nextStatus,
-            })
+      if (updateAdminOrderItemStatus.fulfilled.match(result)) {
+        showToast(
+          result.payload?.message ||
+            `${item.product_name} status updated to ${nextStatus}.`,
+          "success",
         );
 
-        if (updateAdminOrderItemStatus.fulfilled.match(result)) {
-
-            showToast(
-                result.payload?.message ||
-                `${item.product_name} status updated to ${nextStatus}.`,
-                "success"
-            );
-
-            dispatch(fetchAdminOrderDetail(order_id));
-
-        } else {
-
-            showToast(
-                getErrorMessage(
-                    result.payload,
-                    "Unable to update product status."
-                ),
-                "error"
-            );
-        }
-
+        dispatch(fetchAdminOrderDetail(order_id));
+      } else {
+        showToast(
+          getErrorMessage(result.payload, "Unable to update product status."),
+          "error",
+        );
+      }
     } finally {
-
-        setUpdatingItemId(null);
-
+      setUpdatingItemId(null);
     }
-};
+  };
 
-    // =====================================
-    // OPEN CANCELLATION MODAL
-    // =====================================
+  // =====================================
+  // OPEN CANCELLATION MODAL
+  // =====================================
 
-    const openCancelModal = (item) => {
+  const openCancelModal = (item) => {
     if (!["Pending", "Processing"].includes(item.status)) {
-        return;
+      return;
     }
 
     setCancelItemId(String(item.id));
@@ -223,906 +197,658 @@ const handleUpdateItemStatus = async (item) => {
     dispatch(clearAdminOrderErrors());
 
     setShowCancelModal(true);
-};
+  };
 
-    // =====================================
-    // CANCEL INDIVIDUAL PRODUCT
-    // =====================================
+  // =====================================
+  // CANCEL INDIVIDUAL PRODUCT
+  // =====================================
 
-            
-        const handleCancelOrder = async (e) => {
-            e.preventDefault();
+  const handleCancelOrder = async (e) => {
+    e.preventDefault();
 
-            if (
-                !selectedOrder ||
-                !selectedCancelItem ||
-                !cancelReason.trim()
-            ) {
-                showToast(
-                    "Please select a product and enter a cancellation reason.",
-                    "error"
-                );
-                return;
-            }
-
-            const result = await dispatch(
-                cancelAdminOrder({
-                    orderId: selectedOrder.order_number,
-                    order_item_id: Number(cancelItemId),
-                    reason: cancelReason.trim(),
-                })
-            );
-
-            if (cancelAdminOrder.fulfilled.match(result)) {
-                setShowCancelModal(false);
-                setCancelItemId("");
-                setCancelReason("");
-
-                showToast(
-                    result.payload?.message ||
-                    "Product cancelled successfully.",
-                    "success"
-                );
-
-                dispatch(fetchAdminOrderDetail(order_id));
-            } else {
-                showToast(
-                    getErrorMessage(
-                        result.payload,
-                        "Unable to cancel this product."
-                    ),
-                    "error"
-                );
-            }
-        };
-
-
-    // =====================================
-    // LOADING STATE
-    // =====================================
-
-    if (detailLoading) {
-        return <Loading />;
+    if (!selectedOrder || !selectedCancelItem || !cancelReason.trim()) {
+      showToast(
+        "Please select a product and enter a cancellation reason.",
+        "error",
+      );
+      return;
     }
 
+    const result = await dispatch(
+      cancelAdminOrder({
+        orderId: selectedOrder.order_number,
+        order_item_id: Number(cancelItemId),
+        reason: cancelReason.trim(),
+      }),
+    );
 
-    // =====================================
-    // ERROR STATE
-    // =====================================
+    if (cancelAdminOrder.fulfilled.match(result)) {
+      setShowCancelModal(false);
+      setCancelItemId("");
+      setCancelReason("");
 
-    if (detailError || !selectedOrder) {
+      showToast(
+        result.payload?.message || "Product cancelled successfully.",
+        "success",
+      );
 
-        return (
-            <div className="admin-orders-page">
-
-                <div className="orders-header">
-
-                    <div>
-                        <p className="orders-breadcrumb">
-                            Admin / Management / Orders
-                        </p>
-
-                        <h1>Order Details</h1>
-                    </div>
-
-                    <button
-                        type="button"
-                        className="orders-secondary-btn"
-                        onClick={() => navigate("/admin/orders")}
-                    >
-                        Back to Orders
-                    </button>
-
-                </div>
-
-                <div className="orders-error">
-                    {getErrorMessage(
-                        detailError,
-                        "Order details not available."
-                    )}
-                </div>
-
-            </div>
-        );
+      dispatch(fetchAdminOrderDetail(order_id));
+    } else {
+      showToast(
+        getErrorMessage(result.payload, "Unable to cancel this product."),
+        "error",
+      );
     }
+  };
 
+  // =====================================
+  // LOADING STATE
+  // =====================================
 
-    // =====================================
-    // MAIN UI
-    // =====================================
+  if (detailLoading) {
+    return <Loading />;
+  }
 
+  // =====================================
+  // ERROR STATE
+  // =====================================
+
+  if (detailError || !selectedOrder) {
     return (
+      <div className="admin-orders-page">
+        <div className="orders-header">
+          <div>
+            <p className="orders-breadcrumb">Admin / Management / Orders</p>
 
-        <div className="admin-orders-page">
+            <h1>Order Details</h1>
+          </div>
 
-            {/* =================================
+          <button
+            type="button"
+            className="orders-secondary-btn"
+            onClick={() => navigate("/admin/orders")}
+          >
+            Back to Orders
+          </button>
+        </div>
+
+        <div className="orders-error">
+          {getErrorMessage(detailError, "Order details not available.")}
+        </div>
+      </div>
+    );
+  }
+
+  // =====================================
+  // MAIN UI
+  // =====================================
+
+  return (
+    <div className="admin-orders-page">
+      {/* =================================
                 PAGE HEADER
             ================================= */}
 
-            <div className="orders-header">
+      <div className="orders-header">
+        <div>
+          <p className="orders-breadcrumb">
+            Admin / Management / Orders / {selectedOrder.order_number}
+          </p>
 
-                <div>
+          <h1>Order Details</h1>
 
-                    <p className="orders-breadcrumb">
-                        Admin / Management / Orders /{" "}
-                        {selectedOrder.order_number}
-                    </p>
+          <p className="orders-subtitle">
+            View and manage this customer order.
+          </p>
+        </div>
 
-                    <h1>Order Details</h1>
+        <button
+          type="button"
+          className="orders-secondary-btn"
+          onClick={() => navigate("/admin/orders")}
+        >
+          ← Back to Orders
+        </button>
+      </div>
 
-                    <p className="orders-subtitle">
-                        View and manage this customer order.
-                    </p>
-
-                </div>
-
-                <button
-                    type="button"
-                    className="orders-secondary-btn"
-                    onClick={() => navigate("/admin/orders")}
-                >
-                    ← Back to Orders
-                </button>
-
-            </div>
-
-
-            <div className="orders-details-content">
-
-
-                {/* =================================
+      <div className="orders-details-content">
+        {/* =================================
                     ORDER INFORMATION
                 ================================= */}
 
-                <section className="orders-detail-section">
+        <section className="orders-detail-section">
+          <h3>Order Information</h3>
 
-                    <h3>Order Information</h3>
+          <div className="orders-detail-grid">
+            <div>
+              <span>Order ID</span>
 
-                    <div className="orders-detail-grid">
+              <strong>{selectedOrder.order_number}</strong>
+            </div>
 
-                        <div>
-                            <span>Order ID</span>
+            <div>
+              <span>Order Date</span>
 
-                            <strong>
-                                {selectedOrder.order_number}
-                            </strong>
-                        </div>
+              <strong>{formatDate(selectedOrder.created_at)}</strong>
+            </div>
 
+            <div>
+              <span>Order Status</span>
 
-                        <div>
-                            <span>Order Date</span>
+              <strong>
+                <span
+                  className={`orders-status-badge ${getStatusClass(
+                    selectedOrder.order_status,
+                  )}`}
+                >
+                  {selectedOrder.order_status}
+                </span>
+              </strong>
+            </div>
 
-                            <strong>
-                                {formatDate(selectedOrder.created_at)}
-                            </strong>
-                        </div>
+            <div>
+              <span>Payment Method</span>
 
+              <strong>{selectedOrder.payment_method || "-"}</strong>
+            </div>
 
-                        <div>
-                            <span>Order Status</span>
+            <div>
+              <span>Last Updated</span>
 
-                            <strong>
-                                <span
-                                    className={`orders-status-badge ${getStatusClass(
-                                        selectedOrder.order_status
-                                    )}`}
-                                >
-                                    {selectedOrder.order_status}
-                                </span>
-                            </strong>
-                        </div>
+              <strong>{formatDate(selectedOrder.updated_at)}</strong>
+            </div>
 
+            <div>
+              <span>Payment Status</span>
 
-                        <div>
-                            <span>Payment Method</span>
+              <strong>
+                <span
+                  className={`orders-status-badge ${getStatusClass(
+                    selectedOrder.payment_status,
+                  )}`}
+                >
+                  {selectedOrder.payment_status}
+                </span>
+              </strong>
+            </div>
+          </div>
+        </section>
 
-                            <strong>
-                                {selectedOrder.payment_method || "-"}
-                            </strong>
-                        </div>
-
-
-                        <div>
-                            <span>Last Updated</span>
-
-                            <strong>
-                                {formatDate(selectedOrder.updated_at)}
-                            </strong>
-                        </div>
-
-
-                        <div>
-                            <span>Payment Status</span>
-
-                            <strong>
-                                <span
-                                    className={`orders-status-badge ${getStatusClass(
-                                        selectedOrder.payment_status
-                                    )}`}
-                                >
-                                    {selectedOrder.payment_status}
-                                </span>
-                            </strong>
-                        </div>
-
-                    </div>
-
-                </section>
-
-
-                {/* =================================
+        {/* =================================
                     CUSTOMER INFORMATION
                 ================================= */}
 
-                <section className="orders-detail-section">
+        <section className="orders-detail-section">
+          <h3>Customer Information</h3>
 
-                    <h3>Customer Information</h3>
+          <div className="orders-detail-grid">
+            <div>
+              <span>Name</span>
 
-                    <div className="orders-detail-grid">
+              <strong>{selectedOrder.user?.full_name || "-"}</strong>
+            </div>
 
-                        <div>
-                            <span>Name</span>
+            <div>
+              <span>Email</span>
 
-                            <strong>
-                                {selectedOrder.user?.full_name || "-"}
-                            </strong>
-                        </div>
+              <strong>{selectedOrder.user?.email || "-"}</strong>
+            </div>
 
+            <div>
+              <span>Phone</span>
 
-                        <div>
-                            <span>Email</span>
+              <strong>{selectedOrder.user?.phone_number || "-"}</strong>
+            </div>
+          </div>
+        </section>
 
-                            <strong>
-                                {selectedOrder.user?.email || "-"}
-                            </strong>
-                        </div>
-
-
-                        <div>
-                            <span>Phone</span>
-
-                            <strong>
-                                {selectedOrder.user?.phone_number || "-"}
-                            </strong>
-                        </div>
-
-                    </div>
-
-                </section>
-
-
-                {/* =================================
+        {/* =================================
                     SHIPPING ADDRESS
                 ================================= */}
 
-                <section className="orders-detail-section">
+        <section className="orders-detail-section">
+          <h3>Shipping Address</h3>
 
-                    <h3>Shipping Address</h3>
+          {selectedOrder.shipping_address ? (
+            <div className="orders-address">
+              <strong>{selectedOrder.shipping_address.full_name}</strong>
 
-                    {selectedOrder.shipping_address ? (
+              <p>{selectedOrder.shipping_address.address_nickname}</p>
 
-                        <div className="orders-address">
+              <p>{selectedOrder.shipping_address.street_address}</p>
 
-                            <strong>
-                                {selectedOrder.shipping_address.full_name}
-                            </strong>
+              <p>
+                {selectedOrder.shipping_address.city},{" "}
+                {selectedOrder.shipping_address.postal_code}
+              </p>
 
-                            <p>
-                                {selectedOrder.shipping_address.address_nickname}
-                            </p>
+              <p>{selectedOrder.shipping_address.country}</p>
 
-                            <p>
-                                {selectedOrder.shipping_address.street_address}
-                            </p>
+              <p>Phone: {selectedOrder.shipping_address.phone}</p>
+            </div>
+          ) : (
+            <p className="orders-muted">No shipping address found.</p>
+          )}
+        </section>
 
-                            <p>
-                                {selectedOrder.shipping_address.city},{" "}
-                                {selectedOrder.shipping_address.postal_code}
-                            </p>
-
-                            <p>
-                                {selectedOrder.shipping_address.country}
-                            </p>
-
-                            <p>
-                                Phone: {selectedOrder.shipping_address.phone}
-                            </p>
-
-                        </div>
-
-                    ) : (
-
-                        <p className="orders-muted">
-                            No shipping address found.
-                        </p>
-
-                    )}
-
-                </section>
-
-
-                {/* =================================
+        {/* =================================
                     ORDERED PRODUCTS
                 ================================= */}
 
-                <section className="orders-detail-section">
-
-                    <h3>Ordered Products</h3>
-
-
-
-                                <div className="admin-order-products-list">
-
-                                    {selectedOrder.items?.length ? (
-
-                                        selectedOrder.items.map((item) => {
-
-                                            const cancellation =
-                                                selectedOrder.cancellations?.find(
-                                                    (cancel) =>
-                                                        Number(cancel.order_item) === Number(item.id)
-                                                );
-
-                                            const returnRequest =
-                                                selectedOrder.return_requests?.find(
-                                                    (request) =>
-                                                        Number(request.order_item) === Number(item.id)
-                                                );
-
-                                            const nextStatus = ITEM_NEXT_STATUS[item.status];
-
-                                            const isRazorpayPaymentPending =
-                                                selectedOrder.payment_method === "RAZORPAY" &&
-                                                ["Pending", "Failed"].includes(selectedOrder.payment_status);
-
-                                            const canUpdateItem = Boolean(nextStatus);
-
-                                            const canCancelItem = ["Pending", "Processing"].includes(item.status);
-
-                                            return (
-
-                                                <div className="admin-order-product-card" key={item.id}>
-
-                                                    <div className="admin-order-product-details">
-
-                                                        <div className="admin-order-product-main">
-
-                                                            <h4>{item.product_name}</h4>
-
-                                                            <div className="admin-order-product-info">
-
-                                                                <p>
-                                                                    <span>Size</span>
-                                                                    <strong>
-                                                                        {item.product_size_value
-                                                                            ? `${item.product_size_value} ml`
-                                                                            : "-"}
-                                                                    </strong>
-                                                                </p>
-
-                                                                <p>
-                                                                    <span>Quantity</span>
-                                                                    <strong>{item.quantity}</strong>
-                                                                </p>
-
-                                                                <p>
-                                                                    <span>Unit Price</span>
-                                                                    <strong>{formatCurrency(item.unit_price)}</strong>
-                                                                </p>
-
-                                                                <p>
-                                                                    <span>Subtotal</span>
-                                                                    <strong>{formatCurrency(item.subtotal)}</strong>
-                                                                </p>
-
-                                                            </div>
-
-                                                        </div>
-
-                                                    </div>
-
-
-                                                    <div className="admin-order-product-status">
-
-                                                        <h4>Status</h4>
-
-                                                        <div className="admin-order-status-row">
-
-                                                            <span>Order Status</span>
-
-                                                            <strong
-                                                                className={`orders-status-badge ${getStatusClass(
-                                                                    item.status
-                                                                )}`}
-                                                            >
-                                                                {item.status}
-                                                            </strong>
-
-                                                        </div>
-
-                                                        <div className="admin-order-status-row">
-
-                                                            <span>Payment Status</span>
-
-                                                            <strong
-                                                                className={`orders-status-badge ${getStatusClass(
-                                                                    item.payment_status
-                                                                )}`}
-                                                            >
-                                                                {item.payment_status || "Pending"}
-                                                            </strong>
-
-                                                        </div>
-
-                                                        {item.delivered_at && (
-
-                                                            <small className="orders-muted">
-                                                                Delivered: {formatDate(item.delivered_at)}
-                                                            </small>
-
-                                                        )}
-
-                                                        {item.status === "Cancelled" && cancellation && (
-
-                                                            <div className="orders-product-cancellation">
-
-                                                                <p>
-                                                                    <strong>Cancellation Reason:</strong>{" "}
-                                                                    {cancellation.reason}
-                                                                </p>
-
-                                                                <p>
-                                                                    <strong>Cancelled By:</strong>{" "}
-                                                                    {cancellation.cancelled_by}
-                                                                </p>
-
-                                                                <small>
-                                                                    Cancelled on:{" "}
-                                                                    {formatDate(cancellation.cancelled_at)}
-                                                                </small>
-
-                                                            </div>
-
-                                                        )}
-
-                                                        {returnRequest && (
-
-                                                            <div className="orders-product-return">
-
-                                                                <p>
-                                                                    <strong>Return Status:</strong>{" "}
-                                                                    <span
-                                                                        className={`orders-status-badge ${getStatusClass(
-                                                                            returnRequest.return_status
-                                                                        )}`}
-                                                                    >
-                                                                        {returnRequest.return_status}
-                                                                    </span>
-                                                                </p>
-
-                                                                <p>
-                                                                    <strong>Return Reason:</strong>{" "}
-                                                                    {returnRequest.reason}
-                                                                </p>
-
-                                                                <small>
-                                                                    Requested on:{" "}
-                                                                    {formatDate(returnRequest.requested_at)}
-                                                                </small>
-
-                                                                {returnRequest.approved_at && (
-
-                                                                    <small>
-                                                                        <br />
-                                                                        Approved on:{" "}
-                                                                        {formatDate(returnRequest.approved_at)}
-                                                                    </small>
-
-                                                                )}
-
-                                                            </div>
-
-                                                        )}
-
-
-                                                        {isRazorpayPaymentPending && !(item.status === "Cancelled" && cancellation) && (
-
-                                                            <small className="orders-payment-warning">
-                                                                Online payment is {selectedOrder.payment_status.toLowerCase()}.
-                                                                Complete payment before updating this order status.
-                                                            </small>
-
-                                                        )}
-
-                                                    </div>
-
-
-                                                    <div className="admin-order-product-actions">
-
-                                                        <h4>Action</h4>
-
-                                                        <div className="orders-item-actions">
-
-                                                            {canUpdateItem && (
-
-                                                                <>
-
-                                                                    <button
-                                                                        type="button"
-                                                                        className="orders-primary-btn"
-                                                                        onClick={() => handleUpdateItemStatus(item)}
-                                                                        disabled={
-                                                                            updatingItemId === item.id ||
-                                                                            isRazorpayPaymentPending
-                                                                        }
-                                                                        title={
-                                                                            isRazorpayPaymentPending
-                                                                                ? "Complete online payment before updating order status."
-                                                                                : ""
-                                                                        }
-                                                                    >
-                                                                        {updatingItemId === item.id
-                                                                            ? "Updating..."
-                                                                            : `Move to ${nextStatus}`}
-                                                                    </button>
-
-                                                                    
-
-                                                                </>
-
-                                                            )}
-
-                                                            {canCancelItem && (
-
-                                                                <button
-                                                                    type="button"
-                                                                    className="orders-danger-btn"
-                                                                    onClick={() => openCancelModal(item)}
-                                                                    disabled={statusLoading || cancellationLoading}
-                                                                >
-                                                                    Cancel Product
-                                                                </button>
-
-                                                            )}
-
-                                                            {!canUpdateItem && !canCancelItem && (
-
-                                                                <span className="orders-muted">
-                                                                    No action
-                                                                </span>
-
-                                                            )}
-
-                                                        </div>
-
-                                                    </div>
-
-                                                </div>
-
-                                            );
-
-                                        })
-
-                                    ) : (
-
-                                        <p className="orders-muted">
-                                            No products found.
-                                        </p>
-
-                                    )}
-
-                                </div>
-
-
-                    {statusLoading && (
-
-                        <p className="orders-muted">
-                            Updating product status...
-                        </p>
-
-                    )}
-
-                </section>
-
-
-                {/* =================================
+        <section className="orders-detail-section">
+          <h3>Ordered Products</h3>
+
+          <div className="admin-order-products-list">
+            {selectedOrder.items?.length ? (
+              selectedOrder.items.map((item) => {
+                const cancellation = selectedOrder.cancellations?.find(
+                  (cancel) => Number(cancel.order_item) === Number(item.id),
+                );
+
+                const returnRequest = selectedOrder.return_requests?.find(
+                  (request) => Number(request.order_item) === Number(item.id),
+                );
+
+                const nextStatus = ITEM_NEXT_STATUS[item.status];
+
+                const isRazorpayPaymentPending =
+                  selectedOrder.payment_method === "RAZORPAY" &&
+                  ["Pending", "Failed"].includes(selectedOrder.payment_status);
+
+                const canUpdateItem = Boolean(nextStatus);
+
+                const canCancelItem = ["Pending", "Processing"].includes(
+                  item.status,
+                );
+
+                return (
+                  <div className="admin-order-product-card" key={item.id}>
+                    <div className="admin-order-product-details">
+                      <div className="admin-order-product-main">
+                        <h4>{item.product_name}</h4>
+
+                        <div className="admin-order-product-info">
+                          <p>
+                            <span>Size</span>
+                            <strong>
+                              {item.product_size_value
+                                ? `${item.product_size_value} ml`
+                                : "-"}
+                            </strong>
+                          </p>
+
+                          <p>
+                            <span>Quantity</span>
+                            <strong>{item.quantity}</strong>
+                          </p>
+
+                          <p>
+                            <span>Unit Price</span>
+                            <strong>{formatCurrency(item.unit_price)}</strong>
+                          </p>
+
+                          <p>
+                            <span>Subtotal</span>
+                            <strong>{formatCurrency(item.subtotal)}</strong>
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="admin-order-product-status">
+                      <h4>Status</h4>
+
+                      <div className="admin-order-status-row">
+                        <span>Order Status</span>
+
+                        <strong
+                          className={`orders-status-badge ${getStatusClass(
+                            item.status,
+                          )}`}
+                        >
+                          {item.status}
+                        </strong>
+                      </div>
+
+                      <div className="admin-order-status-row">
+                        <span>Payment Status</span>
+
+                        <strong
+                          className={`orders-status-badge ${getStatusClass(
+                            item.payment_status,
+                          )}`}
+                        >
+                          {item.payment_status || "Pending"}
+                        </strong>
+                      </div>
+
+                      {item.delivered_at && (
+                        <small className="orders-muted">
+                          Delivered: {formatDate(item.delivered_at)}
+                        </small>
+                      )}
+
+                      {item.status === "Cancelled" && cancellation && (
+                        <div className="orders-product-cancellation">
+                          <p>
+                            <strong>Cancellation Reason:</strong>{" "}
+                            {cancellation.reason}
+                          </p>
+
+                          <p>
+                            <strong>Cancelled By:</strong>{" "}
+                            {cancellation.cancelled_by}
+                          </p>
+
+                          <small>
+                            Cancelled on:{" "}
+                            {formatDate(cancellation.cancelled_at)}
+                          </small>
+                        </div>
+                      )}
+
+                      {returnRequest && (
+                        <div className="orders-product-return">
+                          <p>
+                            <strong>Return Status:</strong>{" "}
+                            <span
+                              className={`orders-status-badge ${getStatusClass(
+                                returnRequest.return_status,
+                              )}`}
+                            >
+                              {returnRequest.return_status}
+                            </span>
+                          </p>
+
+                          <p>
+                            <strong>Return Reason:</strong>{" "}
+                            {returnRequest.reason}
+                          </p>
+
+                          <small>
+                            Requested on:{" "}
+                            {formatDate(returnRequest.requested_at)}
+                          </small>
+
+                          {returnRequest.approved_at && (
+                            <small>
+                              <br />
+                              Approved on:{" "}
+                              {formatDate(returnRequest.approved_at)}
+                            </small>
+                          )}
+                        </div>
+                      )}
+
+                      {isRazorpayPaymentPending &&
+                        !(item.status === "Cancelled" && cancellation) && (
+                          <small className="orders-payment-warning">
+                            Online payment is{" "}
+                            {selectedOrder.payment_status.toLowerCase()}.
+                            Complete payment before updating this order status.
+                          </small>
+                        )}
+                    </div>
+
+                    <div className="admin-order-product-actions">
+                      <h4>Action</h4>
+
+                      <div className="orders-item-actions">
+                        {canUpdateItem && (
+                          <>
+                            <button
+                              type="button"
+                              className="orders-primary-btn"
+                              onClick={() => handleUpdateItemStatus(item)}
+                              disabled={
+                                updatingItemId === item.id ||
+                                isRazorpayPaymentPending
+                              }
+                              title={
+                                isRazorpayPaymentPending
+                                  ? "Complete online payment before updating order status."
+                                  : ""
+                              }
+                            >
+                              {updatingItemId === item.id
+                                ? "Updating..."
+                                : `Move to ${nextStatus}`}
+                            </button>
+                          </>
+                        )}
+
+                        {canCancelItem && (
+                          <button
+                            type="button"
+                            className="orders-danger-btn"
+                            onClick={() => openCancelModal(item)}
+                            disabled={statusLoading || cancellationLoading}
+                          >
+                            Cancel Product
+                          </button>
+                        )}
+
+                        {!canUpdateItem && !canCancelItem && (
+                          <span className="orders-muted">No action</span>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                );
+              })
+            ) : (
+              <p className="orders-muted">No products found.</p>
+            )}
+          </div>
+
+          {statusLoading && (
+            <p className="orders-muted">Updating product status...</p>
+          )}
+        </section>
+
+        {/* =================================
                     AMOUNT SUMMARY
                 ================================= */}
 
-                <section className="orders-detail-section">
+        <section className="orders-detail-section">
+          <h3>Amount Summary</h3>
 
-                    <h3>Amount Summary</h3>
+          <div className="orders-amount-summary">
+            <div>
+              <span>Subtotal</span>
 
-                    <div className="orders-amount-summary">
-
-                        <div>
-                            <span>Subtotal</span>
-
-                            <strong>
-                                {formatCurrency(selectedOrder.subtotal_amount)}
-                            </strong>
-                        </div>
-
-
-                        <div>
-                            <span>Shipping Fee</span>
-
-                            <strong>
-                                {formatCurrency(selectedOrder.shipping_fee)}
-                            </strong>
-                        </div>
-
-
-                        <div>
-                            <span>Discount</span>
-
-                            <strong>
-                                - {formatCurrency(selectedOrder.discount_amount)}
-                            </strong>
-                        </div>
-
-
-                        <div>
-                            <span>Coupon Discount</span>
-
-                            <strong>
-                                - {formatCurrency(selectedOrder.coupon_discount_amount)}
-                            </strong>
-                        </div>
-
-
-                        <div>
-                            <span>Wallet Deduction</span>
-
-                            <strong>
-                                - {formatCurrency(selectedOrder.wallet_deduction)}
-                            </strong>
-                        </div>
-
-
-                        <div className="orders-grand-total">
-
-                            <span>Payable Amount</span>
-
-                            <strong>
-                                {formatCurrency(selectedOrder.total_amount)}
-                            </strong>
-
-                        </div>
-
-                    </div>
-
-                </section>
-
-
-             
-
-
-
+              <strong>{formatCurrency(selectedOrder.subtotal_amount)}</strong>
             </div>
 
+            <div>
+              <span>Shipping Fee</span>
 
-            {/* =================================
+              <strong>{formatCurrency(selectedOrder.shipping_fee)}</strong>
+            </div>
+
+            <div>
+              <span>Discount</span>
+
+              <strong>- {formatCurrency(selectedOrder.discount_amount)}</strong>
+            </div>
+
+            <div>
+              <span>Coupon Discount</span>
+
+              <strong>
+                - {formatCurrency(selectedOrder.coupon_discount_amount)}
+              </strong>
+            </div>
+
+            <div>
+              <span>Wallet Deduction</span>
+
+              <strong>
+                - {formatCurrency(selectedOrder.wallet_deduction)}
+              </strong>
+            </div>
+
+            <div className="orders-grand-total">
+              <span>Payable Amount</span>
+
+              <strong>{formatCurrency(selectedOrder.total_amount)}</strong>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      {/* =================================
                 CANCELLATION MODAL
             ================================= */}
 
-            {showCancelModal && createPortal(
+      {showCancelModal &&
+        createPortal(
+          <div
+            className="orders-modal-overlay orders-small-overlay"
+            onClick={() => {
+              if (!cancellationLoading) {
+                setShowCancelModal(false);
+              }
+            }}
+          >
+            <form
+              className="orders-modal orders-action-modal"
+              onClick={(e) => e.stopPropagation()}
+              onSubmit={handleCancelOrder}
+            >
+              {/* MODAL HEADER */}
 
+              <div className="orders-modal-header">
+                <div>
+                  <h2>Cancel Product</h2>
 
-                <div
-                    className="orders-modal-overlay orders-small-overlay"
-                    onClick={() => {
-                        if (!cancellationLoading) {
-                            setShowCancelModal(false);
-                        }
-                    }}
+                  <p>{selectedOrder.order_number}</p>
+                </div>
+
+                <button
+                  type="button"
+                  className="orders-modal-close"
+                  onClick={() => {
+                    if (!cancellationLoading) {
+                      setShowCancelModal(false);
+                      setCancelItemId("");
+                      setCancelReason("");
+                    }
+                  }}
+                  disabled={cancellationLoading}
                 >
-
-                    <form
-                        className="orders-modal orders-action-modal"
-                        onClick={(e) => e.stopPropagation()}
-                        onSubmit={handleCancelOrder}
-                    >
-
-
-                        {/* MODAL HEADER */}
-
-                        <div className="orders-modal-header">
-
-                            <div>
-
-                                <h2>Cancel Product</h2>
-
-                                <p>
-                                    {selectedOrder.order_number}
-                                </p>
-
-                            </div>
-
-
-                            <button
-                                type="button"
-                                className="orders-modal-close"
-                                onClick={() => {
-                                if (!cancellationLoading) {
-                                    setShowCancelModal(false);
-                                    setCancelItemId("");
-                                    setCancelReason("");
-                                }
-                            }}
-                                disabled={cancellationLoading}
-                            >
-                                ×
-                            </button>
-
-                        </div>
-
-
-
-                        {/* WARNING */}
-
-                            <div className="orders-warning">
-
-                                <AlertTriangle size={20} className="orders-warning-icon" />
-
-                                <div className="orders-warning-content">
-
-                                    <p>
-                                        Only the selected product will be cancelled.
-                                        Its stock will be restored.
-                                    </p>
-
-                                    {selectedOrder.payment_status === "Paid" && (
-                                        <p>
-                                            Since this order has already been paid, the eligible refund amount
-                                            for the cancelled product will be automatically credited to the customer's wallet.
-                                        </p>
-                                    )}
-
-                                    <p>
-                                        This action cannot be undone.
-                                    </p>
-
-                                </div>
-
-                            </div>
-
-
-                        {/* SELECTED PRODUCT */}
-
-                        <div className="orders-field">
-
-                            <label>
-                                Selected Product
-                            </label>
-
-                            {selectedCancelItem ? (
-
-                                <div className="orders-selected-cancel-item">
-
-                                    <strong>
-                                        {selectedCancelItem.product_name}
-                                    </strong>
-
-                                    <p>
-                                        Size:{" "}
-                                        {selectedCancelItem.product_size_value
-                                            ? `${selectedCancelItem.product_size_value} ml`
-                                            : "N/A"}
-                                    </p>
-
-                                    <p>
-                                        Quantity: {selectedCancelItem.quantity}
-                                    </p>
-
-                                    <p>
-                                        Current Status: {selectedCancelItem.status}
-                                    </p>
-
-                                </div>
-
-                            ) : (
-
-                                <p className="orders-muted">
-                                    Selected product is not available for cancellation.
-                                </p>
-
-                            )}
-
-                        </div>
-
-
-                        {/* CANCELLATION REASON */}
-
-                        <div className="orders-field">
-
-                            <label>
-                                Cancellation Reason *
-                            </label>
-
-
-                            <textarea
-                                value={cancelReason}
-                                onChange={(e) =>
-                                    setCancelReason(e.target.value)
-                                }
-                                placeholder="Enter the reason for cancellation..."
-                                rows="4"
-                                required
-                                minLength="3"
-                            />
-
-                        </div>
-
-
-                        {/* ERROR */}
-
-                        {cancellationError && (
-
-                            <div className="orders-error">
-
-                                {getErrorMessage(
-                                    cancellationError,
-                                    "Unable to cancel this product."
-                                )}
-
-                            </div>
-
-                        )}
-
-
-                        {/* MODAL ACTIONS */}
-
-                        <div className="orders-modal-actions">
-
-                            <button
-                                type="button"
-                                className="orders-secondary-btn"
-                                onClick={() => setShowCancelModal(false)}
-                                disabled={cancellationLoading}
-                            >
-                                Go Back
-                            </button>
-
-
-                            <button
-                                type="submit"
-                                className="orders-danger-btn"
-                                disabled={
-                                    cancellationLoading ||
-                                    !selectedCancelItem ||
-                                    cancelReason.trim().length < 3
-                                }
-                            >
-
-                                {cancellationLoading
-                                    ? "Cancelling..."
-                                    : "Confirm Product Cancellation"}
-
-                            </button>
-
-                        </div>
-
-
-                    </form>
-
-                </div>,
-                   document.body
-
-            )}
-
-        </div>
-
-    );
-
+                  ×
+                </button>
+              </div>
+
+              {/* WARNING */}
+
+              <div className="orders-warning">
+                <AlertTriangle size={20} className="orders-warning-icon" />
+
+                <div className="orders-warning-content">
+                  <p>
+                    Only the selected product will be cancelled. Its stock will
+                    be restored.
+                  </p>
+
+                  {selectedOrder.payment_status === "Paid" && (
+                    <p>
+                      Since this order has already been paid, the eligible
+                      refund amount for the cancelled product will be
+                      automatically credited to the customer's wallet.
+                    </p>
+                  )}
+
+                  <p>This action cannot be undone.</p>
+                </div>
+              </div>
+
+              {/* SELECTED PRODUCT */}
+
+              <div className="orders-field">
+                <label>Selected Product</label>
+
+                {selectedCancelItem ? (
+                  <div className="orders-selected-cancel-item">
+                    <strong>{selectedCancelItem.product_name}</strong>
+
+                    <p>
+                      Size:{" "}
+                      {selectedCancelItem.product_size_value
+                        ? `${selectedCancelItem.product_size_value} ml`
+                        : "N/A"}
+                    </p>
+
+                    <p>Quantity: {selectedCancelItem.quantity}</p>
+
+                    <p>Current Status: {selectedCancelItem.status}</p>
+                  </div>
+                ) : (
+                  <p className="orders-muted">
+                    Selected product is not available for cancellation.
+                  </p>
+                )}
+              </div>
+
+              {/* CANCELLATION REASON */}
+
+              <div className="orders-field">
+                <label>Cancellation Reason *</label>
+
+                <textarea
+                  value={cancelReason}
+                  onChange={(e) => setCancelReason(e.target.value)}
+                  placeholder="Enter the reason for cancellation..."
+                  rows="4"
+                  required
+                  minLength="3"
+                />
+              </div>
+
+              {/* ERROR */}
+
+              {cancellationError && (
+                <div className="orders-error">
+                  {getErrorMessage(
+                    cancellationError,
+                    "Unable to cancel this product.",
+                  )}
+                </div>
+              )}
+
+              {/* MODAL ACTIONS */}
+
+              <div className="orders-modal-actions">
+                <button
+                  type="button"
+                  className="orders-secondary-btn"
+                  onClick={() => setShowCancelModal(false)}
+                  disabled={cancellationLoading}
+                >
+                  Go Back
+                </button>
+
+                <button
+                  type="submit"
+                  className="orders-danger-btn"
+                  disabled={
+                    cancellationLoading ||
+                    !selectedCancelItem ||
+                    cancelReason.trim().length < 3
+                  }
+                >
+                  {cancellationLoading
+                    ? "Cancelling..."
+                    : "Confirm Product Cancellation"}
+                </button>
+              </div>
+            </form>
+          </div>,
+          document.body,
+        )}
+    </div>
+  );
 }
 
 export default OrderDetail;
-
-
-
-
-
-
-
-

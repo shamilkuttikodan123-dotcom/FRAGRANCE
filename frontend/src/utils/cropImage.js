@@ -1,63 +1,51 @@
-
 const createImage = (url) => {
-    return new Promise((resolve, reject) => {
-        const image = new Image();
+  return new Promise((resolve, reject) => {
+    const image = new Image();
 
-        image.onload = () => resolve(image);
-        image.onerror = reject;
+    image.onload = () => resolve(image);
+    image.onerror = reject;
 
-        image.src = url;
-    });
+    image.src = url;
+  });
 };
 
+export const getCroppedImg = async (imageSrc, pixelCrop, outputSize = 800) => {
+  const image = await createImage(imageSrc);
 
-export const getCroppedImg = async (
-    imageSrc,
-    pixelCrop,
-    outputSize = 800
-) => {
+  const canvas = document.createElement("canvas");
 
-    const image = await createImage(imageSrc);
+  canvas.width = outputSize;
+  canvas.height = outputSize;
 
-    const canvas = document.createElement("canvas");
+  const ctx = canvas.getContext("2d");
 
-    canvas.width = outputSize;
-    canvas.height = outputSize;
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "high";
 
-    const ctx = canvas.getContext("2d");
+  ctx.drawImage(
+    image,
+    pixelCrop.x,
+    pixelCrop.y,
+    pixelCrop.width,
+    pixelCrop.height,
+    0,
+    0,
+    outputSize,
+    outputSize,
+  );
 
-    ctx.imageSmoothingEnabled = true;
-    ctx.imageSmoothingQuality = "high";
+  return new Promise((resolve, reject) => {
+    canvas.toBlob(
+      (blob) => {
+        if (!blob) {
+          reject(new Error("Image processing failed."));
+          return;
+        }
 
-    ctx.drawImage(
-        image,
-        pixelCrop.x,
-        pixelCrop.y,
-        pixelCrop.width,
-        pixelCrop.height,
-        0,
-        0,
-        outputSize,
-        outputSize
+        resolve(blob);
+      },
+      "image/jpeg",
+      0.9,
     );
-
-    return new Promise((resolve, reject) => {
-
-        canvas.toBlob(
-            (blob) => {
-
-                if (!blob) {
-                    reject(new Error("Image processing failed."));
-                    return;
-                }
-
-                resolve(blob);
-
-            },
-            "image/jpeg",
-            0.9
-        );
-
-    });
-
+  });
 };

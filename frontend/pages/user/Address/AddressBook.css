@@ -1,47 +1,46 @@
-
 /* =========================================
    ADDRESS BOOK - MAIN PAGE
 ========================================= */
 
 .address-page {
-    width: 100%;
-    max-width: 1200px;
-    min-height: 100vh;
+  width: 100%;
+  max-width: 1200px;
+  min-height: 100vh;
 
-    margin: 0 auto;
-    padding: 105px 35px 70px;
+  margin: 0 auto;
+  padding: 105px 35px 70px;
 
-    color: #e5e2e3;
+  color: #e5e2e3;
 
-    font-family: "Plus Jakarta Sans", sans-serif;
+  font-family: "Plus Jakarta Sans", sans-serif;
 
-    position: relative;
-    isolation: isolate;
+  position: relative;
+  isolation: isolate;
 
-    animation: addressPageAppear 0.7s ease both;
+  animation: addressPageAppear 0.7s ease both;
 }
 
 /* Subtle background glow */
 
 .address-page::before {
-    content: "";
+  content: "";
 
-    position: absolute;
-    top: 80px;
-    left: -100px;
+  position: absolute;
+  top: 80px;
+  left: -100px;
 
-    width: 300px;
-    height: 300px;
+  width: 300px;
+  height: 300px;
 
-    background: radial-gradient(
-        circle,
-        rgba(212, 175, 55, 0.055),
-        transparent 70%
-    );
+  background: radial-gradient(
+    circle,
+    rgba(212, 175, 55, 0.055),
+    transparent 70%
+  );
 
-    filter: blur(25px);
-    pointer-events: none;
-    z-index: -1;
+  filter: blur(25px);
+  pointer-events: none;
+  z-index: -1;
 }
 
 /* =========================================
@@ -49,42 +48,42 @@
 ========================================= */
 
 .address-breadcrumb {
-    display: flex;
-    align-items: center;
-    gap: 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
 
-    margin-bottom: 28px;
-    margin-left: 5px;
+  margin-bottom: 28px;
+  margin-left: 5px;
 
-    font-size: 13px;
-    color: #999;
+  font-size: 13px;
+  color: #999;
 
-    animation: addressContentAppear 0.5s ease both;
+  animation: addressContentAppear 0.5s ease both;
 }
 
 .address-breadcrumb .breadcrumb-link {
-    color: #b5b5b5;
-    font-weight: 500;
+  color: #b5b5b5;
+  font-weight: 500;
 
-    cursor: pointer;
+  cursor: pointer;
 
-    transition:
-        color 0.3s ease,
-        text-shadow 0.3s ease;
+  transition:
+    color 0.3s ease,
+    text-shadow 0.3s ease;
 }
 
 .address-breadcrumb .breadcrumb-link:hover {
-    color: #D4AF37;
-    text-shadow: 0 0 10px rgba(212, 175, 55, 0.25);
+  color: #d4af37;
+  text-shadow: 0 0 10px rgba(212, 175, 55, 0.25);
 }
 
 .address-breadcrumb .breadcrumb-separator {
-    color: #666;
+  color: #666;
 }
 
 .address-breadcrumb .breadcrumb-current {
-    color: #D4AF37;
-    font-weight: 600;
+  color: #d4af37;
+  font-weight: 600;
 }
 
 /* =========================================
@@ -92,10 +91,10 @@
 ========================================= */
 
 .address-book-container {
-    width: 100%;
-    min-width: 0;
+  width: 100%;
+  min-width: 0;
 
-    animation: addressContentAppear 0.65s ease both;
+  animation: addressContentAppear 0.65s ease both;
 }
 
 /* =========================================
@@ -103,23 +102,23 @@
 ========================================= */
 
 .address-error {
-    width: 100%;
+  width: 100%;
 
-    margin: 0 0 25px;
-    padding: 15px 19px;
+  margin: 0 0 25px;
+  padding: 15px 19px;
 
-    background: rgba(220, 90, 90, 0.07);
+  background: rgba(220, 90, 90, 0.07);
 
-    border: 1px solid rgba(220, 90, 90, 0.28);
-    border-left: 3px solid #d96d6d;
-    border-radius: 8px;
+  border: 1px solid rgba(220, 90, 90, 0.28);
+  border-left: 3px solid #d96d6d;
+  border-radius: 8px;
 
-    color: #e58b8b;
+  color: #e58b8b;
 
-    font-size: 12px;
-    line-height: 1.7;
+  font-size: 12px;
+  line-height: 1.7;
 
-    animation: addressContentAppear 0.4s ease both;
+  animation: addressContentAppear 0.4s ease both;
 }
 
 /* =========================================
@@ -127,165 +126,164 @@
 ========================================= */
 
 .empty-address {
-    width: 100%;
+  width: 100%;
 
-    min-height: 390px;
+  min-height: 390px;
 
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-direction: column;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
 
-    padding: 45px 30px;
+  padding: 45px 30px;
 
-    background:
-        linear-gradient(
-            145deg,
-            rgba(35, 33, 29, 0.98),
-            rgba(22, 21, 21, 0.99)
-        );
+  background: linear-gradient(
+    145deg,
+    rgba(35, 33, 29, 0.98),
+    rgba(22, 21, 21, 0.99)
+  );
 
-    border: 1px solid rgba(212, 175, 55, 0.20);
-    border-radius: 15px;
+  border: 1px solid rgba(212, 175, 55, 0.2);
+  border-radius: 15px;
 
-    position: relative;
-    overflow: hidden;
+  position: relative;
+  overflow: hidden;
 
-    text-align: center;
+  text-align: center;
 
-    box-shadow:
-        0 15px 40px rgba(0, 0, 0, 0.23),
-        inset 0 1px 0 rgba(255, 255, 255, 0.025);
+  box-shadow:
+    0 15px 40px rgba(0, 0, 0, 0.23),
+    inset 0 1px 0 rgba(255, 255, 255, 0.025);
 
-    animation: addressCardAppear 0.7s ease both;
+  animation: addressCardAppear 0.7s ease both;
 
-    transition:
-        border-color 0.3s ease,
-        box-shadow 0.3s ease;
+  transition:
+    border-color 0.3s ease,
+    box-shadow 0.3s ease;
 }
 
 .empty-address::before {
-    content: "";
+  content: "";
 
-    position: absolute;
-    top: 0;
-    left: 8%;
+  position: absolute;
+  top: 0;
+  left: 8%;
 
-    width: 84%;
-    height: 1px;
+  width: 84%;
+  height: 1px;
 
-    background: linear-gradient(
-        90deg,
-        transparent,
-        rgba(212, 175, 55, 0.55),
-        transparent
-    );
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(212, 175, 55, 0.55),
+    transparent
+  );
 }
 
 .empty-address::after {
-    content: "";
+  content: "";
 
-    position: absolute;
-    top: -100px;
-    right: -100px;
+  position: absolute;
+  top: -100px;
+  right: -100px;
 
-    width: 230px;
-    height: 230px;
+  width: 230px;
+  height: 230px;
 
-    background: radial-gradient(
-        circle,
-        rgba(212, 175, 55, 0.055),
-        transparent 70%
-    );
+  background: radial-gradient(
+    circle,
+    rgba(212, 175, 55, 0.055),
+    transparent 70%
+  );
 
-    pointer-events: none;
+  pointer-events: none;
 }
 
 .empty-address:hover {
-    border-color: rgba(212, 175, 55, 0.35);
+  border-color: rgba(212, 175, 55, 0.35);
 
-    box-shadow:
-        0 18px 45px rgba(0, 0, 0, 0.28),
-        0 0 22px rgba(212, 175, 55, 0.035);
+  box-shadow:
+    0 18px 45px rgba(0, 0, 0, 0.28),
+    0 0 22px rgba(212, 175, 55, 0.035);
 }
 
 /* Empty state icon */
 
 .empty-address-icon {
-    width: 82px;
-    height: 82px;
+  width: 82px;
+  height: 82px;
 
-    display: flex;
-    align-items: center;
-    justify-content: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 
-    margin-bottom: 23px;
+  margin-bottom: 23px;
 
-    background: linear-gradient(
-        145deg,
-        rgba(212, 175, 55, 0.15),
-        rgba(212, 175, 55, 0.045)
-    );
+  background: linear-gradient(
+    145deg,
+    rgba(212, 175, 55, 0.15),
+    rgba(212, 175, 55, 0.045)
+  );
 
-    border: 1px solid rgba(212, 175, 55, 0.30);
-    border-radius: 50%;
+  border: 1px solid rgba(212, 175, 55, 0.3);
+  border-radius: 50%;
 
-    color: #f2ca50;
+  color: #f2ca50;
 
-    box-shadow:
-        0 0 0 7px rgba(212, 175, 55, 0.035),
-        0 8px 25px rgba(0, 0, 0, 0.20);
+  box-shadow:
+    0 0 0 7px rgba(212, 175, 55, 0.035),
+    0 8px 25px rgba(0, 0, 0, 0.2);
 
-    animation: addressIconFloat 3s ease-in-out infinite;
+  animation: addressIconFloat 3s ease-in-out infinite;
 
-    transition:
-        background 0.3s ease,
-        box-shadow 0.3s ease,
-        transform 0.3s ease;
+  transition:
+    background 0.3s ease,
+    box-shadow 0.3s ease,
+    transform 0.3s ease;
 }
 
 .empty-address:hover .empty-address-icon {
-    background: rgba(212, 175, 55, 0.18);
+  background: rgba(212, 175, 55, 0.18);
 
-    box-shadow:
-        0 0 0 9px rgba(212, 175, 55, 0.045),
-        0 0 25px rgba(212, 175, 55, 0.13);
+  box-shadow:
+    0 0 0 9px rgba(212, 175, 55, 0.045),
+    0 0 25px rgba(212, 175, 55, 0.13);
 
-    transform: scale(1.05);
+  transform: scale(1.05);
 }
 
 .empty-address-icon svg {
-    width: 38px;
-    height: 38px;
-    stroke-width: 1.5;
+  width: 38px;
+  height: 38px;
+  stroke-width: 1.5;
 }
 
 /* Empty state heading */
 
 .empty-address h3 {
-    margin: 0 0 12px;
+  margin: 0 0 12px;
 
-    color: #f2ca50;
+  color: #f2ca50;
 
-    font-family: "Playfair Display", serif;
-    font-size: 25px;
-    font-weight: 600;
+  font-family: "Playfair Display", serif;
+  font-size: 25px;
+  font-weight: 600;
 
-    letter-spacing: 0.3px;
+  letter-spacing: 0.3px;
 }
 
 /* Empty state description */
 
 .empty-address p {
-    width: 100%;
-    max-width: 440px;
+  width: 100%;
+  max-width: 440px;
 
-    margin: 0 0 27px;
+  margin: 0 0 27px;
 
-    color: #a49e96;
+  color: #a49e96;
 
-    font-size: 12px;
-    line-height: 1.9;
+  font-size: 12px;
+  line-height: 1.9;
 }
 
 /* =========================================
@@ -293,65 +291,57 @@
 ========================================= */
 
 .add-address-btn {
-    min-height: 43px;
+  min-height: 43px;
 
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 9px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
 
-    padding: 11px 21px;
+  padding: 11px 21px;
 
-    background: linear-gradient(
-        120deg,
-        #b58a25,
-        #e4bd4c
-    );
+  background: linear-gradient(120deg, #b58a25, #e4bd4c);
 
-    border: 1px solid #d4af37;
-    border-radius: 6px;
+  border: 1px solid #d4af37;
+  border-radius: 6px;
 
-    color: #171512;
+  color: #171512;
 
-    font-family: "Plus Jakarta Sans", sans-serif;
-    font-size: 11px;
-    font-weight: 800;
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: 11px;
+  font-weight: 800;
 
-    cursor: pointer;
+  cursor: pointer;
 
-    box-shadow: 0 5px 15px rgba(212, 175, 55, 0.09);
+  box-shadow: 0 5px 15px rgba(212, 175, 55, 0.09);
 
-    transition:
-        background 0.25s ease,
-        transform 0.25s ease,
-        box-shadow 0.25s ease;
+  transition:
+    background 0.25s ease,
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
 }
 
 .add-address-btn:hover {
-    background: linear-gradient(
-        120deg,
-        #d4af37,
-        #f2ca50
-    );
+  background: linear-gradient(120deg, #d4af37, #f2ca50);
 
-    transform: translateY(-3px);
+  transform: translateY(-3px);
 
-    box-shadow: 0 8px 22px rgba(212, 175, 55, 0.20);
+  box-shadow: 0 8px 22px rgba(212, 175, 55, 0.2);
 }
 
 .add-address-btn:active {
-    transform: translateY(0) scale(0.97);
+  transform: translateY(0) scale(0.97);
 }
 
 .add-address-btn:focus-visible {
-    outline: 2px solid #f2ca50;
-    outline-offset: 4px;
+  outline: 2px solid #f2ca50;
+  outline-offset: 4px;
 }
 
 .add-address-btn span {
-    font-size: 19px;
-    line-height: 0.8;
-    font-weight: 400;
+  font-size: 19px;
+  line-height: 0.8;
+  font-weight: 400;
 }
 
 /* =========================================
@@ -359,52 +349,51 @@
 ========================================= */
 
 .saved-address-section {
-    width: 100%;
+  width: 100%;
 
-    padding: 30px;
+  padding: 30px;
 
-    background:
-        linear-gradient(
-            145deg,
-            rgba(35, 33, 29, 0.98),
-            rgba(22, 21, 21, 0.99)
-        );
+  background: linear-gradient(
+    145deg,
+    rgba(35, 33, 29, 0.98),
+    rgba(22, 21, 21, 0.99)
+  );
 
-    border: 1px solid rgba(212, 175, 55, 0.20);
-    border-radius: 15px;
+  border: 1px solid rgba(212, 175, 55, 0.2);
+  border-radius: 15px;
 
-    position: relative;
-    overflow: hidden;
+  position: relative;
+  overflow: hidden;
 
-    box-shadow:
-        0 15px 40px rgba(0, 0, 0, 0.23),
-        inset 0 1px 0 rgba(255, 255, 255, 0.025);
+  box-shadow:
+    0 15px 40px rgba(0, 0, 0, 0.23),
+    inset 0 1px 0 rgba(255, 255, 255, 0.025);
 
-    animation: addressCardAppear 0.65s ease both;
+  animation: addressCardAppear 0.65s ease both;
 
-    transition:
-        border-color 0.3s ease,
-        box-shadow 0.3s ease;
+  transition:
+    border-color 0.3s ease,
+    box-shadow 0.3s ease;
 }
 
 .saved-address-section::before {
-    content: "";
+  content: "";
 
-    position: absolute;
-    top: 0;
-    left: 8%;
+  position: absolute;
+  top: 0;
+  left: 8%;
 
-    width: 84%;
-    height: 1px;
+  width: 84%;
+  height: 1px;
 
-    background: linear-gradient(
-        90deg,
-        transparent,
-        rgba(212, 175, 55, 0.55),
-        transparent
-    );
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(212, 175, 55, 0.55),
+    transparent
+  );
 
-    pointer-events: none;
+  pointer-events: none;
 }
 
 /* =========================================
@@ -412,27 +401,27 @@
 ========================================= */
 
 .saved-address-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
 
-    padding-bottom: 23px;
-    margin-bottom: 25px;
+  padding-bottom: 23px;
+  margin-bottom: 25px;
 
-    border-bottom: 1px solid rgba(212, 175, 55, 0.15);
+  border-bottom: 1px solid rgba(212, 175, 55, 0.15);
 }
 
 .saved-address-header h3 {
-    margin: 0;
+  margin: 0;
 
-    color: #f2ca50;
+  color: #f2ca50;
 
-    font-family: "Playfair Display", serif;
-    font-size: 23px;
-    font-weight: 600;
+  font-family: "Playfair Display", serif;
+  font-size: 23px;
+  font-weight: 600;
 
-    letter-spacing: 0.2px;
+  letter-spacing: 0.2px;
 }
 
 /* =========================================
@@ -440,14 +429,14 @@
 ========================================= */
 
 .address-list {
-    width: 100%;
+  width: 100%;
 
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 
-    gap: 20px;
+  gap: 20px;
 
-    align-items: stretch;
+  align-items: stretch;
 }
 
 /*
@@ -456,29 +445,29 @@
 */
 
 .address-list > * {
-    min-width: 0;
-    animation: addressCardAppear 0.55s ease both;
+  min-width: 0;
+  animation: addressCardAppear 0.55s ease both;
 
-    transition:
-        border-color 0.3s ease,
-        box-shadow 0.3s ease,
-        transform 0.3s ease;
+  transition:
+    border-color 0.3s ease,
+    box-shadow 0.3s ease,
+    transform 0.3s ease;
 }
 
 .address-list > *:nth-child(2) {
-    animation-delay: 0.08s;
+  animation-delay: 0.08s;
 }
 
 .address-list > *:nth-child(3) {
-    animation-delay: 0.16s;
+  animation-delay: 0.16s;
 }
 
 .address-list > *:nth-child(4) {
-    animation-delay: 0.24s;
+  animation-delay: 0.24s;
 }
 
 .address-list > *:nth-child(5) {
-    animation-delay: 0.32s;
+  animation-delay: 0.32s;
 }
 
 /* =========================================
@@ -486,7 +475,7 @@
 ========================================= */
 
 .address-book-container > * {
-    box-sizing: border-box;
+  box-sizing: border-box;
 }
 
 /* =========================================
@@ -494,47 +483,48 @@
 ========================================= */
 
 @keyframes addressPageAppear {
-    from {
-        opacity: 0;
-    }
+  from {
+    opacity: 0;
+  }
 
-    to {
-        opacity: 1;
-    }
+  to {
+    opacity: 1;
+  }
 }
 
 @keyframes addressContentAppear {
-    from {
-        opacity: 0;
-        transform: translateY(16px);
-    }
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
 
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 @keyframes addressCardAppear {
-    from {
-        opacity: 0;
-        transform: translateY(22px) scale(0.99);
-    }
+  from {
+    opacity: 0;
+    transform: translateY(22px) scale(0.99);
+  }
 
-    to {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-    }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 
 @keyframes addressIconFloat {
-    0%, 100% {
-        transform: translateY(0);
-    }
+  0%,
+  100% {
+    transform: translateY(0);
+  }
 
-    50% {
-        transform: translateY(-5px);
-    }
+  50% {
+    transform: translateY(-5px);
+  }
 }
 
 /* =========================================
@@ -542,23 +532,21 @@
 ========================================= */
 
 @media (max-width: 900px) {
+  .address-page {
+    padding: 45px 25px 55px;
+  }
 
-    .address-page {
-        padding: 45px 25px 55px;
-    }
+  .address-breadcrumb {
+    margin-bottom: 23px;
+  }
 
-    .address-breadcrumb {
-        margin-bottom: 23px;
-    }
+  .saved-address-section {
+    padding: 25px;
+  }
 
-    .saved-address-section {
-        padding: 25px;
-    }
-
-    .address-list {
-        gap: 17px;
-    }
-
+  .address-list {
+    gap: 17px;
+  }
 }
 
 /* =========================================
@@ -566,87 +554,85 @@
 ========================================= */
 
 @media (max-width: 650px) {
+  .address-page {
+    padding: 35px 17px 45px;
+  }
 
-    .address-page {
-        padding: 35px 17px 45px;
-    }
+  .address-breadcrumb {
+    gap: 8px;
 
-    .address-breadcrumb {
-        gap: 8px;
+    margin-bottom: 20px;
+    margin-left: 2px;
 
-        margin-bottom: 20px;
-        margin-left: 2px;
+    font-size: 12px;
+  }
 
-        font-size: 12px;
-    }
+  .saved-address-section {
+    padding: 21px 17px;
+    border-radius: 12px;
+  }
 
-    .saved-address-section {
-        padding: 21px 17px;
-        border-radius: 12px;
-    }
+  .saved-address-header {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 15px;
 
-    .saved-address-header {
-        align-items: flex-start;
-        flex-direction: column;
-        gap: 15px;
+    padding-bottom: 19px;
+    margin-bottom: 20px;
+  }
 
-        padding-bottom: 19px;
-        margin-bottom: 20px;
-    }
+  .saved-address-header h3 {
+    font-size: 20px;
+  }
 
-    .saved-address-header h3 {
-        font-size: 20px;
-    }
+  .saved-address-header .add-address-btn {
+    width: 100%;
+  }
 
-    .saved-address-header .add-address-btn {
-        width: 100%;
-    }
+  .address-list {
+    grid-template-columns: 1fr;
+    gap: 15px;
+  }
 
-    .address-list {
-        grid-template-columns: 1fr;
-        gap: 15px;
-    }
+  /* Empty state */
 
-    /* Empty state */
+  .empty-address {
+    min-height: 350px;
+    padding: 35px 20px;
+    border-radius: 12px;
+  }
 
-    .empty-address {
-        min-height: 350px;
-        padding: 35px 20px;
-        border-radius: 12px;
-    }
+  .empty-address-icon {
+    width: 72px;
+    height: 72px;
 
-    .empty-address-icon {
-        width: 72px;
-        height: 72px;
+    margin-bottom: 20px;
+  }
 
-        margin-bottom: 20px;
-    }
+  .empty-address-icon svg {
+    width: 34px;
+    height: 34px;
+  }
 
-    .empty-address-icon svg {
-        width: 34px;
-        height: 34px;
-    }
+  .empty-address h3 {
+    font-size: 22px;
+  }
 
-    .empty-address h3 {
-        font-size: 22px;
-    }
+  .empty-address p {
+    max-width: 380px;
+    font-size: 11px;
+  }
 
-    .empty-address p {
-        max-width: 380px;
-        font-size: 11px;
-    }
+  .add-address-btn {
+    min-height: 40px;
+    padding: 10px 17px;
+    font-size: 10px;
+  }
 
-    .add-address-btn {
-        min-height: 40px;
-        padding: 10px 17px;
-        font-size: 10px;
-    }
-
-    .address-error {
-        padding: 13px 15px;
-        font-size: 11px;
-    }
-
+  .address-error {
+    padding: 13px 15px;
+    font-size: 11px;
+  }
 }
 
 /* =========================================
@@ -654,48 +640,46 @@
 ========================================= */
 
 @media (max-width: 380px) {
+  .address-page {
+    padding: 28px 12px 35px;
+  }
 
-    .address-page {
-        padding: 28px 12px 35px;
-    }
+  .address-breadcrumb {
+    gap: 7px;
+    font-size: 11px;
+  }
 
-    .address-breadcrumb {
-        gap: 7px;
-        font-size: 11px;
-    }
+  .saved-address-section {
+    padding: 18px 13px;
+  }
 
-    .saved-address-section {
-        padding: 18px 13px;
-    }
+  .saved-address-header h3 {
+    font-size: 18px;
+  }
 
-    .saved-address-header h3 {
-        font-size: 18px;
-    }
+  .empty-address {
+    min-height: 320px;
+    padding: 28px 15px;
+  }
 
-    .empty-address {
-        min-height: 320px;
-        padding: 28px 15px;
-    }
+  .empty-address-icon {
+    width: 65px;
+    height: 65px;
+  }
 
-    .empty-address-icon {
-        width: 65px;
-        height: 65px;
-    }
+  .empty-address h3 {
+    font-size: 20px;
+  }
 
-    .empty-address h3 {
-        font-size: 20px;
-    }
+  .empty-address p {
+    font-size: 10px;
+  }
 
-    .empty-address p {
-        font-size: 10px;
-    }
-
-    .add-address-btn {
-        width: 100%;
-        padding: 10px 12px;
-        font-size: 10px;
-    }
-
+  .add-address-btn {
+    width: 100%;
+    padding: 10px 12px;
+    font-size: 10px;
+  }
 }
 
 /* =========================================
@@ -703,23 +687,21 @@
 ========================================= */
 
 @media (prefers-reduced-motion: reduce) {
+  .address-page,
+  .address-breadcrumb,
+  .address-book-container,
+  .empty-address,
+  .empty-address-icon,
+  .saved-address-section,
+  .address-list > *,
+  .address-error {
+    animation: none !important;
+  }
 
-    .address-page,
-    .address-breadcrumb,
-    .address-book-container,
-    .empty-address,
-    .empty-address-icon,
-    .saved-address-section,
-    .address-list > *,
-    .address-error {
-        animation: none !important;
-    }
-
-    .address-page *,
-    .address-page *::before,
-    .address-page *::after {
-        transition-duration: 0.01ms !important;
-        scroll-behavior: auto !important;
-    }
-
+  .address-page *,
+  .address-page *::before,
+  .address-page *::after {
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

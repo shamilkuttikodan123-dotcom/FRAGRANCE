@@ -1,313 +1,251 @@
-
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import { apiRequest } from "../../src/utils/apiRequest";
 
 // FETCH ADMIN PRODUCT REVIEWS
 
 export const fetchAdminReviews = createAsyncThunk(
+  "adminReview/fetchAdminReviews",
 
-    "adminReview/fetchAdminReviews",
+  async (
+    {
+      search = "",
+      status = "all",
+      rating = "all",
+      date = "all",
+      startDate = "",
+      endDate = "",
+      sortBy = "newest",
+      page = 1,
+      pageSize = 5,
+    } = {},
+    { dispatch, rejectWithValue },
+  ) => {
+    try {
+      // QUERY PARAMETERS
 
-    async (
-        {
-            search = "",
-            status = "all",
-            rating = "all",
-            date = "all",
-            startDate = "",
-            endDate = "",
-            sortBy = "newest",
-            page = 1,
-            pageSize = 5
-        } = {},
-        { dispatch, rejectWithValue }
-    ) => {
+      const params = new URLSearchParams();
 
-        try {
+      if (search.trim()) {
+        params.append("search", search.trim());
+      }
 
-            // QUERY PARAMETERS
+      if (status !== "all") {
+        params.append("status", status);
+      }
 
-            const params = new URLSearchParams();
+      if (rating !== "all") {
+        params.append("rating", rating);
+      }
 
-            if (search.trim()) {
-                params.append("search", search.trim());
-            }
+      if (date !== "all") {
+        params.append("date", date);
+      }
 
-            if (status !== "all") {
-                params.append("status", status);
-            }
-
-            if (rating !== "all") {
-                params.append("rating", rating);
-            }
-
-            if (date !== "all") {
-                params.append("date", date);
-            }
-
-            if (date === "custom") {
-
-                if (startDate) {
-                    params.append("start_date", startDate);
-                }
-
-                if (endDate) {
-                    params.append("end_date", endDate);
-                }
-
-            }
-
-            if (sortBy) {
-                params.append("sort_by", sortBy);
-            }
-
-            params.append("page", page);
-            params.append("page_size", pageSize);
-
-
-            // API URL
-
-            const queryString = params.toString();
-
-            const url = `/admin/reviews/?${queryString}`;
-
-
-            // API REQUEST
-
-            const response = await apiRequest(
-                url,
-                {
-                    method: "GET"
-                },
-                dispatch,
-                true
-            );
-
-            return response;
-
-        } catch (error) {
-
-            return rejectWithValue(
-                error.response?.data?.detail ||
-                error.response?.data?.error ||
-                error.message ||
-                "Failed to fetch admin reviews."
-            );
-
+      if (date === "custom") {
+        if (startDate) {
+          params.append("start_date", startDate);
         }
 
+        if (endDate) {
+          params.append("end_date", endDate);
+        }
+      }
+
+      if (sortBy) {
+        params.append("sort_by", sortBy);
+      }
+
+      params.append("page", page);
+      params.append("page_size", pageSize);
+
+      // API URL
+
+      const queryString = params.toString();
+
+      const url = `/admin/reviews/?${queryString}`;
+
+      // API REQUEST
+
+      const response = await apiRequest(
+        url,
+        {
+          method: "GET",
+        },
+        dispatch,
+        true,
+      );
+
+      return response;
+    } catch (error) {
+      return rejectWithValue(
+        error.response?.data?.detail ||
+          error.response?.data?.error ||
+          error.message ||
+          "Failed to fetch admin reviews.",
+      );
     }
-
+  },
 );
-
 
 // UPDATE ADMIN REVIEW STATUS (APPROVE / REJECT)
 
 export const updateAdminReviewStatus = createAsyncThunk(
+  "adminReview/updateAdminReviewStatus",
 
-    "adminReview/updateAdminReviewStatus",
+  async ({ reviewId, status }, { dispatch, rejectWithValue }) => {
+    try {
+      const response = await apiRequest(
+        `/admin/reviews/${reviewId}/status/`,
 
-    async ({ reviewId, status }, { dispatch, rejectWithValue }) => {
+        {
+          method: "PATCH",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ status }),
+        },
 
-        try {
+        dispatch,
+        true,
+      );
 
-            const response = await apiRequest(
-
-                `/admin/reviews/${reviewId}/status/`,
-
-                {
-                    method: "PATCH",
-                    headers: {
-                        "Content-Type": "application/json",
-                    },
-                    body: JSON.stringify({ status }),
-                },
-
-                dispatch,
-                true
-
-            );
-
-            return response;
-
-        } catch (error) {
-
-            return rejectWithValue(
-                error.response?.data?.detail ||
-                error.response?.data?.error ||
-                error.message ||
-                "Failed to update review status."
-            );
-
-        }
-
+      return response;
+    } catch (error) {
+      return rejectWithValue(
+        error.response?.data?.detail ||
+          error.response?.data?.error ||
+          error.message ||
+          "Failed to update review status.",
+      );
     }
-
+  },
 );
 
 // INITIAL STATE
 
 const initialState = {
+  reviews: [],
 
-    reviews: [],
+  count: 0,
+  next: null,
+  previous: null,
 
-    count: 0,
-    next: null,
-    previous: null,
+  stats: {
+    total_reviews: 0,
+    approved_reviews: 0,
+    rejected_reviews: 0,
+  },
 
-        stats: {
-        total_reviews: 0,
-        approved_reviews: 0,
-        rejected_reviews: 0
-    },
+  loading: false,
+  updatingStatus: false,
 
-
-
-    loading: false,
-    updatingStatus: false,
-
-    error: null,
-
+  error: null,
 };
-
 
 // ADMIN REVIEW SLICE
 
 const adminReviewSlice = createSlice({
+  name: "adminReview",
 
-    name: "adminReview",
+  initialState,
 
-    initialState,
+  reducers: {
+    clearAdminReviews: (state) => {
+      state.reviews = [];
 
-    reducers: {
+      state.count = 0;
+      state.next = null;
+      state.previous = null;
 
-        clearAdminReviews: (state) => {
-
-            state.reviews = [];
-
-            state.count = 0;
-            state.next = null;
-            state.previous = null;
-
-            state.error = null;
-                state.stats = {
+      state.error = null;
+      state.stats = {
         total_reviews: 0,
         approved_reviews: 0,
-        rejected_reviews: 0
-    };
-
-        },
-
-        clearAdminReviewError: (state) => {
-
-            state.error = null;
-
-        }
-
+        rejected_reviews: 0,
+      };
     },
 
+    clearAdminReviewError: (state) => {
+      state.error = null;
+    },
+  },
 
-    extraReducers: (builder) => {
+  extraReducers: (builder) => {
+    builder
 
-        builder
+      // FETCH REVIEWS - PENDING
 
-            // FETCH REVIEWS - PENDING
+      .addCase(fetchAdminReviews.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
 
-            .addCase(fetchAdminReviews.pending, (state) => {
+      // FETCH REVIEWS - SUCCESS
 
-                state.loading = true;
-                state.error = null;
+      .addCase(fetchAdminReviews.fulfilled, (state, action) => {
+        state.loading = false;
 
-            })
+        state.reviews = action.payload.results || [];
 
+        state.count = action.payload.count || 0;
 
-            // FETCH REVIEWS - SUCCESS
+        state.next = action.payload.next || null;
 
-            .addCase(fetchAdminReviews.fulfilled, (state, action) => {
+        state.previous = action.payload.previous || null;
 
-                state.loading = false;
+        // REVIEW STATISTICS
+        state.stats = action.payload.stats || {
+          total_reviews: 0,
+          approved_reviews: 0,
+          rejected_reviews: 0,
+        };
+      })
 
-                state.reviews = action.payload.results || [];
+      // FETCH REVIEWS - ERROR
 
-                state.count = action.payload.count || 0;
+      .addCase(fetchAdminReviews.rejected, (state, action) => {
+        state.loading = false;
 
-                state.next = action.payload.next || null;
+        state.error = action.payload || "Failed to fetch admin reviews.";
+      })
 
-                state.previous = action.payload.previous || null;
+      // UPDATE REVIEW STATUS - PENDING
 
-                // REVIEW STATISTICS
-                state.stats = action.payload.stats || {
-                    total_reviews: 0,
-                    approved_reviews: 0,
-                    rejected_reviews: 0
-                };
+      .addCase(updateAdminReviewStatus.pending, (state) => {
+        state.updatingStatus = true;
+        state.error = null;
+      })
 
-            })
+      // UPDATE REVIEW STATUS - SUCCESS
 
+      .addCase(updateAdminReviewStatus.fulfilled, (state, action) => {
+        state.updatingStatus = false;
 
-            // FETCH REVIEWS - ERROR
+        const updatedReviewId = action.payload.review_id;
 
-            .addCase(fetchAdminReviews.rejected, (state, action) => {
+        const review = state.reviews.find(
+          (item) => item.id === updatedReviewId,
+        );
 
-                state.loading = false;
+        if (review) {
+          review.status = action.payload.status;
+        }
+      })
 
-                state.error =
-                    action.payload || "Failed to fetch admin reviews.";
+      // UPDATE REVIEW STATUS - ERROR
 
-            })
+      .addCase(updateAdminReviewStatus.rejected, (state, action) => {
+        state.updatingStatus = false;
 
-            // UPDATE REVIEW STATUS - PENDING
-
-            .addCase(updateAdminReviewStatus.pending, (state) => {
-
-                state.updatingStatus = true;
-                state.error = null;
-
-            })
-
-
-            // UPDATE REVIEW STATUS - SUCCESS
-
-            .addCase(updateAdminReviewStatus.fulfilled, (state, action) => {
-
-                state.updatingStatus = false;
-
-                const updatedReviewId = action.payload.review_id;
-
-                const review = state.reviews.find(
-                    (item) => item.id === updatedReviewId
-                );
-
-                if (review) {
-                    review.status = action.payload.status;
-                }
-
-            })
-
-
-            // UPDATE REVIEW STATUS - ERROR
-
-            .addCase(updateAdminReviewStatus.rejected, (state, action) => {
-
-                state.updatingStatus = false;
-
-                state.error =
-                    action.payload || "Failed to update review status.";
-
-            });
-
-    }
-
+        state.error = action.payload || "Failed to update review status.";
+      });
+  },
 });
-
 
 // EXPORT ACTIONS
 
-export const {
-    clearAdminReviews,
-    clearAdminReviewError
-} = adminReviewSlice.actions;
-
+export const { clearAdminReviews, clearAdminReviewError } =
+  adminReviewSlice.actions;
 
 // EXPORT REDUCER
 

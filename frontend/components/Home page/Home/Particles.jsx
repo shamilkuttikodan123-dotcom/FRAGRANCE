@@ -1,7 +1,7 @@
-'use client';
+"use client";
 
-import { useEffect, useRef } from 'react';
-import './Particles.css';
+import { useEffect, useRef } from "react";
+import "./Particles.css";
 
 const SHAPES = { circle: 0, square: 1, ring: 2, sparkle: 3 };
 const EFFECTS = { parallax: 0, repel: 1, attract: 2 };
@@ -259,12 +259,16 @@ const link = (gl, vertexSource, fragmentSource) => {
   const count = gl.getProgramParameter(program, gl.ACTIVE_UNIFORMS);
   for (let i = 0; i < count; i++) {
     const info = gl.getActiveUniform(program, i);
-    if (info) uniforms[info.name.replace('[0]', '')] = gl.getUniformLocation(program, info.name);
+    if (info)
+      uniforms[info.name.replace("[0]", "")] = gl.getUniformLocation(
+        program,
+        info.name,
+      );
   }
   return { program, uniforms };
 };
 
-const seeded = seed => {
+const seeded = (seed) => {
   let state = seed >>> 0;
   return () => {
     state = (state + 0x6d2b79f5) >>> 0;
@@ -275,7 +279,7 @@ const seeded = seed => {
   };
 };
 
-const easeOut = t => 1 - Math.pow(1 - clamp(t, 0, 1), 3);
+const easeOut = (t) => 1 - Math.pow(1 - clamp(t, 0, 1), 3);
 
 const wrap = (value, span) => ((value % span) + span) % span;
 
@@ -283,7 +287,7 @@ const Particles = ({
   particleCount = 200,
   particleSpread = 10,
   speed = 0.1,
-  particleColors = ['#ffffff'],
+  particleColors = ["#ffffff"],
   moveParticlesOnHover = true,
   particleHoverFactor = 1,
   alphaParticles = false,
@@ -292,34 +296,38 @@ const Particles = ({
   cameraDistance = 20,
   disableRotation = false,
   pixelRatio,
-  shape = 'circle',
+  shape = "circle",
   glow = 0.5,
   twinkle = 0.3,
   depthOfField = 0,
   connections = false,
   connectionDistance = 110,
-  hoverEffect = 'parallax',
+  hoverEffect = "parallax",
   hoverRadius = 140,
   clickBurst = true,
-  drift = 'none',
+  drift = "none",
   driftSpeed = 1,
   variation = 0,
   intro = true,
   opacity = 1,
   lightMode = false,
   paused = false,
-  className = '',
-  style
+  className = "",
+  style,
 }) => {
   const containerRef = useRef(null);
   const canvasRef = useRef(null);
   const wakeRef = useRef(null);
-  const palette = (Array.isArray(particleColors) ? particleColors : [particleColors]).filter(Boolean).map(String);
+  const palette = (
+    Array.isArray(particleColors) ? particleColors : [particleColors]
+  )
+    .filter(Boolean)
+    .map(String);
   const settings = {
     count: clamp(Math.round(particleCount), 1, MAX_COUNT),
     spread: Math.max(0.1, particleSpread),
     speed,
-    colors: palette.length ? palette : ['#ffffff'],
+    colors: palette.length ? palette : ["#ffffff"],
     mouse: moveParticlesOnHover,
     hoverFactor: Math.max(0, particleHoverFactor),
     soft: alphaParticles,
@@ -343,7 +351,7 @@ const Particles = ({
     intro,
     opacity: clamp(opacity, 0, 1),
     lightMode,
-    paused
+    paused,
   };
   const settingsRef = useRef(settings);
   settingsRef.current = settings;
@@ -351,12 +359,12 @@ const Particles = ({
   useEffect(() => {
     const container = containerRef.current;
     const canvas = canvasRef.current;
-    const gl = canvas?.getContext('webgl2', {
+    const gl = canvas?.getContext("webgl2", {
       alpha: true,
       premultipliedAlpha: true,
       antialias: false,
       depth: false,
-      stencil: false
+      stencil: false,
     });
     if (!container || !canvas || !gl) return undefined;
 
@@ -366,7 +374,11 @@ const Particles = ({
 
     const corners = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, corners);
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+    gl.bufferData(
+      gl.ARRAY_BUFFER,
+      new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]),
+      gl.STATIC_DRAW,
+    );
 
     const positionBuffer = gl.createBuffer();
     const randomBuffer = gl.createBuffer();
@@ -403,15 +415,18 @@ const Particles = ({
     gl.vertexAttribDivisor(2, 1);
     gl.bindVertexArray(null);
 
-    const probe = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
-    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+    const probe = document
+      .createElement("canvas")
+      .getContext("2d", { willReadFrequently: true });
+    const reduce =
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
     const cache = new Map();
-    const parse = value => {
+    const parse = (value) => {
       if (cache.has(value)) return cache.get(value);
       let rgb = [1, 1, 1];
       if (probe) {
         probe.clearRect(0, 0, 1, 1);
-        probe.fillStyle = '#ffffff';
+        probe.fillStyle = "#ffffff";
         probe.fillStyle = value;
         probe.fillRect(0, 0, 1, 1);
         const [r, g, b] = probe.getImageData(0, 0, 1, 1).data;
@@ -420,44 +435,53 @@ const Particles = ({
       cache.set(value, rgb);
       return rgb;
     };
-    const ink = rgb => {
-      const linear = rgb.map(v => Math.pow(v, 2.2));
+    const ink = (rgb) => {
+      const linear = rgb.map((v) => Math.pow(v, 2.2));
       const tone = 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2];
       const depth = Math.min(1, 0.06 / Math.max(tone, 0.0001));
-      return linear.map(v => Math.pow(v * depth, 1 / 2.2));
+      return linear.map((v) => Math.pow(v * depth, 1 / 2.2));
     };
 
     const view = { width: 1, height: 1, ratio: 1 };
-    const pointer = { x: 0, y: 0, sx: 0, sy: 0, nx: 0, ny: 0, inside: false, active: 0 };
+    const pointer = {
+      x: 0,
+      y: 0,
+      sx: 0,
+      sy: 0,
+      nx: 0,
+      ny: 0,
+      inside: false,
+      active: 0,
+    };
     const state = {
       clock: 0,
       spin: 0,
       travel: 0,
       offsetX: 0,
       offsetY: 0,
-      reveal: settingsRef.current.intro && !reduce ? 0 : 1
+      reveal: settingsRef.current.intro && !reduce ? 0 : 1,
     };
     const bursts = [];
     const packedBursts = new Float32Array(MAX_BURSTS * 4);
     const cloud = {
-      key: '',
+      key: "",
       count: 0,
       positions: new Float32Array(0),
       randoms: new Float32Array(0),
-      colors: new Float32Array(0)
+      colors: new Float32Array(0),
     };
     const screen = {
       x: new Float32Array(0),
       y: new Float32Array(0),
       ahead: new Float32Array(0),
-      alpha: new Float32Array(0)
+      alpha: new Float32Array(0),
     };
     let raf = 0;
     let last = 0;
     let visible = true;
 
-    const rebuild = s => {
-      const key = `${s.count}|${s.variation}|${s.colors.join(',')}|${s.lightMode ? 1 : 0}`;
+    const rebuild = (s) => {
+      const key = `${s.count}|${s.variation}|${s.colors.join(",")}|${s.lightMode ? 1 : 0}`;
       if (key === cloud.key) return;
       cloud.key = key;
       const next = seeded(s.variation * 7919 + 1);
@@ -465,7 +489,9 @@ const Particles = ({
       const positions = new Float32Array(total * 3);
       const randoms = new Float32Array(total * 4);
       const tints = new Float32Array(total * 3);
-      const swatches = s.colors.map(value => (s.lightMode ? ink(parse(value)) : parse(value)));
+      const swatches = s.colors.map((value) =>
+        s.lightMode ? ink(parse(value)) : parse(value),
+      );
       for (let i = 0; i < total; i++) {
         let x;
         let y;
@@ -499,12 +525,19 @@ const Particles = ({
       gl.bufferData(gl.ARRAY_BUFFER, tints, gl.STATIC_DRAW);
     };
 
-    const rotationOf = s => {
+    const rotationOf = (s) => {
       const elapsed = state.clock * 1000;
       const x = s.rotate ? Math.sin(elapsed * 0.0002) * 0.1 : 0;
       const y = s.rotate ? Math.cos(elapsed * 0.0005) * 0.15 : 0;
       const z = s.rotate ? state.spin : 0;
-      const [sx, cx, sy, cy, sz, cz] = [Math.sin(x), Math.cos(x), Math.sin(y), Math.cos(y), Math.sin(z), Math.cos(z)];
+      const [sx, cx, sy, cy, sz, cz] = [
+        Math.sin(x),
+        Math.cos(x),
+        Math.sin(y),
+        Math.cos(y),
+        Math.sin(z),
+        Math.cos(z),
+      ];
       return [
         cy * cz + sy * sx * sz,
         cx * sz,
@@ -514,11 +547,15 @@ const Particles = ({
         sy * sz + cy * sx * cz,
         sy * cx,
         -sx,
-        cy * cx
+        cy * cx,
       ];
     };
 
-    const offsetOf = () => [state.offsetX, state.offsetY, -(1 - easeOut(state.reveal)) * 70];
+    const offsetOf = () => [
+      state.offsetX,
+      state.offsetY,
+      -(1 - easeOut(state.reveal)) * 70,
+    ];
 
     const project = (s, matrix) => {
       const total = Math.min(cloud.count, MAX_LINKED);
@@ -545,7 +582,13 @@ const Particles = ({
         let wz = matrix[2] * px + matrix[5] * py + matrix[8] * pz + oz + bobZ;
         let edge = 1;
         if (s.drift === 1 || s.drift === 2) {
-          const k = wrap(r3 * spanY + oy + bobY + (s.drift === 1 ? state.travel : -state.travel), spanY);
+          const k = wrap(
+            r3 * spanY +
+              oy +
+              bobY +
+              (s.drift === 1 ? state.travel : -state.travel),
+            spanY,
+          );
           wy = k - spanY / 2;
           const low = clamp(k / (spanY * 0.12), 0, 1);
           const high = clamp((spanY - k) / (spanY * 0.12), 0, 1);
@@ -563,7 +606,8 @@ const Particles = ({
         }
         const close = clamp((ahead - 1) / 3, 0, 1);
         edge *= close * close * (3 - 2 * close);
-        let sx = ((wx * FOCAL) / aspect / ahead) * 0.5 * view.width + view.width / 2;
+        let sx =
+          ((wx * FOCAL) / aspect / ahead) * 0.5 * view.width + view.width / 2;
         let sy = ((wy * FOCAL) / ahead) * 0.5 * view.height + view.height / 2;
         let dx = 0;
         let dy = 0;
@@ -571,7 +615,10 @@ const Particles = ({
           const ex = sx - pointer.sx;
           const ey = sy - pointer.sy;
           const reach = Math.hypot(ex, ey);
-          const falloff = Math.exp(-(ex * ex + ey * ey) / (radius * radius)) * s.hoverFactor * active;
+          const falloff =
+            Math.exp(-(ex * ex + ey * ey) / (radius * radius)) *
+            s.hoverFactor *
+            active;
           if (s.hoverEffect === 1 && reach > 0.001) {
             dx += (ex / reach) * radius * 0.5 * falloff;
             dy += (ey / reach) * radius * 0.5 * falloff;
@@ -586,9 +633,18 @@ const Particles = ({
           const ey = sy - burst.y;
           const reach = Math.hypot(ex, ey);
           if (reach < 0.001) continue;
-          const wave = Math.exp(-Math.pow((reach - progress * BURST_SPEED) / BURST_WIDTH, 2));
+          const wave = Math.exp(
+            -Math.pow((reach - progress * BURST_SPEED) / BURST_WIDTH, 2),
+          );
           const ramp = clamp(reach / 30, 0, 1);
-          const push = wave * (1 - progress) * (1 - progress) * 56 * ramp * ramp * (3 - 2 * ramp);
+          const push =
+            wave *
+            (1 - progress) *
+            (1 - progress) *
+            56 *
+            ramp *
+            ramp *
+            (3 - 2 * ramp);
           dx += (ex / reach) * push;
           dy += (ey / reach) * push;
         }
@@ -611,7 +667,10 @@ const Particles = ({
       const buckets = new Map();
       for (let i = 0; i < total; i++) {
         if (screen.alpha[i] < 0.02) continue;
-        const key = (Math.floor(screen.y[i] / reach) + 1) * columns + Math.floor(screen.x[i] / reach) + 1;
+        const key =
+          (Math.floor(screen.y[i] / reach) + 1) * columns +
+          Math.floor(screen.x[i] / reach) +
+          1;
         const bucket = buckets.get(key);
         if (bucket) bucket.push(i);
         else buckets.set(key, [i]);
@@ -630,7 +689,11 @@ const Particles = ({
               const dy = screen.y[i] - screen.y[j];
               const gap = dx * dx + dy * dy;
               if (gap > limit) continue;
-              const layer = clamp(1 - Math.abs(screen.ahead[i] - screen.ahead[j]) / 18, 0, 1);
+              const layer = clamp(
+                1 - Math.abs(screen.ahead[i] - screen.ahead[j]) / 18,
+                0,
+                1,
+              );
               if (layer <= 0) continue;
               if (lineCount >= MAX_LINES) return lineCount;
               const fade = 1 - Math.sqrt(gap) / reach;
@@ -639,10 +702,18 @@ const Particles = ({
               lineData[base + 1] = screen.y[i];
               lineData[base + 2] = screen.x[j];
               lineData[base + 3] = screen.y[j];
-              lineData[base + 4] = (cloud.colors[i * 3] + cloud.colors[j * 3]) / 2;
-              lineData[base + 5] = (cloud.colors[i * 3 + 1] + cloud.colors[j * 3 + 1]) / 2;
-              lineData[base + 6] = (cloud.colors[i * 3 + 2] + cloud.colors[j * 3 + 2]) / 2;
-              lineData[base + 7] = fade * fade * layer * 0.7 * Math.min(screen.alpha[i], screen.alpha[j]);
+              lineData[base + 4] =
+                (cloud.colors[i * 3] + cloud.colors[j * 3]) / 2;
+              lineData[base + 5] =
+                (cloud.colors[i * 3 + 1] + cloud.colors[j * 3 + 1]) / 2;
+              lineData[base + 6] =
+                (cloud.colors[i * 3 + 2] + cloud.colors[j * 3 + 2]) / 2;
+              lineData[base + 7] =
+                fade *
+                fade *
+                layer *
+                0.7 *
+                Math.min(screen.alpha[i], screen.alpha[j]);
               lineCount++;
             }
           }
@@ -668,7 +739,11 @@ const Particles = ({
           gl.useProgram(lines.program);
           gl.bindVertexArray(lineVao);
           gl.bindBuffer(gl.ARRAY_BUFFER, lineBuffer);
-          gl.bufferSubData(gl.ARRAY_BUFFER, 0, lineData.subarray(0, lineCount * 8));
+          gl.bufferSubData(
+            gl.ARRAY_BUFFER,
+            0,
+            lineData.subarray(0, lineCount * 8),
+          );
           gl.uniform2f(lines.uniforms.uView, view.width, view.height);
           gl.uniform1f(lines.uniforms.uRatio, view.ratio);
           gl.uniform1f(lines.uniforms.uWidth, 1);
@@ -680,7 +755,10 @@ const Particles = ({
       const u = dots.uniforms;
       let burstCount = 0;
       for (let i = bursts.length - 1; i >= 0 && burstCount < MAX_BURSTS; i--) {
-        packedBursts.set([bursts[i].x, bursts[i].y, bursts[i].age / BURST_SECONDS, 1], burstCount * 4);
+        packedBursts.set(
+          [bursts[i].x, bursts[i].y, bursts[i].age / BURST_SECONDS, 1],
+          burstCount * 4,
+        );
         burstCount++;
       }
       gl.useProgram(dots.program);
@@ -702,7 +780,13 @@ const Particles = ({
       gl.uniform1i(u.uShape, s.shape);
       gl.uniform1i(u.uDrift, s.drift);
       gl.uniform1f(u.uTravel, state.travel);
-      gl.uniform4f(u.uPointer, pointer.sx, pointer.sy, pointer.active, s.hoverRadius);
+      gl.uniform4f(
+        u.uPointer,
+        pointer.sx,
+        pointer.sy,
+        pointer.active,
+        s.hoverRadius,
+      );
       gl.uniform1i(u.uEffect, s.hoverEffect);
       gl.uniform1f(u.uStrength, s.hoverFactor);
       gl.uniform4fv(u.uBursts, packedBursts);
@@ -715,7 +799,7 @@ const Particles = ({
       gl.bindVertexArray(null);
     };
 
-    const frame = now => {
+    const frame = (now) => {
       raf = 0;
       if (!visible || document.hidden) return;
       const s = settingsRef.current;
@@ -740,7 +824,8 @@ const Particles = ({
       state.offsetY += (-pointer.ny * parallax - state.offsetY) * follow;
       pointer.sx += (pointer.x - pointer.sx) * (1 - Math.exp(-dt / 0.06));
       pointer.sy += (pointer.y - pointer.sy) * (1 - Math.exp(-dt / 0.06));
-      pointer.active += ((engaged ? 1 : 0) - pointer.active) * (1 - Math.exp(-dt / 0.2));
+      pointer.active +=
+        ((engaged ? 1 : 0) - pointer.active) * (1 - Math.exp(-dt / 0.2));
 
       for (let i = bursts.length - 1; i >= 0; i--) {
         bursts[i].age += dt;
@@ -748,14 +833,16 @@ const Particles = ({
       }
 
       if (!s.intro || reduce) state.reveal = 1;
-      else if (state.reveal < 1) state.reveal = Math.min(1, state.reveal + dt / INTRO_SECONDS);
+      else if (state.reveal < 1)
+        state.reveal = Math.min(1, state.reveal + dt / INTRO_SECONDS);
 
       render();
       raf = requestAnimationFrame(frame);
     };
 
     const wake = () => {
-      if (!raf && visible && !document.hidden) raf = requestAnimationFrame(frame);
+      if (!raf && visible && !document.hidden)
+        raf = requestAnimationFrame(frame);
     };
 
     const resize = () => {
@@ -772,7 +859,7 @@ const Particles = ({
       wake();
     };
 
-    const locate = event => {
+    const locate = (event) => {
       const rect = container.getBoundingClientRect();
       const x = event.clientX - rect.left;
       const y = event.clientY - rect.top;
@@ -788,12 +875,12 @@ const Particles = ({
       }
     };
 
-    const onPointerMove = event => {
+    const onPointerMove = (event) => {
       locate(event);
       if (!settingsRef.current.paused) wake();
     };
 
-    const onPointerDown = event => {
+    const onPointerDown = (event) => {
       const s = settingsRef.current;
       locate(event);
       if (!pointer.inside || !s.clickBurst || s.paused || reduce) return;
@@ -802,8 +889,8 @@ const Particles = ({
       wake();
     };
 
-    const onPointerUp = event => {
-      if (event.pointerType !== 'mouse') pointer.inside = false;
+    const onPointerUp = (event) => {
+      if (event.pointerType !== "mouse") pointer.inside = false;
     };
 
     const onPointerLeave = () => {
@@ -817,20 +904,20 @@ const Particles = ({
 
     const resizeObserver = new ResizeObserver(resize);
     resizeObserver.observe(container);
-    const intersection = new IntersectionObserver(entries => {
-      visible = entries.some(entry => entry.isIntersecting);
+    const intersection = new IntersectionObserver((entries) => {
+      visible = entries.some((entry) => entry.isIntersecting);
       if (visible) {
         last = 0;
         wake();
       }
     });
     intersection.observe(container);
-    window.addEventListener('pointermove', onPointerMove, { passive: true });
-    window.addEventListener('pointerdown', onPointerDown, { passive: true });
-    window.addEventListener('pointerup', onPointerUp, { passive: true });
-    window.addEventListener('pointercancel', onPointerUp, { passive: true });
-    document.documentElement.addEventListener('pointerleave', onPointerLeave);
-    document.addEventListener('visibilitychange', onVisibility);
+    window.addEventListener("pointermove", onPointerMove, { passive: true });
+    window.addEventListener("pointerdown", onPointerDown, { passive: true });
+    window.addEventListener("pointerup", onPointerUp, { passive: true });
+    window.addEventListener("pointercancel", onPointerUp, { passive: true });
+    document.documentElement.addEventListener("pointerleave", onPointerLeave);
+    document.addEventListener("visibilitychange", onVisibility);
     resize();
 
     let lastDpr = settingsRef.current.dpr;
@@ -850,18 +937,24 @@ const Particles = ({
       wakeRef.current = null;
       resizeObserver.disconnect();
       intersection.disconnect();
-      window.removeEventListener('pointermove', onPointerMove);
-      window.removeEventListener('pointerdown', onPointerDown);
-      window.removeEventListener('pointerup', onPointerUp);
-      window.removeEventListener('pointercancel', onPointerUp);
-      document.documentElement.removeEventListener('pointerleave', onPointerLeave);
-      document.removeEventListener('visibilitychange', onVisibility);
+      window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("pointerdown", onPointerDown);
+      window.removeEventListener("pointerup", onPointerUp);
+      window.removeEventListener("pointercancel", onPointerUp);
+      document.documentElement.removeEventListener(
+        "pointerleave",
+        onPointerLeave,
+      );
+      document.removeEventListener("visibilitychange", onVisibility);
       gl.deleteProgram(dots.program);
       gl.deleteProgram(lines.program);
-      [corners, positionBuffer, randomBuffer, colorBuffer, lineBuffer].forEach(buffer => gl.deleteBuffer(buffer));
+      [corners, positionBuffer, randomBuffer, colorBuffer, lineBuffer].forEach(
+        (buffer) => gl.deleteBuffer(buffer),
+      );
       gl.deleteVertexArray(dotVao);
       gl.deleteVertexArray(lineVao);
-      if (!canvas.isConnected) gl.getExtension('WEBGL_lose_context')?.loseContext();
+      if (!canvas.isConnected)
+        gl.getExtension("WEBGL_lose_context")?.loseContext();
     };
   }, []);
 
@@ -870,7 +963,11 @@ const Particles = ({
   });
 
   return (
-    <div ref={containerRef} className={`particles-container${className ? ` ${className}` : ''}`} style={style}>
+    <div
+      ref={containerRef}
+      className={`particles-container${className ? ` ${className}` : ""}`}
+      style={style}
+    >
       <canvas ref={canvasRef} className="particles-canvas" aria-hidden="true" />
     </div>
   );

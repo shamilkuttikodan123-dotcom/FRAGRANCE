@@ -1,465 +1,354 @@
-
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import { apiRequest } from "../../src/utils/apiRequest";
 
 // ERROR HANDLER
 
 const getErrorMessage = (error, fallback) => {
-    if (typeof error === "string") {
-        return error;
-    }
+  if (typeof error === "string") {
+    return error;
+  }
 
-    return (
-        error?.detail ||
-        error?.message ||
-        error?.error ||
-        fallback
-    );
+  return error?.detail || error?.message || error?.error || fallback;
 };
-
 
 // 1. FETCH ADMIN ORDERS
 
 export const fetchAdminOrders = createAsyncThunk(
-    "adminOrders/fetchAdminOrders",
+  "adminOrders/fetchAdminOrders",
 
-    async (queryParams = {}, { rejectWithValue, dispatch }) => {
+  async (queryParams = {}, { rejectWithValue, dispatch }) => {
+    try {
+      const params = new URLSearchParams();
 
-        try {
-
-            const params = new URLSearchParams();
-
-            Object.entries(queryParams).forEach(([key, value]) => {
-
-                if (
-                    value !== undefined &&
-                    value !== null &&
-                    value !== ""
-                ) {
-                    params.append(key, value);
-                }
-
-            });
-
-            const queryString = params.toString();
-
-            const endpoint = queryString
-                ? `/admin/orders/?${queryString}`
-                : `/admin/orders/`;
-
-            const data = await apiRequest(
-                endpoint,
-                {
-                    method: "GET",
-                },
-                dispatch,
-                true
-            );
-
-            return data;
-
-        } catch (error) {
-
-            return rejectWithValue(
-                getErrorMessage(
-                    error,
-                    "Failed to fetch orders."
-                )
-            );
-
+      Object.entries(queryParams).forEach(([key, value]) => {
+        if (value !== undefined && value !== null && value !== "") {
+          params.append(key, value);
         }
+      });
 
+      const queryString = params.toString();
+
+      const endpoint = queryString
+        ? `/admin/orders/?${queryString}`
+        : `/admin/orders/`;
+
+      const data = await apiRequest(
+        endpoint,
+        {
+          method: "GET",
+        },
+        dispatch,
+        true,
+      );
+
+      return data;
+    } catch (error) {
+      return rejectWithValue(getErrorMessage(error, "Failed to fetch orders."));
     }
+  },
 );
-
 
 // 2. FETCH ADMIN ORDER DETAILS
 
 export const fetchAdminOrderDetail = createAsyncThunk(
-    "adminOrders/fetchAdminOrderDetail",
+  "adminOrders/fetchAdminOrderDetail",
 
-    async (orderId, { rejectWithValue, dispatch }) => {
+  async (orderId, { rejectWithValue, dispatch }) => {
+    try {
+      const data = await apiRequest(
+        `/admin/orders/${orderId}/`,
+        {
+          method: "GET",
+        },
+        dispatch,
+        true,
+      );
 
-        try {
-
-            const data = await apiRequest(
-                `/admin/orders/${orderId}/`,
-                {
-                    method: "GET",
-                },
-                dispatch,
-                true
-            );
-
-            return data;
-
-        } catch (error) {
-
-            return rejectWithValue(
-                getErrorMessage(
-                    error,
-                    "Failed to fetch order details."
-                )
-            );
-
-        }
-
+      return data;
+    } catch (error) {
+      return rejectWithValue(
+        getErrorMessage(error, "Failed to fetch order details."),
+      );
     }
+  },
 );
-
 
 // 3. UPDATE ADMIN ORDER ITEM STATUS
 
 export const updateAdminOrderItemStatus = createAsyncThunk(
-    "adminOrders/updateAdminOrderItemStatus",
+  "adminOrders/updateAdminOrderItemStatus",
 
-    async (
-        { orderId, order_item_id, status },
-        { rejectWithValue, dispatch }
-    ) => {
+  async ({ orderId, order_item_id, status }, { rejectWithValue, dispatch }) => {
+    try {
+      const data = await apiRequest(
+        `/admin/orders/${orderId}/update-item-status/`,
+        {
+          method: "PATCH",
 
-        try {
+          headers: {
+            "Content-Type": "application/json",
+          },
 
-            const data = await apiRequest(
-                `/admin/orders/${orderId}/update-item-status/`,
-                {
-                    method: "PATCH",
+          body: JSON.stringify({
+            order_item_id,
+            status,
+          }),
+        },
+        dispatch,
+        true,
+      );
 
-                    headers: {
-                        "Content-Type": "application/json",
-                    },
-
-                    body: JSON.stringify({
-                        order_item_id,
-                        status,
-                    }),
-                },
-                dispatch,
-                true
-            );
-
-            return {
-                orderId,
-                ...data,
-            };
-
-        } catch (error) {
-
-            return rejectWithValue(
-                getErrorMessage(
-                    error,
-                    "Failed to update product status."
-                )
-            );
-
-        }
-
+      return {
+        orderId,
+        ...data,
+      };
+    } catch (error) {
+      return rejectWithValue(
+        getErrorMessage(error, "Failed to update product status."),
+      );
     }
+  },
 );
 // 4. ADMIN ORDER CANCELLATION
 
 export const cancelAdminOrder = createAsyncThunk(
-    "adminOrders/cancelAdminOrder",
+  "adminOrders/cancelAdminOrder",
 
-    async (
-        { orderId, order_item_id, reason },
-        { rejectWithValue, dispatch }
-    ) => {
+  async ({ orderId, order_item_id, reason }, { rejectWithValue, dispatch }) => {
+    try {
+      const data = await apiRequest(
+        `/admin/orders/${orderId}/cancel-item/`,
+        {
+          method: "POST",
 
-        try {
+          headers: {
+            "Content-Type": "application/json",
+          },
 
-            const data = await apiRequest(
-                `/admin/orders/${orderId}/cancel-item/`,
-                {
-                    method: "POST",
+          body: JSON.stringify({
+            order_item_id,
+            reason,
+          }),
+        },
+        dispatch,
+        true,
+      );
 
-                    headers: {
-                        "Content-Type": "application/json",
-                    },
-
-                    body: JSON.stringify({
-                        order_item_id,
-                        reason,
-                    }),
-                },
-                dispatch,
-                true
-            );
-
-            return {
-                orderId,
-                ...data,
-            };
-
-        } catch (error) {
-
-            return rejectWithValue(
-                getErrorMessage(
-                    error,
-                    "Failed to cancel order."
-                )
-            );
-
-        }
-
+      return {
+        orderId,
+        ...data,
+      };
+    } catch (error) {
+      return rejectWithValue(getErrorMessage(error, "Failed to cancel order."));
     }
+  },
 );
-
 
 // INITIAL STATE
 
 const initialState = {
+  // Order list
+  orders: [],
 
-    // Order list
-    orders: [],
+  stats: {},
 
-    stats: {},
+  // Pagination
+  count: 0,
+  next: null,
+  previous: null,
 
-    // Pagination
-    count: 0,
-    next: null,
-    previous: null,
+  // Order details
+  selectedOrder: null,
 
-    // Order details
-    selectedOrder: null,
+  // Cancellation response
+  cancellationResult: null,
 
-    // Cancellation response
-    cancellationResult: null,
+  // Loading states
+  ordersLoading: false,
+  detailLoading: false,
+  statusLoading: false,
+  cancellationLoading: false,
 
-    // Loading states
-    ordersLoading: false,
-    detailLoading: false,
-    statusLoading: false,
-    cancellationLoading: false,
-
-    // Errors
-    ordersError: null,
-    detailError: null,
-    statusError: null,
-    cancellationError: null,
-
+  // Errors
+  ordersError: null,
+  detailError: null,
+  statusError: null,
+  cancellationError: null,
 };
-
 
 // ADMIN ORDER SLICE
 
 const adminOrderSlice = createSlice({
+  name: "adminOrders",
 
-    name: "adminOrders",
+  initialState,
 
-    initialState,
-
-    reducers: {
-
-        clearAdminOrderErrors: (state) => {
-
-            state.ordersError = null;
-            state.detailError = null;
-            state.statusError = null;
-            state.cancellationError = null;
-
-        },
-
-        clearSelectedAdminOrder: (state) => {
-
-            state.selectedOrder = null;
-            state.detailError = null;
-
-        },
-
-        clearAdminCancellationResult: (state) => {
-
-            state.cancellationResult = null;
-            state.cancellationError = null;
-
-        },
-
+  reducers: {
+    clearAdminOrderErrors: (state) => {
+      state.ordersError = null;
+      state.detailError = null;
+      state.statusError = null;
+      state.cancellationError = null;
     },
 
+    clearSelectedAdminOrder: (state) => {
+      state.selectedOrder = null;
+      state.detailError = null;
+    },
 
-    extraReducers: (builder) => {
+    clearAdminCancellationResult: (state) => {
+      state.cancellationResult = null;
+      state.cancellationError = null;
+    },
+  },
 
-        // FETCH ORDERS
-        
+  extraReducers: (builder) => {
+    // FETCH ORDERS
 
-        builder
+    builder
 
-            .addCase(fetchAdminOrders.pending, (state) => {
+      .addCase(fetchAdminOrders.pending, (state) => {
+        state.ordersLoading = true;
+        state.ordersError = null;
+      })
 
-                state.ordersLoading = true;
-                state.ordersError = null;
+      .addCase(fetchAdminOrders.fulfilled, (state, action) => {
+        state.ordersLoading = false;
 
-            })
+        // DRF pagination response:
+        // data.results.orders
 
-            .addCase(fetchAdminOrders.fulfilled, (state, action) => {
+        const result = action.payload?.results;
 
-                state.ordersLoading = false;
+        state.orders = result?.orders || [];
 
-                // DRF pagination response:
-                // data.results.orders
+        state.stats = result?.stats || {};
 
-                const result = action.payload?.results;
+        state.count = action.payload?.count || 0;
 
-                state.orders = result?.orders || [];
+        state.next = action.payload?.next || null;
 
-                state.stats = result?.stats || {};
+        state.previous = action.payload?.previous || null;
+      })
 
-                state.count = action.payload?.count || 0;
+      .addCase(fetchAdminOrders.rejected, (state, action) => {
+        state.ordersLoading = false;
 
-                state.next = action.payload?.next || null;
+        state.ordersError = action.payload;
+      });
 
-                state.previous = action.payload?.previous || null;
+    // FETCH ORDER DETAILS
 
-            })
+    builder
 
-            .addCase(fetchAdminOrders.rejected, (state, action) => {
+      .addCase(fetchAdminOrderDetail.pending, (state) => {
+        state.detailLoading = true;
+        state.detailError = null;
+      })
 
-                state.ordersLoading = false;
+      .addCase(fetchAdminOrderDetail.fulfilled, (state, action) => {
+        state.detailLoading = false;
 
-                state.ordersError = action.payload;
+        state.selectedOrder = action.payload?.order || null;
+      })
 
-            });
+      .addCase(fetchAdminOrderDetail.rejected, (state, action) => {
+        state.detailLoading = false;
 
+        state.detailError = action.payload;
+      });
 
-        // FETCH ORDER DETAILS
+    // UPDATE ADMIN ORDER ITEM STATUS
 
-        builder
+    builder
 
-            .addCase(fetchAdminOrderDetail.pending, (state) => {
-
-                state.detailLoading = true;
-                state.detailError = null;
-
-            })
-
-            .addCase(fetchAdminOrderDetail.fulfilled, (state, action) => {
-
-                state.detailLoading = false;
-
-                state.selectedOrder = action.payload?.order || null;
-
-            })
-
-            .addCase(fetchAdminOrderDetail.rejected, (state, action) => {
-
-                state.detailLoading = false;
-
-                state.detailError = action.payload;
-
-            });
-
-
-      
-
-// UPDATE ADMIN ORDER ITEM STATUS
-
-builder
-
-    .addCase(updateAdminOrderItemStatus.pending, (state) => {
-
+      .addCase(updateAdminOrderItemStatus.pending, (state) => {
         state.statusLoading = true;
         state.statusError = null;
+      })
 
-    })
-
-    .addCase(updateAdminOrderItemStatus.fulfilled, (state, action) => {
-
+      .addCase(updateAdminOrderItemStatus.fulfilled, (state, action) => {
         state.statusLoading = false;
 
         const {
-            orderId,
-            order_item_id,
-            item_status,
-            order_status,
-            delivered_at,
-            item_payment_status,
-            order_payment_status,
+          orderId,
+          order_item_id,
+          item_status,
+          order_status,
+          delivered_at,
+          item_payment_status,
+          order_payment_status,
         } = action.payload;
 
         // Update selected order
         if (
-            state.selectedOrder &&
-            state.selectedOrder.order_number === orderId
+          state.selectedOrder &&
+          state.selectedOrder.order_number === orderId
         ) {
+          state.selectedOrder.order_status = order_status;
+          state.selectedOrder.payment_status = order_payment_status;
 
-            state.selectedOrder.order_status = order_status;
-            state.selectedOrder.payment_status = order_payment_status;
+          const item = state.selectedOrder.items.find(
+            (item) => Number(item.id) === Number(order_item_id),
+          );
 
-            const item = state.selectedOrder.items.find(
-                (item) => Number(item.id) === Number(order_item_id)
-            );
+          if (item) {
+            item.status = item_status;
 
-            if (item) {
-
-                item.status = item_status;
-
-                if (delivered_at) {
-                    item.delivered_at = delivered_at;
-                }
-
-                if (item_payment_status) {
-                    item.payment_status = item_payment_status;
-                }
+            if (delivered_at) {
+              item.delivered_at = delivered_at;
             }
+
+            if (item_payment_status) {
+              item.payment_status = item_payment_status;
+            }
+          }
         }
 
         // Update order list
         const order = state.orders.find(
-            (item) => item.order_number === orderId
+          (item) => item.order_number === orderId,
         );
 
         if (order) {
-            order.order_status = order_status;
-            order.payment_status = order_payment_status;
+          order.order_status = order_status;
+          order.payment_status = order_payment_status;
         }
+      })
 
-    })
-
-    .addCase(updateAdminOrderItemStatus.rejected, (state, action) => {
-
+      .addCase(updateAdminOrderItemStatus.rejected, (state, action) => {
         state.statusLoading = false;
         state.statusError = action.payload;
+      });
 
-    });
+    // CANCEL ORDER
 
-        // CANCEL ORDER
+    builder
 
-        builder
+      .addCase(cancelAdminOrder.pending, (state) => {
+        state.cancellationLoading = true;
+        state.cancellationError = null;
+        state.cancellationResult = null;
+      })
 
-            .addCase(cancelAdminOrder.pending, (state) => {
+      .addCase(cancelAdminOrder.fulfilled, (state, action) => {
+        state.cancellationLoading = false;
 
-                state.cancellationLoading = true;
-                state.cancellationError = null;
-                state.cancellationResult = null;
+        state.cancellationResult = action.payload;
+      })
 
-            })
+      .addCase(cancelAdminOrder.rejected, (state, action) => {
+        state.cancellationLoading = false;
 
-            .addCase(cancelAdminOrder.fulfilled, (state, action) => {
-
-                state.cancellationLoading = false;
-
-                state.cancellationResult = action.payload;
-
-            })
-
-            .addCase(cancelAdminOrder.rejected, (state, action) => {
-
-                state.cancellationLoading = false;
-
-                state.cancellationError = action.payload;
-
-            });
-
-    },
-
+        state.cancellationError = action.payload;
+      });
+  },
 });
 
-
 export const {
-    clearAdminOrderErrors,
-    clearSelectedAdminOrder,
-    clearAdminCancellationResult,
+  clearAdminOrderErrors,
+  clearSelectedAdminOrder,
+  clearAdminCancellationResult,
 } = adminOrderSlice.actions;
-
 
 export default adminOrderSlice.reducer;

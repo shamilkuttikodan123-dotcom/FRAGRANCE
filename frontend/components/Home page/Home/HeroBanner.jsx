@@ -1,5 +1,3 @@
-
-
 import { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { fetchBanners } from "../../../features/user/bannerSlice";
@@ -12,63 +10,54 @@ import "swiper/css";
 import "./HeroBanner.css";
 
 function HeroBanner() {
-    const dispatch = useDispatch();
+  const dispatch = useDispatch();
 
-    const { banners, loading, error } = useSelector(
-        (state) => state.banner
-    );
+  const { banners, loading, error } = useSelector((state) => state.banner);
 
-    useEffect(() => {
-        dispatch(fetchBanners());
-    }, [dispatch]);
+  useEffect(() => {
+    dispatch(fetchBanners());
+  }, [dispatch]);
 
-    if (loading) {
-        return <Loading />;
-    }
+  if (loading) {
+    return <Loading />;
+  }
 
-    if (error) {
-        return <p>{error}</p>;
-    }
+  if (error) {
+    return <p>{error}</p>;
+  }
 
-    if (!banners || banners.length === 0) {
-        return null;
-    }
+  if (!banners || banners.length === 0) {
+    return null;
+  }
 
-    return (
-        <div className="hero-banner">
+  return (
+    <div className="hero-banner">
+      <Swiper
+        modules={[Autoplay]}
+        slidesPerView={1}
+        spaceBetween={0}
+        loop={banners.length > 1}
+        autoplay={{
+          delay: 3000,
+          disableOnInteraction: false,
+          pauseOnMouseEnter: true,
+        }}
+        speed={800}
+      >
+        {banners.map((banner) => (
+          <SwiperSlide key={banner.id}>
+            <div className="hero-banner-slide">
+              <div className="hero-banner-particles">
+                <Particles />
+              </div>
 
-            <Swiper
-                modules={[Autoplay]}
-                slidesPerView={1}
-                spaceBetween={0}
-                loop={banners.length > 1}
-                autoplay={{
-                    delay: 3000,
-                    disableOnInteraction: false,
-                    pauseOnMouseEnter: true,
-                }}
-                speed={800}
-            >
-                {banners.map((banner) => (
-                    <SwiperSlide key={banner.id}>
-                        <div className="hero-banner-slide">
-
-                            <div className="hero-banner-particles">
-                                <Particles />
-                            </div>
-
-                            <img
-                                src={banner.image_url}
-                                alt={banner.title}
-                            />
-
-                        </div>
-                    </SwiperSlide>
-                ))}
-            </Swiper>
-
-        </div>
-    );
+              <img src={banner.image_url} alt={banner.title} />
+            </div>
+          </SwiperSlide>
+        ))}
+      </Swiper>
+    </div>
+  );
 }
 
 export default HeroBanner;

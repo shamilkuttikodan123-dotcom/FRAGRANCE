@@ -1,4 +1,3 @@
-
 /* =========================================
    FRAGRANCE - EMAIL CHANGE SUCCESS
    Luxury Dark & Gold Theme
@@ -7,7 +6,7 @@
 /* Remove parent content gap only for this page */
 
 .customer-content:has(.change-email-overlay) {
-    padding-top: 0 !important;
+  padding-top: 0 !important;
 }
 
 /* =========================================
@@ -15,31 +14,31 @@
 ========================================= */
 
 .change-email-overlay {
-    position: relative;
-    isolation: isolate;
+  position: relative;
+  isolation: isolate;
 
-    display: flex;
-    justify-content: center;
-    align-items: flex-start;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
 
-    width: 100%;
-    min-height: calc(100vh - var(--navbar-height, 80px));
+  width: 100%;
+  min-height: calc(100vh - var(--navbar-height, 80px));
 
-    margin: 0;
-    padding: 10px 20px 40px;
+  margin: 0;
+  padding: 10px 20px 40px;
 
-    background:
-        radial-gradient(
-            circle at 50% 15%,
-            rgba(212, 175, 55, 0.09),
-            transparent 40%
-        ),
-        radial-gradient(
-            circle at 10% 80%,
-            rgba(212, 175, 55, 0.035),
-            transparent 35%
-        ),
-        #131314;
+  background:
+    radial-gradient(
+      circle at 50% 15%,
+      rgba(212, 175, 55, 0.09),
+      transparent 40%
+    ),
+    radial-gradient(
+      circle at 10% 80%,
+      rgba(212, 175, 55, 0.035),
+      transparent 35%
+    ),
+    #131314;
 }
 
 /* =========================================
@@ -47,82 +46,81 @@
 ========================================= */
 
 .change-email-overlay .change-email-card {
-    position: relative;
-    isolation: isolate;
+  position: relative;
+  isolation: isolate;
 
-    display: flex;
-    flex-direction: column;
-    align-items: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 
-    width: 100%;
-    max-width: 460px;
+  width: 100%;
+  max-width: 460px;
 
-    margin: 120px auto 0;
-    padding: 42px 34px 35px;
+  margin: 120px auto 0;
+  padding: 42px 34px 35px;
 
-    overflow: hidden;
+  overflow: hidden;
 
-    background:
-        linear-gradient(
-            145deg,
-            rgba(42, 42, 43, 0.98),
-            rgba(28, 27, 28, 0.99)
-        );
+  background: linear-gradient(
+    145deg,
+    rgba(42, 42, 43, 0.98),
+    rgba(28, 27, 28, 0.99)
+  );
 
-    border: 1px solid rgba(212, 175, 55, 0.25);
-    border-radius: 18px;
+  border: 1px solid rgba(212, 175, 55, 0.25);
+  border-radius: 18px;
 
-    box-shadow:
-        0 18px 50px rgba(0, 0, 0, 0.45),
-        0 0 25px rgba(212, 175, 55, 0.045);
+  box-shadow:
+    0 18px 50px rgba(0, 0, 0, 0.45),
+    0 0 25px rgba(212, 175, 55, 0.045);
 
-    animation: emailSuccessCardAppear 0.55s ease both;
+  animation: emailSuccessCardAppear 0.55s ease both;
 }
 
 /* Top gold decorative line */
 
 .change-email-overlay .change-email-card::before {
-    content: "";
+  content: "";
 
-    position: absolute;
-    top: 0;
-    left: 12%;
+  position: absolute;
+  top: 0;
+  left: 12%;
 
-    width: 76%;
-    height: 2px;
+  width: 76%;
+  height: 2px;
 
-    background: linear-gradient(
-        90deg,
-        transparent,
-        #d4af37,
-        #f2ca50,
-        #d4af37,
-        transparent
-    );
+  background: linear-gradient(
+    90deg,
+    transparent,
+    #d4af37,
+    #f2ca50,
+    #d4af37,
+    transparent
+  );
 
-    opacity: 0.85;
-    pointer-events: none;
+  opacity: 0.85;
+  pointer-events: none;
 }
 
 /* Subtle card glow */
 
 .change-email-overlay .change-email-card::after {
-    content: "";
+  content: "";
 
-    position: absolute;
-    top: -100px;
-    right: -100px;
+  position: absolute;
+  top: -100px;
+  right: -100px;
 
-    width: 200px;
-    height: 200px;
+  width: 200px;
+  height: 200px;
 
-    background: rgba(212, 175, 55, 0.055);
-    border-radius: 50%;
+  background: rgba(212, 175, 55, 0.055);
+  border-radius: 50%;
 
-    filter: blur(65px);
-    pointer-events: none;
+  filter: blur(65px);
+  pointer-events: none;
 
-    z-index: -1;
+  z-index: -1;
 }
 
 /* =========================================
@@ -130,41 +128,40 @@
 ========================================= */
 
 .change-email-overlay .change-email-success-icon {
-    position: relative;
-    z-index: 1;
+  position: relative;
+  z-index: 1;
 
-    display: flex;
-    justify-content: center;
-    align-items: center;
+  display: flex;
+  justify-content: center;
+  align-items: center;
 
-    width: 76px;
-    height: 76px;
+  width: 76px;
+  height: 76px;
 
-    margin: 0 auto 25px;
+  margin: 0 auto 25px;
 
-    color: #f2ca50;
+  color: #f2ca50;
 
-    background:
-        linear-gradient(
-            145deg,
-            rgba(212, 175, 55, 0.18),
-            rgba(212, 175, 55, 0.06)
-        );
+  background: linear-gradient(
+    145deg,
+    rgba(212, 175, 55, 0.18),
+    rgba(212, 175, 55, 0.06)
+  );
 
-    border: 1px solid rgba(212, 175, 55, 0.65);
-    border-radius: 50%;
+  border: 1px solid rgba(212, 175, 55, 0.65);
+  border-radius: 50%;
 
-    font-family: "Plus Jakarta Sans", sans-serif;
-    font-size: 39px;
-    font-weight: 700;
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: 39px;
+  font-weight: 700;
 
-    line-height: 1;
+  line-height: 1;
 
-    box-shadow:
-        0 0 0 7px rgba(212, 175, 55, 0.045),
-        0 0 25px rgba(212, 175, 55, 0.15);
+  box-shadow:
+    0 0 0 7px rgba(212, 175, 55, 0.045),
+    0 0 25px rgba(212, 175, 55, 0.15);
 
-    animation: emailSuccessIconAppear 0.65s ease both;
+  animation: emailSuccessIconAppear 0.65s ease both;
 }
 
 /* =========================================
@@ -172,48 +169,43 @@
 ========================================= */
 
 .change-email-overlay .change-email-heading {
-    position: relative;
-    z-index: 1;
+  position: relative;
+  z-index: 1;
 
-    width: 100%;
+  width: 100%;
 
-    margin: 0 0 17px;
-    padding-bottom: 17px;
+  margin: 0 0 17px;
+  padding-bottom: 17px;
 
-    color: #f2ca50;
+  color: #f2ca50;
 
-    font-family: "Playfair Display", serif;
-    font-size: 28px;
-    font-weight: 600;
+  font-family: "Playfair Display", serif;
+  font-size: 28px;
+  font-weight: 600;
 
-    line-height: 1.4;
-    letter-spacing: 0.3px;
+  line-height: 1.4;
+  letter-spacing: 0.3px;
 
-    text-align: center;
+  text-align: center;
 }
 
 /* Gold underline */
 
 .change-email-overlay .change-email-heading::after {
-    content: "";
+  content: "";
 
-    position: absolute;
-    bottom: 0;
-    left: 50%;
+  position: absolute;
+  bottom: 0;
+  left: 50%;
 
-    width: 55px;
-    height: 2px;
+  width: 55px;
+  height: 2px;
 
-    transform: translateX(-50%);
+  transform: translateX(-50%);
 
-    background: linear-gradient(
-        90deg,
-        transparent,
-        #d4af37,
-        transparent
-    );
+  background: linear-gradient(90deg, transparent, #d4af37, transparent);
 
-    border-radius: 10px;
+  border-radius: 10px;
 }
 
 /* =========================================
@@ -221,21 +213,21 @@
 ========================================= */
 
 .change-email-overlay .change-email-description {
-    position: relative;
-    z-index: 1;
+  position: relative;
+  z-index: 1;
 
-    width: 100%;
+  width: 100%;
 
-    margin: 0 0 20px;
+  margin: 0 0 20px;
 
-    color: #aaa5a0;
+  color: #aaa5a0;
 
-    font-family: "Plus Jakarta Sans", sans-serif;
-    font-size: 13px;
-    font-weight: 400;
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: 13px;
+  font-weight: 400;
 
-    line-height: 1.8;
-    text-align: center;
+  line-height: 1.8;
+  text-align: center;
 }
 
 /* =========================================
@@ -243,34 +235,34 @@
 ========================================= */
 
 .change-email-overlay .change-email-text {
-    position: relative;
-    z-index: 1;
+  position: relative;
+  z-index: 1;
 
-    width: 100%;
+  width: 100%;
 
-    margin: 0 0 28px;
-    padding: 13px 16px;
+  margin: 0 0 28px;
+  padding: 13px 16px;
 
-    color: #e5c76b;
+  color: #e5c76b;
 
-    background: rgba(212, 175, 55, 0.07);
+  background: rgba(212, 175, 55, 0.07);
 
-    border: 1px solid rgba(212, 175, 55, 0.25);
-    border-radius: 9px;
+  border: 1px solid rgba(212, 175, 55, 0.25);
+  border-radius: 9px;
 
-    font-family: "Plus Jakarta Sans", sans-serif;
-    font-size: 13px;
-    font-weight: 600;
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: 13px;
+  font-weight: 600;
 
-    line-height: 1.7;
-    letter-spacing: 0.2px;
+  line-height: 1.7;
+  letter-spacing: 0.2px;
 
-    text-align: center;
+  text-align: center;
 
-    overflow-wrap: anywhere;
-    word-break: break-word;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 
-    box-sizing: border-box;
+  box-sizing: border-box;
 }
 
 /* =========================================
@@ -278,70 +270,64 @@
 ========================================= */
 
 .change-email-overlay .change-email-button {
-    position: relative;
-    z-index: 1;
+  position: relative;
+  z-index: 1;
 
-    width: 100%;
-    min-height: 49px;
+  width: 100%;
+  min-height: 49px;
 
-    display: flex;
-    justify-content: center;
-    align-items: center;
+  display: flex;
+  justify-content: center;
+  align-items: center;
 
-    margin-top: 0;
-    padding: 13px 20px;
+  margin-top: 0;
+  padding: 13px 20px;
 
-    color: #171512;
+  color: #171512;
 
-    background: linear-gradient(
-        110deg,
-        #c49a28,
-        #f2ca50,
-        #d4af37
-    );
+  background: linear-gradient(110deg, #c49a28, #f2ca50, #d4af37);
 
-    border: 1px solid rgba(242, 202, 80, 0.7);
-    border-radius: 9px;
+  border: 1px solid rgba(242, 202, 80, 0.7);
+  border-radius: 9px;
 
-    font-family: "Plus Jakarta Sans", sans-serif;
-    font-size: 13px;
-    font-weight: 700;
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: 13px;
+  font-weight: 700;
 
-    letter-spacing: 0.8px;
-    text-transform: uppercase;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
 
-    cursor: pointer;
+  cursor: pointer;
 
-    box-shadow: 0 5px 18px rgba(212, 175, 55, 0.15);
+  box-shadow: 0 5px 18px rgba(212, 175, 55, 0.15);
 
-    transition:
-        transform 0.25s ease,
-        box-shadow 0.25s ease,
-        filter 0.25s ease;
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease,
+    filter 0.25s ease;
 }
 
 /* Button hover */
 
 .change-email-overlay .change-email-button:hover {
-    transform: translateY(-2px);
+  transform: translateY(-2px);
 
-    box-shadow:
-        0 8px 25px rgba(212, 175, 55, 0.25);
+  box-shadow: 0 8px 25px rgba(212, 175, 55, 0.25);
 
-    filter: brightness(1.08);
+  filter: brightness(1.08);
 }
 
 /* Button active */
 
 .change-email-overlay .change-email-button:active {
-    transform: translateY(0);
+  transform: translateY(0);
 }
 
 /* Keyboard focus */
 
 .change-email-overlay .change-email-button:focus-visible {
-    outline: 2px solid #f2ca50;
-    outline-offset: 3px;
+  outline: 2px solid #f2ca50;
+  outline-offset: 3px;
 }
 
 /* =========================================
@@ -349,15 +335,15 @@
 ========================================= */
 
 @keyframes emailSuccessCardAppear {
-    from {
-        opacity: 0;
-        transform: translateY(18px);
-    }
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
 
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 /* =========================================
@@ -365,20 +351,20 @@
 ========================================= */
 
 @keyframes emailSuccessIconAppear {
-    0% {
-        opacity: 0;
-        transform: scale(0.65);
-    }
+  0% {
+    opacity: 0;
+    transform: scale(0.65);
+  }
 
-    70% {
-        opacity: 1;
-        transform: scale(1.12);
-    }
+  70% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
 
-    100% {
-        opacity: 1;
-        transform: scale(1);
-    }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
 
 /* =========================================
@@ -386,33 +372,32 @@
 ========================================= */
 
 @media (max-width: 768px) {
+  .change-email-overlay {
+    min-height: calc(100vh - var(--navbar-height, 65px));
+    padding: 10px 18px 30px;
+  }
 
-    .change-email-overlay {
-        min-height: calc(100vh - var(--navbar-height, 65px));
-        padding: 10px 18px 30px;
-    }
+  .change-email-overlay .change-email-card {
+    max-width: 430px;
 
-    .change-email-overlay .change-email-card {
-        max-width: 430px;
+    margin-top: 10px;
+    padding: 36px 28px 30px;
 
-        margin-top: 10px;
-        padding: 36px 28px 30px;
+    border-radius: 16px;
+  }
 
-        border-radius: 16px;
-    }
+  .change-email-overlay .change-email-success-icon {
+    width: 70px;
+    height: 70px;
 
-    .change-email-overlay .change-email-success-icon {
-        width: 70px;
-        height: 70px;
+    margin-bottom: 23px;
 
-        margin-bottom: 23px;
+    font-size: 36px;
+  }
 
-        font-size: 36px;
-    }
-
-    .change-email-overlay .change-email-heading {
-        font-size: 26px;
-    }
+  .change-email-overlay .change-email-heading {
+    font-size: 26px;
+  }
 }
 
 /* =========================================
@@ -420,57 +405,56 @@
 ========================================= */
 
 @media (max-width: 480px) {
+  .change-email-overlay {
+    min-height: calc(100vh - var(--navbar-height, 65px));
 
-    .change-email-overlay {
-        min-height: calc(100vh - var(--navbar-height, 65px));
+    padding: 10px 15px 25px;
+  }
 
-        padding: 10px 15px 25px;
-    }
+  .change-email-overlay .change-email-card {
+    max-width: 100%;
 
-    .change-email-overlay .change-email-card {
-        max-width: 100%;
+    margin-top: 8px;
+    padding: 31px 20px 26px;
 
-        margin-top: 8px;
-        padding: 31px 20px 26px;
+    border-radius: 14px;
+  }
 
-        border-radius: 14px;
-    }
+  .change-email-overlay .change-email-success-icon {
+    width: 65px;
+    height: 65px;
 
-    .change-email-overlay .change-email-success-icon {
-        width: 65px;
-        height: 65px;
+    margin-bottom: 21px;
 
-        margin-bottom: 21px;
+    font-size: 33px;
+  }
 
-        font-size: 33px;
-    }
+  .change-email-overlay .change-email-heading {
+    margin-bottom: 15px;
+    padding-bottom: 15px;
 
-    .change-email-overlay .change-email-heading {
-        margin-bottom: 15px;
-        padding-bottom: 15px;
+    font-size: 24px;
+  }
 
-        font-size: 24px;
-    }
+  .change-email-overlay .change-email-description {
+    margin-bottom: 18px;
 
-    .change-email-overlay .change-email-description {
-        margin-bottom: 18px;
+    font-size: 12px;
+    line-height: 1.75;
+  }
 
-        font-size: 12px;
-        line-height: 1.75;
-    }
+  .change-email-overlay .change-email-text {
+    margin-bottom: 24px;
+    padding: 12px 13px;
 
-    .change-email-overlay .change-email-text {
-        margin-bottom: 24px;
-        padding: 12px 13px;
+    font-size: 12px;
+  }
 
-        font-size: 12px;
-    }
+  .change-email-overlay .change-email-button {
+    min-height: 47px;
 
-    .change-email-overlay .change-email-button {
-        min-height: 47px;
-
-        font-size: 12px;
-    }
+    font-size: 12px;
+  }
 }
 
 /* =========================================
@@ -478,42 +462,41 @@
 ========================================= */
 
 @media (max-width: 360px) {
+  .change-email-overlay {
+    padding: 8px 11px 20px;
+  }
 
-    .change-email-overlay {
-        padding: 8px 11px 20px;
-    }
+  .change-email-overlay .change-email-card {
+    margin-top: 7px;
+    padding: 27px 15px 23px;
+  }
 
-    .change-email-overlay .change-email-card {
-        margin-top: 7px;
-        padding: 27px 15px 23px;
-    }
+  .change-email-overlay .change-email-success-icon {
+    width: 58px;
+    height: 58px;
 
-    .change-email-overlay .change-email-success-icon {
-        width: 58px;
-        height: 58px;
+    margin-bottom: 19px;
 
-        margin-bottom: 19px;
+    font-size: 29px;
+  }
 
-        font-size: 29px;
-    }
+  .change-email-overlay .change-email-heading {
+    font-size: 22px;
+  }
 
-    .change-email-overlay .change-email-heading {
-        font-size: 22px;
-    }
+  .change-email-overlay .change-email-description {
+    font-size: 11px;
+  }
 
-    .change-email-overlay .change-email-description {
-        font-size: 11px;
-    }
+  .change-email-overlay .change-email-text {
+    padding: 11px 10px;
 
-    .change-email-overlay .change-email-text {
-        padding: 11px 10px;
+    font-size: 11px;
+  }
 
-        font-size: 11px;
-    }
-
-    .change-email-overlay .change-email-button {
-        font-size: 11px;
-    }
+  .change-email-overlay .change-email-button {
+    font-size: 11px;
+  }
 }
 
 /* =========================================
@@ -521,22 +504,21 @@
 ========================================= */
 
 @media (max-width: 320px) {
+  .change-email-overlay .change-email-card {
+    padding-right: 12px;
+    padding-left: 12px;
+  }
 
-    .change-email-overlay .change-email-card {
-        padding-right: 12px;
-        padding-left: 12px;
-    }
+  .change-email-overlay .change-email-heading {
+    font-size: 20px;
+  }
 
-    .change-email-overlay .change-email-heading {
-        font-size: 20px;
-    }
+  .change-email-overlay .change-email-success-icon {
+    width: 54px;
+    height: 54px;
 
-    .change-email-overlay .change-email-success-icon {
-        width: 54px;
-        height: 54px;
-
-        font-size: 27px;
-    }
+    font-size: 27px;
+  }
 }
 
 /* =========================================
@@ -544,13 +526,12 @@
 ========================================= */
 
 @media (prefers-reduced-motion: reduce) {
+  .change-email-overlay .change-email-card,
+  .change-email-overlay .change-email-success-icon {
+    animation: none;
+  }
 
-    .change-email-overlay .change-email-card,
-    .change-email-overlay .change-email-success-icon {
-        animation: none;
-    }
-
-    .change-email-overlay .change-email-button {
-        transition: none;
-    }
+  .change-email-overlay .change-email-button {
+    transition: none;
+  }
 }

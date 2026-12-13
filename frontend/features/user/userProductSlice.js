@@ -1,920 +1,689 @@
-
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import { apiRequest } from "../../src/utils/apiRequest";
 
-
 export const fetchCategoryProducts = createAsyncThunk(
+  "userProduct/fetchCategoryProducts",
 
-    "userProduct/fetchCategoryProducts",
+  async (
+    { categoryId, search = "", nameSort = "", priceSort = "", page = 1 },
+    { dispatch, rejectWithValue },
+  ) => {
+    try {
+      if (!categoryId) {
+        return rejectWithValue("Category ID is required.");
+      }
 
-    async (
+      // QUERY PARAMETERS
+
+      const params = new URLSearchParams();
+
+      if (search.trim()) {
+        params.append("search", search.trim());
+      }
+
+      if (nameSort) {
+        params.append("name_sort", nameSort);
+      }
+
+      if (priceSort) {
+        params.append("price_sort", priceSort);
+      }
+
+      if (page > 1) {
+        params.append("page", page);
+      }
+
+      // API URL
+
+      const queryString = params.toString();
+
+      const url = `/user/category/${categoryId}/products/${
+        queryString ? `?${queryString}` : ""
+      }`;
+
+      // API REQUEST
+
+      const response = await apiRequest(
+        url,
         {
-            categoryId,
-            search = "",
-            nameSort = "",
-            priceSort = "",
-            page = 1
+          method: "GET",
         },
-        { dispatch, rejectWithValue }
-    ) => {
+        dispatch,
+      );
 
-        try {
-
-            if (!categoryId) {
-                return rejectWithValue("Category ID is required.");
-            }
-
-            // QUERY PARAMETERS
-
-            const params = new URLSearchParams();
-
-            if (search.trim()) {
-                params.append("search", search.trim());
-            }
-
-            if (nameSort) {
-                params.append("name_sort", nameSort);
-            }
-
-            if (priceSort) {
-                params.append("price_sort", priceSort);
-            }
-
-            if (page > 1) {
-                params.append("page", page);
-            }
-
-
-            // API URL
-
-            const queryString = params.toString();
-
-            const url = `/user/category/${categoryId}/products/${
-                queryString ? `?${queryString}` : ""
-            }`;
-
-
-            // API REQUEST
-
-            const response = await apiRequest(
-                url,
-                {
-                    method: "GET"
-                },
-                dispatch
-            );
-
-            return response;
-
-        } catch (error) {
-
-            return rejectWithValue(
-                error.response?.data?.detail ||
-                error.response?.data?.error ||
-                error.message ||
-                "Failed to fetch category products."
-            );
-
-        }
-
+      return response;
+    } catch (error) {
+      return rejectWithValue(
+        error.response?.data?.detail ||
+          error.response?.data?.error ||
+          error.message ||
+          "Failed to fetch category products.",
+      );
     }
-
+  },
 );
-
-
-
-
-
-
 
 export const fetchProductDetail = createAsyncThunk(
+  "userProduct/fetchProductDetail",
 
-    "userProduct/fetchProductDetail",
+  async (productId, { dispatch, rejectWithValue }) => {
+    try {
+      if (!productId) {
+        return rejectWithValue("Product ID is required.");
+      }
 
-    async (productId, { dispatch, rejectWithValue }) => {
+      const response = await apiRequest(
+        `/user/products/${productId}/`,
+        {
+          method: "GET",
+        },
+        dispatch,
+      );
 
-        try {
-
-            if (!productId) {
-                return rejectWithValue("Product ID is required.");
-            }
-
-            const response = await apiRequest(
-                `/user/products/${productId}/`,
-                {
-                    method: "GET"
-                },
-                dispatch
-            );
-
-            return response;
-
-        } catch (error) {
-
-            return rejectWithValue(
-                error.response?.data?.detail ||
-                error.response?.data?.error ||
-                error.response?.data?.message ||
-                error.message ||
-                "Failed to fetch product details."
-            );
-
-        }
-
+      return response;
+    } catch (error) {
+      return rejectWithValue(
+        error.response?.data?.detail ||
+          error.response?.data?.error ||
+          error.response?.data?.message ||
+          error.message ||
+          "Failed to fetch product details.",
+      );
     }
-
+  },
 );
-
-
-
-
-
-
-
-
 
 export const fetchNewArrivals = createAsyncThunk(
+  "userProduct/fetchNewArrivals",
 
-    "userProduct/fetchNewArrivals",
+  async (_, { dispatch, rejectWithValue }) => {
+    try {
+      const response = await apiRequest(
+        "/user/products/new-arrivals/",
+        {
+          method: "GET",
+        },
+        dispatch,
+      );
 
-    async (_, { dispatch, rejectWithValue }) => {
-
-        try {
-
-            const response = await apiRequest(
-                "/user/products/new-arrivals/",
-                {
-                    method: "GET"
-                },
-                dispatch
-            );
-
-            return response.products || [];
-
-        } catch (error) {
-
-            return rejectWithValue(
-                error.response?.data?.detail ||
-                error.response?.data?.error ||
-                error.response?.data?.message ||
-                error.message ||
-                "Failed to fetch new arrivals."
-            );
-
-        }
-
+      return response.products || [];
+    } catch (error) {
+      return rejectWithValue(
+        error.response?.data?.detail ||
+          error.response?.data?.error ||
+          error.response?.data?.message ||
+          error.message ||
+          "Failed to fetch new arrivals.",
+      );
     }
-
+  },
 );
-
-
-
 
 export const fetchBestSellers = createAsyncThunk(
+  "userProduct/fetchBestSellers",
 
-    "userProduct/fetchBestSellers",
+  async (_, { dispatch, rejectWithValue }) => {
+    try {
+      const response = await apiRequest(
+        "/user/products/best-sellers/",
+        {
+          method: "GET",
+        },
+        dispatch,
+      );
 
-    async (_, { dispatch, rejectWithValue }) => {
-
-        try {
-
-            const response = await apiRequest(
-                "/user/products/best-sellers/",
-                {
-                    method: "GET"
-                },
-                dispatch
-            );
-
-            return response.products || [];
-
-        } catch (error) {
-
-            return rejectWithValue(
-                error.response?.data?.detail ||
-                error.response?.data?.error ||
-                error.response?.data?.message ||
-                error.message ||
-                "Failed to fetch best sellers."
-            );
-
-        }
-
+      return response.products || [];
+    } catch (error) {
+      return rejectWithValue(
+        error.response?.data?.detail ||
+          error.response?.data?.error ||
+          error.response?.data?.message ||
+          error.message ||
+          "Failed to fetch best sellers.",
+      );
     }
-
+  },
 );
-
-
-
-
 
 //review section
 // FETCH PRODUCT RATING SUMMARY
 
 export const fetchProductRating = createAsyncThunk(
+  "userProduct/fetchProductRating",
 
-    "userProduct/fetchProductRating",
+  async (productId, { dispatch, rejectWithValue }) => {
+    try {
+      if (!productId) {
+        return rejectWithValue("Product ID is required.");
+      }
 
-    async (productId, { dispatch, rejectWithValue }) => {
+      const response = await apiRequest(
+        `/user/products/${productId}/rating/`,
+        {
+          method: "GET",
+        },
+        dispatch,
+      );
 
-        try {
-
-            if (!productId) {
-                return rejectWithValue("Product ID is required.");
-            }
-
-            const response = await apiRequest(
-                `/user/products/${productId}/rating/`,
-                {
-                    method: "GET"
-                },
-                dispatch
-            );
-
-            return response;
-
-        } catch (error) {
-
-            return rejectWithValue(
-                error.response?.data?.detail ||
-                error.response?.data?.error ||
-                error.message ||
-                "Failed to fetch product rating."
-            );
-
-        }
-
+      return response;
+    } catch (error) {
+      return rejectWithValue(
+        error.response?.data?.detail ||
+          error.response?.data?.error ||
+          error.message ||
+          "Failed to fetch product rating.",
+      );
     }
-
+  },
 );
-
 
 // FETCH PRODUCT REVIEWS
 
 export const fetchProductReviews = createAsyncThunk(
+  "userProduct/fetchProductReviews",
 
-    "userProduct/fetchProductReviews",
+  async (
+    { productId, sortBy = "newest", page = 1, pageSize = 5 },
+    { dispatch, rejectWithValue },
+  ) => {
+    try {
+      if (!productId) {
+        return rejectWithValue("Product ID is required.");
+      }
 
-    async (
+      const params = new URLSearchParams();
+
+      params.append("sort_by", sortBy);
+      params.append("page", page);
+      params.append("page_size", pageSize);
+
+      const response = await apiRequest(
+        `/user/products/${productId}/reviews/?${params.toString()}`,
         {
-            productId,
-            sortBy = "newest",
-            page = 1,
-            pageSize = 5
+          method: "GET",
         },
-        { dispatch, rejectWithValue }
-    ) => {
+        dispatch,
+      );
 
-        try {
-
-            if (!productId) {
-                return rejectWithValue("Product ID is required.");
-            }
-
-            const params = new URLSearchParams();
-
-            params.append("sort_by", sortBy);
-            params.append("page", page);
-            params.append("page_size", pageSize);
-
-            const response = await apiRequest(
-                `/user/products/${productId}/reviews/?${params.toString()}`,
-                {
-                    method: "GET"
-                },
-                dispatch
-            );
-
-            return response;
-
-        } catch (error) {
-
-            return rejectWithValue(
-                error.response?.data?.detail ||
-                error.response?.data?.error ||
-                error.message ||
-                "Failed to fetch product reviews."
-            );
-
-        }
-
+      return response;
+    } catch (error) {
+      return rejectWithValue(
+        error.response?.data?.detail ||
+          error.response?.data?.error ||
+          error.message ||
+          "Failed to fetch product reviews.",
+      );
     }
-
+  },
 );
-
 
 // FETCH REVIEW ELIGIBILITY
 
 export const fetchReviewEligibility = createAsyncThunk(
+  "userProduct/fetchReviewEligibility",
 
-    "userProduct/fetchReviewEligibility",
+  async (productId, { dispatch, rejectWithValue }) => {
+    try {
+      if (!productId) {
+        return rejectWithValue("Product ID is required.");
+      }
 
-    async (productId, { dispatch, rejectWithValue }) => {
+      const response = await apiRequest(
+        `/user/products/${productId}/review-eligibility/`,
+        {
+          method: "GET",
+        },
+        dispatch,
+      );
 
-        try {
-
-            if (!productId) {
-                return rejectWithValue("Product ID is required.");
-            }
-
-            const response = await apiRequest(
-                `/user/products/${productId}/review-eligibility/`,
-                {
-                    method: "GET"
-                },
-                dispatch
-            );
-
-            return response;
-
-        } catch (error) {
-
-            return rejectWithValue(
-                error.response?.data?.detail ||
-                error.response?.data?.error ||
-                error.message ||
-                "Failed to check review eligibility."
-            );
-
-        }
-
+      return response;
+    } catch (error) {
+      return rejectWithValue(
+        error.response?.data?.detail ||
+          error.response?.data?.error ||
+          error.message ||
+          "Failed to check review eligibility.",
+      );
     }
-
+  },
 );
-
 
 // CREATE PRODUCT REVIEW
 
 export const createProductReview = createAsyncThunk(
+  "userProduct/createProductReview",
 
-    "userProduct/createProductReview",
+  async ({ productId, rating, review }, { dispatch, rejectWithValue }) => {
+    try {
+      if (!productId) {
+        return rejectWithValue("Product ID is required.");
+      }
 
-    async (
-        { productId, rating, review },
-        { dispatch, rejectWithValue }
-    ) => {
+      const response = await apiRequest(
+        `/user/products/${productId}/reviews/`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            rating,
+            review,
+          }),
+        },
+        dispatch,
+      );
 
-        try {
-
-            if (!productId) {
-                return rejectWithValue("Product ID is required.");
-            }
-
-           const response = await apiRequest(
-            `/user/products/${productId}/reviews/`,
-            {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                },
-                body: JSON.stringify({
-                    rating,
-                    review
-                })
-            },
-            dispatch
-        );
-
-            return response;
-
-        } catch (error) {
-
-            return rejectWithValue(
-                error.response?.data?.detail ||
-                error.response?.data?.error ||
-                error.response?.data?.message ||
-                error.message ||
-                "Failed to submit review."
-            );
-
-        }
-
+      return response;
+    } catch (error) {
+      return rejectWithValue(
+        error.response?.data?.detail ||
+          error.response?.data?.error ||
+          error.response?.data?.message ||
+          error.message ||
+          "Failed to submit review.",
+      );
     }
-
+  },
 );
-
 
 // UPDATE PRODUCT REVIEW
 
 export const updateProductReview = createAsyncThunk(
+  "userProduct/updateProductReview",
 
-    "userProduct/updateProductReview",
+  async ({ reviewId, rating, review }, { dispatch, rejectWithValue }) => {
+    try {
+      if (!reviewId) {
+        return rejectWithValue("Review ID is required.");
+      }
 
-    async (
-        { reviewId, rating, review },
-        { dispatch, rejectWithValue }
-    ) => {
-
-        try {
-
-            if (!reviewId) {
-                return rejectWithValue("Review ID is required.");
-            }
-
-           const response = await apiRequest(
-            `/user/products/reviews/${reviewId}/edit/`,
-            {
-                method: "PATCH",
-                headers: {
-                    "Content-Type": "application/json",
-                },
-                body: JSON.stringify({
-                    rating,
-                    review
-                })
-            },
-            dispatch
-        );
-            return response;
-
-        } catch (error) {
-
-            return rejectWithValue(
-                error.response?.data?.detail ||
-                error.response?.data?.error ||
-                error.response?.data?.message ||
-                error.message ||
-                "Failed to update review."
-            );
-
-        }
-
+      const response = await apiRequest(
+        `/user/products/reviews/${reviewId}/edit/`,
+        {
+          method: "PATCH",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            rating,
+            review,
+          }),
+        },
+        dispatch,
+      );
+      return response;
+    } catch (error) {
+      return rejectWithValue(
+        error.response?.data?.detail ||
+          error.response?.data?.error ||
+          error.response?.data?.message ||
+          error.message ||
+          "Failed to update review.",
+      );
     }
-
+  },
 );
-
 
 export const deleteProductReview = createAsyncThunk(
-    "userProduct/deleteProductReview",
+  "userProduct/deleteProductReview",
 
-    async (reviewId, { dispatch, rejectWithValue }) => {
+  async (reviewId, { dispatch, rejectWithValue }) => {
+    try {
+      const response = await apiRequest(
+        `/user/products/reviews/${reviewId}/delete/`,
+        {
+          method: "DELETE",
+        },
+        dispatch,
+      );
 
-        try {
-
-            const response = await apiRequest(
-                `/user/products/reviews/${reviewId}/delete/`,
-                {
-                    method: "DELETE"
-                },
-                dispatch
-            );
-
-            return response;
-
-        } catch (error) {
-
-            return rejectWithValue(
-            error.response?.data?.detail ||
-            error.response?.data?.error ||
-            error.response?.data?.message ||
-            error.message ||
-            "Failed to delete review."
-        );
-
-        }
-
+      return response;
+    } catch (error) {
+      return rejectWithValue(
+        error.response?.data?.detail ||
+          error.response?.data?.error ||
+          error.response?.data?.message ||
+          error.message ||
+          "Failed to delete review.",
+      );
     }
+  },
 );
 
-
 const initialState = {
+  products: [],
+  count: 0,
+  next: null,
+  previous: null,
+  loading: false,
+  error: null,
 
-    products: [],
-    count: 0,
-    next: null,
-    previous: null,
-    loading: false,
-    error: null,
+  // Product Detail
+  productDetail: null,
+  detailLoading: false,
+  detailError: null,
+  relatedProducts: [],
 
-    // Product Detail
-    productDetail: null,
-    detailLoading: false,
-    detailError: null,
-    relatedProducts: [],
+  // New Arrivals
+  newArrivals: [],
+  newArrivalsLoading: false,
+  newArrivalsError: null,
 
-    // New Arrivals
-    newArrivals: [],
-    newArrivalsLoading: false,
-    newArrivalsError: null,
+  // Best Sellers
+  bestSellers: [],
+  bestSellersLoading: false,
+  bestSellersError: null,
 
-    // Best Sellers
-    bestSellers: [],
-    bestSellersLoading: false,
-    bestSellersError: null,
+  // PRODUCT REVIEWS AND RATINGS
 
+  productRating: null,
+  ratingLoading: false,
+  ratingError: null,
 
-    // PRODUCT REVIEWS AND RATINGS
+  productReviews: [],
+  reviewsCount: 0,
+  reviewsNext: null,
+  reviewsPrevious: null,
+  reviewsLoading: false,
+  reviewsError: null,
 
-    productRating: null,
-    ratingLoading: false,
-    ratingError: null,
+  reviewEligibility: null,
+  eligibilityLoading: false,
+  eligibilityError: null,
 
-    productReviews: [],
-    reviewsCount: 0,
-    reviewsNext: null,
-    reviewsPrevious: null,
-    reviewsLoading: false,
-    reviewsError: null,
+  reviewSubmitLoading: false,
+  reviewSubmitError: null,
+  reviewSubmitSuccess: null,
 
-    reviewEligibility: null,
-    eligibilityLoading: false,
-    eligibilityError: null,
+  reviewUpdateLoading: false,
+  reviewUpdateError: null,
+  reviewUpdateSuccess: null,
 
-    reviewSubmitLoading: false,
-    reviewSubmitError: null,
-    reviewSubmitSuccess: null,
+  // DELETE PRODUCT REVIEW
 
-    reviewUpdateLoading: false,
-    reviewUpdateError: null,
-    reviewUpdateSuccess: null,
-
-    // DELETE PRODUCT REVIEW
-
-    reviewDeleteLoading: false,
-    reviewDeleteError: null,
-    reviewDeleteSuccess: null,
-
+  reviewDeleteLoading: false,
+  reviewDeleteError: null,
+  reviewDeleteSuccess: null,
 };
 
-
 const userProductSlice = createSlice({
+  name: "userProduct",
 
-    name: "userProduct",
+  initialState,
 
-    initialState,
-
-    reducers: {
-
-        clearUserProductError: (state) => {
-
-            state.error = null;
-
-        },
-
-        clearCategoryProducts: (state) => {
-
-            state.products = [];
-            state.count = 0;
-            state.next = null;
-            state.previous = null;
-            state.error = null;
-
-        },
-
-        clearProductDetail: (state) => {
-
-            state.productDetail = null;
-            state.detailLoading = false;
-            state.relatedProducts = [];
-            state.detailError = null;
-
-        },
-
-        clearProductDetailError: (state) => {
-
-            state.detailError = null;
-
-        },
-
-        clearProductReviews: (state) => {
-
-            state.productReviews = [];
-            state.reviewsCount = 0;
-            state.reviewsNext = null;
-            state.reviewsPrevious = null;
-            state.reviewsError = null;
-
-        },
-
-        clearReviewErrors: (state) => {
-
-            state.ratingError = null;
-            state.reviewsError = null;
-            state.eligibilityError = null;
-            state.reviewSubmitError = null;
-            state.reviewUpdateError = null;
-            state.reviewDeleteError = null;
-
-        },
-
-        clearReviewSubmitStatus: (state) => {
-
-            state.reviewSubmitError = null;
-            state.reviewSubmitSuccess = null;
-            state.reviewUpdateError = null;
-            state.reviewUpdateSuccess = null;
-            state.reviewDeleteError = null;
-            state.reviewDeleteSuccess = null;
-
-        },
-
+  reducers: {
+    clearUserProductError: (state) => {
+      state.error = null;
     },
 
+    clearCategoryProducts: (state) => {
+      state.products = [];
+      state.count = 0;
+      state.next = null;
+      state.previous = null;
+      state.error = null;
+    },
+
+    clearProductDetail: (state) => {
+      state.productDetail = null;
+      state.detailLoading = false;
+      state.relatedProducts = [];
+      state.detailError = null;
+    },
+
+    clearProductDetailError: (state) => {
+      state.detailError = null;
+    },
+
+    clearProductReviews: (state) => {
+      state.productReviews = [];
+      state.reviewsCount = 0;
+      state.reviewsNext = null;
+      state.reviewsPrevious = null;
+      state.reviewsError = null;
+    },
+
+    clearReviewErrors: (state) => {
+      state.ratingError = null;
+      state.reviewsError = null;
+      state.eligibilityError = null;
+      state.reviewSubmitError = null;
+      state.reviewUpdateError = null;
+      state.reviewDeleteError = null;
+    },
+
+    clearReviewSubmitStatus: (state) => {
+      state.reviewSubmitError = null;
+      state.reviewSubmitSuccess = null;
+      state.reviewUpdateError = null;
+      state.reviewUpdateSuccess = null;
+      state.reviewDeleteError = null;
+      state.reviewDeleteSuccess = null;
+    },
+  },
+
+  extraReducers: (builder) => {
+    builder
 
-    extraReducers: (builder) => {
+      // PENDING
+
+      .addCase(fetchCategoryProducts.pending, (state) => {
+        state.loading = true;
+
+        state.error = null;
+      })
 
-        builder
+      // SUCCESS
 
-            // PENDING
+      .addCase(fetchCategoryProducts.fulfilled, (state, action) => {
+        state.loading = false;
 
-            .addCase(fetchCategoryProducts.pending, (state) => {
+        state.products = action.payload.results || [];
+        state.count = action.payload.count || 0;
+        state.next = action.payload.next || null;
+        state.previous = action.payload.previous || null;
+      })
 
-                state.loading = true;
+      // ERROR
 
-                state.error = null;
+      .addCase(fetchCategoryProducts.rejected, (state, action) => {
+        state.loading = false;
 
-            })
+        state.error = action.payload || "Something went wrong.";
+      })
+      .addCase(fetchProductDetail.pending, (state) => {
+        state.detailLoading = true;
 
+        state.detailError = null;
 
-            // SUCCESS
+        state.productDetail = null;
+      })
 
-            .addCase(fetchCategoryProducts.fulfilled, (state, action) => {
+      .addCase(fetchProductDetail.fulfilled, (state, action) => {
+        state.detailLoading = false;
 
-                state.loading = false;
+        state.productDetail = action.payload.product;
 
-                state.products = action.payload.results || [];
-                state.count = action.payload.count || 0;
-                state.next = action.payload.next || null;
-                state.previous = action.payload.previous || null;
+        state.relatedProducts = action.payload.related_products;
+      })
 
-            })
+      .addCase(fetchProductDetail.rejected, (state, action) => {
+        state.detailLoading = false;
 
+        state.productDetail = null;
 
-            // ERROR
+        state.relatedProducts = [];
 
-            .addCase(fetchCategoryProducts.rejected, (state, action) => {
+        state.detailError =
+          action.payload || "Failed to fetch product details.";
+      })
 
-                state.loading = false;
+      // NEW ARRIVALS
 
-                state.error =
-                    action.payload || "Something went wrong.";
+      .addCase(fetchNewArrivals.pending, (state) => {
+        state.newArrivalsLoading = true;
+        state.newArrivalsError = null;
+      })
 
-            })
-            .addCase(fetchProductDetail.pending, (state) => {
+      .addCase(fetchNewArrivals.fulfilled, (state, action) => {
+        state.newArrivalsLoading = false;
+        state.newArrivals = action.payload;
+      })
 
-                state.detailLoading = true;
+      .addCase(fetchNewArrivals.rejected, (state, action) => {
+        state.newArrivalsLoading = false;
 
-                state.detailError = null;
+        state.newArrivalsError =
+          action.payload || "Failed to fetch new arrivals.";
+      })
 
-                state.productDetail = null;
+      // BEST SELLERS
 
-            })
+      .addCase(fetchBestSellers.pending, (state) => {
+        state.bestSellersLoading = true;
+        state.bestSellersError = null;
+      })
 
-            .addCase(fetchProductDetail.fulfilled, (state, action) => {
+      .addCase(fetchBestSellers.fulfilled, (state, action) => {
+        state.bestSellersLoading = false;
+        state.bestSellers = action.payload;
+      })
 
-                state.detailLoading = false;
+      .addCase(fetchBestSellers.rejected, (state, action) => {
+        state.bestSellersLoading = false;
 
-                state.productDetail = action.payload.product;
+        state.bestSellersError =
+          action.payload || "Failed to fetch best sellers.";
+      })
 
-                state.relatedProducts = action.payload.related_products;
+      // PRODUCT RATING SUMMARY
 
+      .addCase(fetchProductRating.pending, (state) => {
+        state.ratingLoading = true;
+        state.ratingError = null;
+      })
 
-            })
+      .addCase(fetchProductRating.fulfilled, (state, action) => {
+        state.ratingLoading = false;
+        state.productRating = action.payload;
+      })
 
-            .addCase(fetchProductDetail.rejected, (state, action) => {
+      .addCase(fetchProductRating.rejected, (state, action) => {
+        state.ratingLoading = false;
 
-                state.detailLoading = false;
+        state.ratingError = action.payload || "Failed to fetch product rating.";
+      })
 
-                state.productDetail = null;
+      // PRODUCT REVIEWS
 
-                state.relatedProducts = [];
+      .addCase(fetchProductReviews.pending, (state) => {
+        state.reviewsLoading = true;
+        state.reviewsError = null;
+      })
 
-                state.detailError =
-                    action.payload || "Failed to fetch product details.";
+      .addCase(fetchProductReviews.fulfilled, (state, action) => {
+        state.reviewsLoading = false;
 
-            })
-        
-            // NEW ARRIVALS
+        state.productReviews = action.payload.results || [];
+        state.reviewsCount = action.payload.count || 0;
+        state.reviewsNext = action.payload.next || null;
+        state.reviewsPrevious = action.payload.previous || null;
+      })
 
-            .addCase(fetchNewArrivals.pending, (state) => {
+      .addCase(fetchProductReviews.rejected, (state, action) => {
+        state.reviewsLoading = false;
 
-                state.newArrivalsLoading = true;
-                state.newArrivalsError = null;
+        state.reviewsError =
+          action.payload || "Failed to fetch product reviews.";
+      })
 
-            })
+      // REVIEW ELIGIBILITY
 
-            .addCase(fetchNewArrivals.fulfilled, (state, action) => {
+      .addCase(fetchReviewEligibility.pending, (state) => {
+        state.eligibilityLoading = true;
+        state.eligibilityError = null;
+      })
 
-                state.newArrivalsLoading = false;
-                state.newArrivals = action.payload;
+      .addCase(fetchReviewEligibility.fulfilled, (state, action) => {
+        state.eligibilityLoading = false;
+        state.reviewEligibility = action.payload;
+      })
 
-            })
+      .addCase(fetchReviewEligibility.rejected, (state, action) => {
+        state.eligibilityLoading = false;
 
-            .addCase(fetchNewArrivals.rejected, (state, action) => {
+        state.eligibilityError =
+          action.payload || "Failed to check review eligibility.";
+      })
 
-                state.newArrivalsLoading = false;
+      // CREATE PRODUCT REVIEW
 
-                state.newArrivalsError =
-                    action.payload || "Failed to fetch new arrivals.";
+      .addCase(createProductReview.pending, (state) => {
+        state.reviewSubmitLoading = true;
+        state.reviewSubmitError = null;
+        state.reviewSubmitSuccess = null;
+      })
 
-            })
+      .addCase(createProductReview.fulfilled, (state, action) => {
+        state.reviewSubmitLoading = false;
+        state.reviewSubmitSuccess = action.payload.message;
+      })
 
+      .addCase(createProductReview.rejected, (state, action) => {
+        state.reviewSubmitLoading = false;
 
-                        // BEST SELLERS
+        state.reviewSubmitError = action.payload || "Failed to submit review.";
+      })
 
-            .addCase(fetchBestSellers.pending, (state) => {
+      // UPDATE PRODUCT REVIEW
 
-                state.bestSellersLoading = true;
-                state.bestSellersError = null;
+      .addCase(updateProductReview.pending, (state) => {
+        state.reviewUpdateLoading = true;
+        state.reviewUpdateError = null;
+        state.reviewUpdateSuccess = null;
+      })
 
-            })
+      .addCase(updateProductReview.fulfilled, (state, action) => {
+        state.reviewUpdateLoading = false;
+        state.reviewUpdateSuccess = action.payload.message;
+      })
 
-            .addCase(fetchBestSellers.fulfilled, (state, action) => {
+      .addCase(updateProductReview.rejected, (state, action) => {
+        state.reviewUpdateLoading = false;
 
-                state.bestSellersLoading = false;
-                state.bestSellers = action.payload;
+        state.reviewUpdateError = action.payload || "Failed to update review.";
+      })
 
-            })
+      // DELETE PRODUCT REVIEW
 
-            .addCase(fetchBestSellers.rejected, (state, action) => {
+      .addCase(deleteProductReview.pending, (state) => {
+        state.reviewDeleteLoading = true;
+        state.reviewDeleteError = null;
+        state.reviewDeleteSuccess = null;
+      })
 
-                state.bestSellersLoading = false;
+      .addCase(deleteProductReview.fulfilled, (state, action) => {
+        state.reviewDeleteLoading = false;
+        state.reviewDeleteSuccess = action.payload.message;
+      })
 
-                state.bestSellersError =
-                    action.payload || "Failed to fetch best sellers.";
+      .addCase(deleteProductReview.rejected, (state, action) => {
+        state.reviewDeleteLoading = false;
 
-            })
-
-            // PRODUCT RATING SUMMARY
-
-            .addCase(fetchProductRating.pending, (state) => {
-
-                state.ratingLoading = true;
-                state.ratingError = null;
-
-            })
-
-            .addCase(fetchProductRating.fulfilled, (state, action) => {
-
-                state.ratingLoading = false;
-                state.productRating = action.payload;
-
-            })
-
-            .addCase(fetchProductRating.rejected, (state, action) => {
-
-                state.ratingLoading = false;
-
-                state.ratingError =
-                    action.payload || "Failed to fetch product rating.";
-
-            })
-
-
-            // PRODUCT REVIEWS
-
-            .addCase(fetchProductReviews.pending, (state) => {
-
-                state.reviewsLoading = true;
-                state.reviewsError = null;
-
-            })
-
-            .addCase(fetchProductReviews.fulfilled, (state, action) => {
-
-                state.reviewsLoading = false;
-
-                state.productReviews = action.payload.results || [];
-                state.reviewsCount = action.payload.count || 0;
-                state.reviewsNext = action.payload.next || null;
-                state.reviewsPrevious = action.payload.previous || null;
-
-            })
-
-            .addCase(fetchProductReviews.rejected, (state, action) => {
-
-                state.reviewsLoading = false;
-
-                state.reviewsError =
-                    action.payload || "Failed to fetch product reviews.";
-
-            })
-
-
-            // REVIEW ELIGIBILITY
-
-            .addCase(fetchReviewEligibility.pending, (state) => {
-
-                state.eligibilityLoading = true;
-                state.eligibilityError = null;
-
-            })
-
-            .addCase(fetchReviewEligibility.fulfilled, (state, action) => {
-
-                state.eligibilityLoading = false;
-                state.reviewEligibility = action.payload;
-
-            })
-
-            .addCase(fetchReviewEligibility.rejected, (state, action) => {
-
-                state.eligibilityLoading = false;
-
-                state.eligibilityError =
-                    action.payload || "Failed to check review eligibility.";
-
-            })
-
-
-            // CREATE PRODUCT REVIEW
-
-            .addCase(createProductReview.pending, (state) => {
-
-                state.reviewSubmitLoading = true;
-                state.reviewSubmitError = null;
-                state.reviewSubmitSuccess = null;
-
-            })
-
-            .addCase(createProductReview.fulfilled, (state, action) => {
-
-                state.reviewSubmitLoading = false;
-                state.reviewSubmitSuccess = action.payload.message;
-
-            })
-
-            .addCase(createProductReview.rejected, (state, action) => {
-
-                state.reviewSubmitLoading = false;
-
-                state.reviewSubmitError =
-                    action.payload || "Failed to submit review.";
-
-            })
-
-
-            // UPDATE PRODUCT REVIEW
-
-            .addCase(updateProductReview.pending, (state) => {
-
-                state.reviewUpdateLoading = true;
-                state.reviewUpdateError = null;
-                state.reviewUpdateSuccess = null;
-
-            })
-
-            .addCase(updateProductReview.fulfilled, (state, action) => {
-
-                state.reviewUpdateLoading = false;
-                state.reviewUpdateSuccess = action.payload.message;
-
-            })
-
-            .addCase(updateProductReview.rejected, (state, action) => {
-
-                state.reviewUpdateLoading = false;
-
-                state.reviewUpdateError =
-                    action.payload || "Failed to update review.";
-
-            })
-
-            // DELETE PRODUCT REVIEW
-
-            .addCase(deleteProductReview.pending, (state) => {
-
-                state.reviewDeleteLoading = true;
-                state.reviewDeleteError = null;
-                state.reviewDeleteSuccess = null;
-
-            })
-
-            .addCase(deleteProductReview.fulfilled, (state, action) => {
-
-                state.reviewDeleteLoading = false;
-                state.reviewDeleteSuccess = action.payload.message;
-
-            })
-
-            .addCase(deleteProductReview.rejected, (state, action) => {
-
-                state.reviewDeleteLoading = false;
-
-                state.reviewDeleteError =
-                    action.payload || "Failed to delete review.";
-
-            })
-
-
-
-
-
-
-    }
-
+        state.reviewDeleteError = action.payload || "Failed to delete review.";
+      });
+  },
 });
 
-
 export const {
-    clearUserProductError,
-    clearCategoryProducts,
-    clearProductDetail,
-    clearProductDetailError,
-    clearProductReviews,
-    clearReviewErrors,
-    clearReviewSubmitStatus
+  clearUserProductError,
+  clearCategoryProducts,
+  clearProductDetail,
+  clearProductDetailError,
+  clearProductReviews,
+  clearReviewErrors,
+  clearReviewSubmitStatus,
 } = userProductSlice.actions;
-
 
 export default userProductSlice.reducer;
