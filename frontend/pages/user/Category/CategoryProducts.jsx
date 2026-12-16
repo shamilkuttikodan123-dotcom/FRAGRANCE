@@ -43,7 +43,7 @@ function CategoryProducts() {
   const [showCartConfirm, setShowCartConfirm] = useState(false);
   const [selectedCartProduct, setSelectedCartProduct] = useState(null);
 
-  const [hasLoaded, setHasLoaded] = useState(false);
+  const [initialLoading, setInitialLoading] = useState(true);
 
   // FILTER STATES
 
@@ -57,7 +57,6 @@ function CategoryProducts() {
   useEffect(() => {
     if (!categoryId) return;
 
-    setHasLoaded(false);
 
     const timer = setTimeout(async () => {
       try {
@@ -73,12 +72,14 @@ function CategoryProducts() {
       } catch (error) {
         console.error("Failed to fetch category products:", error);
       } finally {
-        setHasLoaded(true);
+       setInitialLoading(false);
       }
     }, 400);
 
     return () => clearTimeout(timer);
   }, [dispatch, categoryId, search, nameSort, priceSort, page]);
+
+
 
   useEffect(() => {
     dispatch(fetchWishlist());
@@ -211,11 +212,6 @@ function CategoryProducts() {
 
   const totalPages = Math.ceil(count / 8);
 
-  // LOADING
-
-  if ((loading || !hasLoaded) && products.length === 0) {
-    return <Loading />;
-  }
 
   // ERROR
 
@@ -331,6 +327,11 @@ function CategoryProducts() {
       setProcessingWishlistId(null);
     }
   };
+    // INITIAL PAGE LOADING
+
+  if (initialLoading) {
+    return <Loading />;
+  }
 
   return (
     <section className="category-products">
@@ -391,7 +392,7 @@ function CategoryProducts() {
 
       {/* PRODUCT GRID */}
 
-      {hasLoaded && !loading && formattedProducts.length === 0 ? (
+      {!loading && formattedProducts.length === 0 ? (
         <div className="empty-category">
           <div className="empty-category-icon">
             <PackageSearch size={38} strokeWidth={1.5} />

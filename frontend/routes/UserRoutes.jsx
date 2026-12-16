@@ -37,6 +37,7 @@ import AuthLayout from "../components/Home page/AuthLayout";
 //product diaplay
 import CategoryProducts from "../pages/user/Category/CategoryProducts";
 import ProductInfo from "../pages/user/Category/ProductInfo";
+import SearchResults from "../pages/user/Category/SearchResults";
 
 import Checkout from "../pages/user/checkout/Checkout";
 import OrderSuccess from "../pages/user/checkout/OrderSuccess";
@@ -54,6 +55,7 @@ function UserRoutes() {
         <Route element={<CustomerLayout />}>
           <Route path="/" element={<LandingPage />} />
           <Route path="/category/:categoryId" element={<CategoryProducts />} />
+          <Route path="/search" element={<SearchResults />} />
 
           <Route
             path="/category/:categoryId/product/:productId"

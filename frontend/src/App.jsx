@@ -35,6 +35,7 @@ import AdminGuestRoute from "../components/AdminSection/AdminGuestRoute";
 import AdminLayout from "../components/AdminSection/AdminLayout";
 import AdminProtectedRoute from "../components/AdminSection/AdminProtectedRoute";
 
+import './App.css'
 function App() {
   return (
     <>

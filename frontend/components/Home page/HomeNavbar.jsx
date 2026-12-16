@@ -1,26 +1,44 @@
-import React, { useEffect } from "react";
-import { Link } from "react-router-dom";
+import React, { useEffect, useState } from "react";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Search, Heart, ShoppingBag, UserRound } from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
 import { fetchCart } from "../../features/user/cartSlice";
 import { fetchWishlist } from "../../features/user/wishlistSlice";
-import { fetchUserCategories } from "../../features/user/userCategorySlice";
-
+import CategoryNavbar from "./CategoryNavbar";
 import UserDropdown from "./UserDropdown";
 import "./HomeNavbar.css";
 
 function HomeNavbar() {
   const dispatch = useDispatch();
 
+
+ const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+
+  const [search, setSearch] = useState(
+    searchParams.get("q") || ""
+  );
+
+// SYNC SEARCH INPUT WITH URL
+
+useEffect(() => {
+  setSearch(searchParams.get("q") || "");
+}, [searchParams]);
+
+  const handleSearch = (event) => {
+    event.preventDefault();
+
+    const query = search.trim();
+
+    if (!query) return;
+
+    navigate(`/search?q=${encodeURIComponent(query)}`);
+  };
+
   // Authentication state
   const { isAuthenticated } = useSelector((state) => state.auth);
 
-  // Dynamic categories from Redux
-  const {
-    categories = [],
-    loading,
-    error,
-  } = useSelector((state) => state.userCategory || {});
+
 
   // Cart state
   const { cart } = useSelector((state) => state.cartItem);
@@ -35,7 +53,7 @@ function HomeNavbar() {
 
   // Fetch data when navbar loads
   useEffect(() => {
-    dispatch(fetchUserCategories());
+    // dispatch(fetchUserCategories());
 
     if (isAuthenticated) {
       dispatch(fetchCart());
@@ -43,6 +61,7 @@ function HomeNavbar() {
     }
   }, [dispatch, isAuthenticated]);
   return (
+    <>
     <nav className="navbar">
       {/* BRAND LOGO */}
 
@@ -57,8 +76,23 @@ function HomeNavbar() {
         </div>
       </Link>
 
+
+      {/* Search Bar */}
+<form className="navbar-search-form" onSubmit={handleSearch}>
+  <input
+    type="text"
+    placeholder="Search perfumes..."
+    value={search}
+    onChange={(event) => setSearch(event.target.value)}
+  />
+
+  <button type="submit" title="Search Products">
+    <Search />
+  </button>
+</form>
+
       {/* Dynamic Collection Links */}
-      <div className="collections">
+      {/* <div className="collections">
         <Link to="/">All Shop</Link>
 
         {loading && <span>Loading...</span>}
@@ -72,7 +106,8 @@ function HomeNavbar() {
           ))}
 
         {error && <span>{error}</span>}
-      </div>
+      </div> */}
+
 
       {/* Customer Icons */}
       <div className="customer-icons">
@@ -111,7 +146,13 @@ function HomeNavbar() {
           </Link>
         )}
       </div>
+
+
     </nav>
+     <CategoryNavbar />
+
+     </>
+    
   );
 }
 

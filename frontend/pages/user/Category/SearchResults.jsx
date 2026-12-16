@@ -1,0 +1,642 @@
+import React, { useEffect, useMemo, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { useNavigate, useSearchParams } from "react-router-dom";
+import { Heart, Star, ShoppingCart, PackageSearch } from "lucide-react";
+import { createPortal } from "react-dom";
+
+import {
+  fetchGlobalProducts,
+  clearGlobalProducts,
+} from "../../../features/user/userProductSlice";
+
+import {
+  fetchWishlist,
+  addToWishlist,
+  removeFromWishlist,
+} from "../../../features/user/wishlistSlice";
+
+import { addToCart, fetchCart } from "../../../features/user/cartSlice";
+
+import "./SearchResults.css";
+import Loading from "../../../components/Home page/Loading";
+import { useToast } from "../../../components/Home page/common/ToastContext";
+
+function SearchResults() {
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+
+  const search = searchParams.get("q") || "";
+
+  const { isAuthenticated } = useSelector((state) => state.auth);
+  const { showToast } = useToast();
+
+  // GLOBAL SEARCH REDUX STATE
+
+  const {
+    globalProducts,
+    globalCount,
+    globalNext,
+    globalPrevious,
+    globalLoading,
+    globalError,
+  } = useSelector((state) => state.userProduct);
+
+  // CART STATE
+
+  const { cart, loading: cartLoading } = useSelector(
+    (state) => state.cartItem,
+  );
+
+  // WISHLIST STATE
+
+  const { wishlist } = useSelector((state) => state.wishlist);
+
+  // LOCAL STATES
+
+  
+  const [page, setPage] = useState(1);
+
+  const [hasLoaded, setHasLoaded] = useState(false);
+
+  const [processingWishlistId, setProcessingWishlistId] = useState(null);
+  const [addingProductId, setAddingProductId] = useState(null);
+
+  const [showCartConfirm, setShowCartConfirm] = useState(false);
+  const [selectedCartProduct, setSelectedCartProduct] = useState(null);
+
+  // FETCH GLOBAL PRODUCTS
+
+  useEffect(() => {
+    setHasLoaded(false);
+
+    const timer = setTimeout(async () => {
+      try {
+        await dispatch(
+          fetchGlobalProducts({
+            search,
+            page,
+          }),
+        ).unwrap();
+      } catch (error) {
+        console.error("Failed to fetch global products:", error);
+      } finally {
+        setHasLoaded(true);
+      }
+    }, 400);
+
+    return () => clearTimeout(timer);
+  }, [dispatch, search,page]);
+
+  // RESET PAGE WHEN SEARCH KEYWORD CHANGES
+
+  useEffect(() => {
+    setPage(1);
+  }, [search]);
+
+  // FETCH WISHLIST
+
+  useEffect(() => {
+    dispatch(fetchWishlist());
+  }, [dispatch]);
+
+  // FETCH CART
+
+  useEffect(() => {
+    if (isAuthenticated) {
+      dispatch(fetchCart());
+    }
+  }, [dispatch, isAuthenticated]);
+
+  // CLEAR GLOBAL PRODUCTS WHEN LEAVING PAGE
+
+  useEffect(() => {
+    return () => {
+      dispatch(clearGlobalProducts());
+    };
+  }, [dispatch]);
+
+
+  // PREVIOUS PAGE
+
+  const handlePreviousPage = () => {
+    if (globalPrevious && page > 1 && !globalLoading) {
+      setPage((currentPage) => currentPage - 1);
+    }
+  };
+
+  // NEXT PAGE
+
+  const handleNextPage = () => {
+    if (globalNext && !globalLoading) {
+      setPage((currentPage) => currentPage + 1);
+    }
+  };
+
+  // FORMAT PRODUCTS
+
+  const formattedProducts = useMemo(() => {
+    return globalProducts.map((product) => {
+      // PRIMARY ACTIVE VARIANT
+
+      const primaryVariant = product.sizes?.find(
+        (size) => size.is_primary === true && size.is_active === true,
+      );
+
+      // CHECK OTHER ACTIVE VARIANTS
+
+      const hasOtherVariants = product.sizes?.some(
+        (size) => size.is_active === true && size.id !== primaryVariant?.id,
+      );
+
+      // PRIMARY IMAGE
+
+      const primaryImage = product.images?.find(
+        (image) => image.is_primary === true,
+      );
+
+      // PRICE
+
+      const price = Number(primaryVariant?.price || 0);
+
+      // DISCOUNT
+
+      const discount = Number(product.discount_percentage || 0);
+
+      // OFFER PRICE
+
+      const offerPrice = price - (price * discount) / 100;
+
+      return {
+        id: product.id,
+        categoryId: product.category,
+        name: product.product_name,
+        category: product.category_name,
+        image: primaryImage?.image_url || "",
+        size: primaryVariant?.size || "",
+        price,
+        discount,
+        offerPrice,
+        hasOtherVariants,
+        variant: primaryVariant,
+        inStock: Number(primaryVariant?.stock_quantity || 0) > 0,
+        maxPurchaseQuantity: product.max_purchase_quantity,
+        averageRating: product.average_rating,
+        totalReviews: product.total_reviews,
+      };
+    });
+  }, [globalProducts]);
+
+  // PRICE FORMAT
+
+  const formatPrice = (price) => {
+    return Number(price).toLocaleString("en-IN", {
+      maximumFractionDigits: 2,
+    });
+  };
+
+  // TOTAL PAGES
+
+  const totalPages = Math.ceil(globalCount / 8);
+
+  // LOADING
+
+  if ((globalLoading || !hasLoaded) && globalProducts.length === 0) {
+    return <Loading />;
+  }
+
+  // ERROR
+
+  if (globalError && globalProducts.length === 0) {
+    return <div className="category-message">{globalError}</div>;
+  }
+
+  // ADD TO CART CHECK
+
+  const handleAddToCart = (product) => {
+    if (!product.variant) {
+      showToast("Product variant not available.", "warning");
+      return;
+    }
+
+    if (!product.inStock) {
+      showToast("This product is out of stock.", "warning");
+      return;
+    }
+
+    // CHECK SAME PRODUCT AND SAME SIZE IN CART
+
+    const existingCartItem = cart?.items?.find(
+      (item) =>
+        Number(item.product) === Number(product.id) &&
+        Number(item.product_size) === Number(product.variant.id),
+    );
+
+    if (existingCartItem) {
+      setSelectedCartProduct({
+        ...product,
+        currentQuantity: existingCartItem.quantity,
+      });
+
+      setShowCartConfirm(true);
+      return;
+    }
+
+    performAddToCart(product);
+  };
+
+  // PERFORM ADD TO CART
+
+  const performAddToCart = async (product) => {
+    try {
+      setAddingProductId(product.id);
+
+      await dispatch(
+        addToCart({
+          product_id: product.id,
+          product_size_id: product.variant.id,
+          quantity: 1,
+        }),
+      ).unwrap();
+
+      showToast("Product added to cart successfully!", "success");
+    } catch (error) {
+      showToast(
+        typeof error === "string"
+          ? error
+          : error?.message || "Unable to add product to cart.",
+        "error",
+      );
+    } finally {
+      setAddingProductId(null);
+    }
+  };
+
+  // CONFIRM CART QUANTITY INCREASE
+
+  const handleConfirmCartIncrease = async () => {
+    if (!selectedCartProduct) return;
+
+    setShowCartConfirm(false);
+
+    await performAddToCart(selectedCartProduct);
+
+    setSelectedCartProduct(null);
+  };
+
+  // CANCEL CART CONFIRMATION
+
+  const handleCancelCartIncrease = () => {
+    setShowCartConfirm(false);
+    setSelectedCartProduct(null);
+  };
+
+  // WISHLIST TOGGLE
+
+  const handleWishlistToggle = async (product) => {
+    const productSizeId = product.variant?.id;
+
+    if (!productSizeId) {
+      showToast("Product variant not available.", "warning");
+      return;
+    }
+
+    const isAlreadyWishlisted = wishlist?.items?.some(
+      (item) => Number(item.product_size) === Number(productSizeId),
+    );
+
+    try {
+      setProcessingWishlistId(productSizeId);
+
+      if (isAlreadyWishlisted) {
+        await dispatch(removeFromWishlist(productSizeId)).unwrap();
+      } else {
+        await dispatch(addToWishlist(productSizeId)).unwrap();
+      }
+    } catch (error) {
+      showToast(
+        typeof error === "string"
+          ? error
+          : error?.message || "Unable to update wishlist.",
+        "error",
+      );
+    } finally {
+      setProcessingWishlistId(null);
+    }
+  };
+
+  return (
+    <section className="category-products">
+      {/* BREADCRUMB */}
+
+      <div className="category-breadcrumb">
+        <span onClick={() => navigate("/")}>Home</span>
+
+        <span className="breadcrumb-separator">/</span>
+
+        <span className="breadcrumb-active">Search Results</span>
+      </div>
+
+   
+      {/* ERROR MESSAGE */}
+
+      {globalError && (
+        <div className="category-message">{globalError}</div>
+      )}
+
+      {/* PRODUCT GRID */}
+
+      {hasLoaded && !globalLoading && formattedProducts.length === 0 ? (
+        <div className="empty-category">
+          <div className="empty-category-icon">
+            <PackageSearch size={38} strokeWidth={1.5} />
+          </div>
+
+          <h2>No Products Found</h2>
+
+          <p>
+            We couldn't find any products matching "{search}". Please try
+            searching with another keyword.
+          </p>
+        </div>
+      ) : (
+        <div className="category-product-grid">
+          {formattedProducts.map((product) => (
+            <article className="category-product-card" key={product.id}>
+              {/* PRODUCT IMAGE */}
+
+              <div className="category-product-image">
+                {product.image ? (
+                  <img src={product.image} alt={product.name} loading="lazy" />
+                ) : (
+                  <div className="no-product-image">No Image</div>
+                )}
+
+                {/* WISHLIST BUTTON */}
+
+                {(() => {
+                  const productSizeId = product.variant?.id;
+
+                  const isWishlisted = wishlist?.items?.some(
+                    (item) =>
+                      Number(item.product_size) === Number(productSizeId),
+                  );
+
+                  return (
+                    <button
+                      type="button"
+                      className={`wishlist-button ${
+                        isWishlisted ? "active" : ""
+                      }`}
+                      aria-label={
+                        isWishlisted
+                          ? "Remove from wishlist"
+                          : "Add to wishlist"
+                      }
+                      title={
+                        isWishlisted
+                          ? "Remove from wishlist"
+                          : "Add to wishlist"
+                      }
+                      disabled={
+                        !productSizeId ||
+                        processingWishlistId === productSizeId
+                      }
+                      onClick={() => {
+                        if (!isAuthenticated) {
+                          navigate("/login");
+                          return;
+                        }
+
+                        handleWishlistToggle(product);
+                      }}
+                    >
+                      <Heart
+                        size={20}
+                        fill={isWishlisted ? "#D4AF37" : "none"}
+                        color="#D4AF37"
+                      />
+                    </button>
+                  );
+                })()}
+
+                {!product.inStock && (
+                  <span className="out-of-stock">OUT OF STOCK</span>
+                )}
+              </div>
+
+              {/* PRODUCT DETAILS */}
+
+              <div className="category-product-details">
+                {/* CATEGORY */}
+
+                <span className="product-category">{product.category}</span>
+
+                {/* PRODUCT NAME */}
+
+                <h3>{product.name}</h3>
+
+                {/* PRODUCT RATING */}
+
+                <div className="product-rating">
+                  <div className="product-rating-stars">
+                    {[1, 2, 3, 4, 5].map((star) => (
+                      <Star
+                        key={star}
+                        size={15}
+                        fill={
+                          star <= Math.round(product.averageRating || 0)
+                            ? "#D4AF37"
+                            : "none"
+                        }
+                        color="#D4AF37"
+                      />
+                    ))}
+                  </div>
+
+                  <span className="rating-number">
+                    {Number(product.averageRating || 0).toFixed(1)}
+                  </span>
+
+                  <span className="rating-count">
+                    ({product.totalReviews || 0} reviews)
+                  </span>
+                </div>
+
+                {/* PRODUCT SIZE */}
+
+                {product.size && (
+                  <span className="product-size">{product.size} ml</span>
+                )}
+
+                {product.hasOtherVariants && (
+                  <span className="available-variants-tag">
+                    # Other Sizes Available
+                  </span>
+                )}
+
+                {/* PRICE */}
+
+                <div className="product-price">
+                  {product.discount > 0 ? (
+                    <>
+                      <span className="original-price">
+                        ₹{formatPrice(product.price)}
+                      </span>
+
+                      <span className="offer-price">
+                        ₹{formatPrice(product.offerPrice)}
+                      </span>
+
+                      <span className="discount">
+                        {product.discount}% OFF
+                      </span>
+                    </>
+                  ) : (
+                    <span className="offer-price">
+                      ₹{formatPrice(product.price)}
+                    </span>
+                  )}
+                </div>
+
+                {/* ADD TO CART */}
+
+                <button
+                  type="button"
+                  className="add-to-cart"
+                  disabled={
+                    !product.inStock ||
+                    addingProductId === product.id ||
+                    cartLoading
+                  }
+                  onClick={() => {
+                    if (!isAuthenticated) {
+                      navigate("/login");
+                      return;
+                    }
+
+                    handleAddToCart(product);
+                  }}
+                >
+                  {addingProductId === product.id ? "Adding..." : "ADD TO CART"}
+                </button>
+
+                {/* VIEW DETAILS */}
+
+                <button
+                  type="button"
+                  className="view-details"
+                  onClick={() =>
+                        navigate(`/category/${product.categoryId}/product/${product.id}`)
+                    }
+
+                >
+                  VIEW DETAILS →
+                </button>
+              </div>
+            </article>
+          ))}
+        </div>
+      )}
+
+      {/* PAGINATION */}
+
+      {globalCount > 0 && (
+        <div className="category-pagination">
+          <button
+            type="button"
+            onClick={handlePreviousPage}
+            disabled={!globalPrevious || globalLoading}
+          >
+            ← PREVIOUS
+          </button>
+
+          <span>
+            Page {page} of {totalPages}
+          </span>
+
+          <button
+            type="button"
+            onClick={handleNextPage}
+            disabled={!globalNext || globalLoading}
+          >
+            NEXT →
+          </button>
+        </div>
+      )}
+
+      {/* CART CONFIRMATION MODAL */}
+
+      {showCartConfirm &&
+        selectedCartProduct &&
+        createPortal(
+          <div className="cart-confirm-overlay">
+            <div className="cart-confirm-modal">
+              <div className="cart-confirm-icon">
+                <span>
+                  <ShoppingCart size={20} />
+                </span>
+              </div>
+
+              <span className="cart-confirm-subtitle">
+                FRAGRANCE COLLECTION
+              </span>
+
+              <h2>Increase Quantity</h2>
+
+              <p className="cart-confirm-description">
+                This product is already in your shopping bag.
+              </p>
+
+              <div className="cart-confirm-product">
+                <h3>{selectedCartProduct.name}</h3>
+                <span>{selectedCartProduct.size} ml</span>
+              </div>
+
+              <div className="cart-confirm-quantity">
+                <span>Current Quantity</span>
+                <strong>{selectedCartProduct.currentQuantity}</strong>
+              </div>
+
+              <div className="cart-confirm-quantity">
+                <span>Additional Quantity</span>
+                <strong>+1</strong>
+              </div>
+
+              <p className="cart-confirm-question">
+                Do you want to increase the quantity?
+              </p>
+
+              <div className="cart-confirm-actions">
+                <button
+                  type="button"
+                  className="cart-confirm-cancel"
+                  onClick={handleCancelCartIncrease}
+                >
+                  CANCEL
+                </button>
+
+                <button
+                  type="button"
+                  className="cart-confirm-yes"
+                  disabled={addingProductId === selectedCartProduct.id}
+                  onClick={handleConfirmCartIncrease}
+                >
+                  {addingProductId === selectedCartProduct.id
+                    ? "ADDING..."
+                    : "YES, INCREASE"}
+                </button>
+              </div>
+
+              <span className="cart-confirm-footer">
+                ELEVATE YOUR EVERYDAY EXPERIENCE
+              </span>
+            </div>
+          </div>,
+          document.body,
+        )}
+    </section>
+  );
+}
+
+export default SearchResults;

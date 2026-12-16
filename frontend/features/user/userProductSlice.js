@@ -351,6 +351,63 @@ export const deleteProductReview = createAsyncThunk(
   },
 );
 
+
+
+
+export const fetchGlobalProducts = createAsyncThunk(
+  "userProduct/fetchGlobalProducts",
+
+  async (
+    { search = "", nameSort = "", priceSort = "", page = 1 },
+    { dispatch, rejectWithValue },
+  ) => {
+    try {
+      const params = new URLSearchParams();
+
+      if (search.trim()) {
+        params.append("search", search.trim());
+      }
+
+      if (nameSort) {
+        params.append("name_sort", nameSort);
+      }
+
+      if (priceSort) {
+        params.append("price_sort", priceSort);
+      }
+
+      if (page > 1) {
+        params.append("page", page);
+      }
+
+      const queryString = params.toString();
+
+      const url = `/user/products/${
+        queryString ? `?${queryString}` : ""
+      }`;
+
+      const response = await apiRequest(
+        url,
+        {
+          method: "GET",
+        },
+        dispatch,
+      );
+
+      return response;
+
+    } catch (error) {
+      return rejectWithValue(
+        error.response?.data?.detail ||
+          error.response?.data?.error ||
+          error.message ||
+          "Failed to fetch global products.",
+      );
+    }
+  },
+);
+
+
 const initialState = {
   products: [],
   count: 0,
@@ -405,6 +462,18 @@ const initialState = {
   reviewDeleteLoading: false,
   reviewDeleteError: null,
   reviewDeleteSuccess: null,
+
+
+
+  // GLOBAL SEARCH PRODUCTS
+
+  globalProducts: [],
+  globalCount: 0,
+  globalNext: null,
+  globalPrevious: null,
+  globalLoading: false,
+  globalError: null,
+
 };
 
 const userProductSlice = createSlice({
@@ -461,6 +530,15 @@ const userProductSlice = createSlice({
       state.reviewDeleteError = null;
       state.reviewDeleteSuccess = null;
     },
+
+    clearGlobalProducts: (state) => {
+      state.globalProducts = [];
+      state.globalCount = 0;
+      state.globalNext = null;
+      state.globalPrevious = null;
+      state.globalError = null;
+    },
+
   },
 
   extraReducers: (builder) => {
@@ -672,7 +750,30 @@ const userProductSlice = createSlice({
         state.reviewDeleteLoading = false;
 
         state.reviewDeleteError = action.payload || "Failed to delete review.";
-      });
+      })
+
+
+      .addCase(fetchGlobalProducts.pending, (state) => {
+        state.globalLoading = true;
+        state.globalError = null;
+      })
+
+      .addCase(fetchGlobalProducts.fulfilled, (state, action) => {
+        state.globalLoading = false;
+
+        state.globalProducts = action.payload.results || [];
+        state.globalCount = action.payload.count || 0;
+        state.globalNext = action.payload.next || null;
+        state.globalPrevious = action.payload.previous || null;
+      })
+
+      .addCase(fetchGlobalProducts.rejected, (state, action) => {
+        state.globalLoading = false;
+
+        state.globalError =
+          action.payload || "Failed to fetch global products.";
+      })
+
   },
 });
 
@@ -684,6 +785,7 @@ export const {
   clearProductReviews,
   clearReviewErrors,
   clearReviewSubmitStatus,
+  clearGlobalProducts,
 } = userProductSlice.actions;
 
 export default userProductSlice.reducer;

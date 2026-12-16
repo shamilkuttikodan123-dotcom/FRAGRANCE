@@ -1,63 +1,88 @@
-import React, { useEffect } from "react";
-import { Link } from "react-router-dom";
-import { useDispatch, useSelector } from "react-redux";
-import { fetchUserCategories } from "../../features/user/userCategorySlice";
+
+
+
+import React, { useEffect, useState } from "react";
+import {
+  Link,
+  useNavigate,
+  useSearchParams,
+} from "react-router-dom";
+import { Search } from "lucide-react";
+import CategoryNavbar from "./CategoryNavbar";
 import "./LandingNavbar.css";
 
 function LandingNavbar() {
-  const dispatch = useDispatch();
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
 
-  const {
-    categories = [],
-    loading,
-    error,
-  } = useSelector((state) => state.userCategory || {});
+  const [search, setSearch] = useState(
+    searchParams.get("q") || ""
+  );
+
+  // SYNC SEARCH INPUT WITH URL
 
   useEffect(() => {
-    dispatch(fetchUserCategories());
-  }, [dispatch]);
+    setSearch(searchParams.get("q") || "");
+  }, [searchParams]);
+
+  // HANDLE SEARCH
+
+  const handleSearch = (event) => {
+    event.preventDefault();
+
+    const query = search.trim();
+
+    if (!query) return;
+
+    navigate(`/search?q=${encodeURIComponent(query)}`);
+  };
 
   return (
-    <nav className="navbar">
-      {/* BRAND LOGO */}
+    <>
+      <nav className="navbar">
+        {/* BRAND LOGO */}
 
-      <Link to="/" className="navbar-brand">
-        <div className="navbar-brand-icon">
-          <img src="/favicon-fragrance.png" alt="FRAGRANCE Logo" />
-        </div>
+        <Link to="/" className="navbar-brand">
+          <div className="navbar-brand-icon">
+            <img src="/favicon-fragrance.png" alt="FRAGRANCE Logo" />
+          </div>
 
-        <div className="navbar-brand-text">
-          <h2>FRAGRANCE</h2>
-          <p>LUXURY PERFUMERY</p>
-        </div>
-      </Link>
-
-      <div className="collections">
-        <Link to="/">All Shop</Link>
-
-        {loading && <span>Loading...</span>}
-
-        {!loading &&
-          !error &&
-          categories.map((category) => (
-            <Link key={category.id} to={`/category/${category.id}`}>
-              {category.category_name}
-            </Link>
-          ))}
-
-        {error && <span>{error}</span>}
-      </div>
-
-      <div className="auth-buttons">
-        <Link to="/login" className="login-btn">
-          Login
+          <div className="navbar-brand-text">
+            <h2>FRAGRANCE</h2>
+            <p>LUXURY PERFUMERY</p>
+          </div>
         </Link>
 
-        <Link to="/signup" className="signup-btn">
-          Sign Up
-        </Link>
-      </div>
-    </nav>
+        {/* SEARCH BAR */}
+
+        <form className="navbar-search-form" onSubmit={handleSearch}>
+          <input
+            type="text"
+            placeholder="Search perfumes..."
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+          />
+
+          <button type="submit" title="Search Products">
+            <Search />
+          </button>
+        </form>
+
+        {/* AUTH BUTTONS */}
+
+        <div className="auth-buttons">
+          <Link to="/login" className="login-btn">
+            Login
+          </Link>
+
+          <Link to="/signup" className="signup-btn">
+            Sign Up
+          </Link>
+        </div>
+      </nav>
+
+      <CategoryNavbar />
+    </>
   );
 }
 
