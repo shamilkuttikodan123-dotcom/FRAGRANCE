@@ -10,7 +10,7 @@ import CustomerSummary from "./CustomerSummary";
 import DashboardAnalytics from "./DashboardAnalytics";
 import BestSellingOverview from "./BestSellingOverview";
 
-import "./Dashboard.css";
+import "./DashBoard.css";
 
 const Dashboard = () => {
   const dispatch = useDispatch();
