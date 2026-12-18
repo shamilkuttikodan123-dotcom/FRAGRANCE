@@ -135,26 +135,21 @@ function Wishlist() {
   const handleAddToCart = async (product) => {
     if (!product.variant) {
       showToast("Product variant is not available.", "warning");
-
       return;
     }
 
     if (product.isProductUnavailable) {
       showToast("This product is currently unavailable.", "warning");
-
       return;
     }
 
     if (!product.inStock) {
       showToast("This variant is out of stock.", "warning");
-
       return;
     }
 
     try {
       setAddingVariantId(product.id);
-
-      // ADD THE SAME WISHLIST VARIANT TO CART
 
       await dispatch(
         addToCart({
@@ -164,23 +159,10 @@ function Wishlist() {
         }),
       ).unwrap();
 
-      // REMOVE THE SAME VARIANT FROM WISHLIST
+      // Refresh wishlist after backend removes the selected variant
+      await dispatch(fetchWishlist()).unwrap();
 
-      try {
-        await dispatch(removeFromWishlist(product.id)).unwrap();
-
-        showToast("Product added to cart successfully!", "success");
-      } catch (removeError) {
-        console.error(
-          "Wishlist removal after cart addition failed:",
-          removeError,
-        );
-
-        showToast(
-          "Added to cart successfully, but could not remove it from wishlist.",
-          "warning",
-        );
-      }
+      showToast("Product added to cart successfully!", "success");
     } catch (error) {
       console.error("Wishlist Add To Cart Error:", error);
 
@@ -200,11 +182,11 @@ function Wishlist() {
 
   // REMOVE FROM WISHLIST
 
-  const handleRemoveFromWishlist = async (productSizeId) => {
+  const handleRemoveFromWishlist = async (wishlistItemId) => {
     try {
-      setRemovingVariantId(productSizeId);
+      setRemovingVariantId(wishlistItemId);
 
-      await dispatch(removeFromWishlist(productSizeId)).unwrap();
+      await dispatch(removeFromWishlist(wishlistItemId)).unwrap();
 
       showToast("Product variant removed from wishlist!", "success");
     } catch (error) {
