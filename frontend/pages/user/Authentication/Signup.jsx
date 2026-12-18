@@ -226,13 +226,13 @@ function Signup() {
 
         <div className="google-login">
           <GoogleLogin
-            onSuccess={handleGoogleSuccess}
-            onError={handleGoogleError}
-            width={368}
-            size="large"
-            text="continue_with"
-            shape="rectangular"
-          />
+          onSuccess={handleGoogleSuccess}
+          onError={handleGoogleError}
+          width={368}
+          size="medium"
+          text="signup_with"
+          shape="rectangular"
+        />
         </div>
 
         <p className="login-link">
