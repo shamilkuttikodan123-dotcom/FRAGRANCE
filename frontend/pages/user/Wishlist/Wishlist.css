@@ -20,7 +20,7 @@
   --wishlist-transition: all 0.3s ease;
 }
 
-/* =========================================
+/* =======================================
    MAIN WISHLIST PAGE
 ========================================= */
 
@@ -330,7 +330,6 @@
 .category-product-details h3 {
   display: -webkit-box;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
 
   min-height: 48px;
   overflow: hidden;
