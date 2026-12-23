@@ -18,16 +18,16 @@
   --card-light: #242324;
   --card-hover: #292729;
 
-  --text: #e5e2e3;
-  --muted: #aaa5a0;
-  --muted-light: #89837d;
+  --text: #f2f0ed;
+  --muted: #929092;
+  --muted-light: #6e6c6e;
 
-  --border: rgba(255, 255, 255, 0.09);
-  --gold-border: rgba(212, 175, 55, 0.22);
+  --border: rgba(255, 255, 255, 0.08);
+  --gold-border: rgba(212, 175, 55, 0.2);
 
   width: 100%;
   min-height: 100vh;
-  padding: 105px 5%;
+  padding: calc(var(--navbar-offset, 106px) + 28px) 5.5% 72px;
 
   color: var(--text);
   background: var(--background);
@@ -2063,7 +2063,7 @@
 
 @media (max-width: 1100px) {
   .order-details-page {
-    padding: 75px 4%;
+    padding: calc(var(--navbar-offset, 110px) + 24px) 4% 60px;
   }
 
   .order-product-card-layout {
@@ -2101,7 +2101,7 @@
 
 @media (max-width: 768px) {
   .order-details-page {
-    padding: 65px 4%;
+    padding: calc(var(--navbar-offset, 110px) + 22px) 4% 52px;
   }
 
   .order-details-header {
@@ -2162,7 +2162,7 @@
 
 @media (max-width: 600px) {
   .order-details-page {
-    padding: 55px 15px 25px;
+    padding: calc(var(--navbar-offset, 150px) + 18px) 15px 40px;
   }
 
   .order-detail-breadcrumb {
@@ -2343,7 +2343,7 @@
 
 @media (max-width: 380px) {
   .order-details-page {
-    padding: 48px 11px 20px;
+    padding: calc(var(--navbar-offset, 142px) + 16px) 11px 32px;
   }
 
   .order-overview-grid {

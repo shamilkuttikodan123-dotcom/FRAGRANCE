@@ -131,7 +131,7 @@
 .best-selling-card-header p {
   margin: 6px 0 0;
 
-  color: #999397;
+  color: #929092;
 
   font-family: "Plus Jakarta Sans", sans-serif;
   font-size: 10px;
@@ -412,7 +412,7 @@
 
   margin: 0;
 
-  color: #e5e2e3;
+  color: #f2f0ed;
 
   font-family: "Plus Jakarta Sans", sans-serif;
   font-size: 11px;
@@ -436,7 +436,7 @@
 
   margin: 0;
 
-  color: #999397;
+  color: #929092;
 
   font-family: "Plus Jakarta Sans", sans-serif;
   font-size: 9px;
@@ -599,7 +599,7 @@
 .best-selling-category-info h4 {
   margin: 0;
 
-  color: #e5e2e3;
+  color: #f2f0ed;
 
   font-family: "Plus Jakarta Sans", sans-serif;
   font-size: 12px;
@@ -617,7 +617,7 @@
 }
 
 .best-selling-category-info span {
-  color: #999397;
+  color: #929092;
 
   font-family: "Plus Jakarta Sans", sans-serif;
   font-size: 9px;
@@ -686,7 +686,7 @@
 
   padding: 25px;
 
-  color: #999397;
+  color: #929092;
 
   background: rgba(12, 12, 12, 0.18);
 
@@ -1068,7 +1068,7 @@
 }
 
 .best-selling-pagination span {
-  color: #e5e2e3;
+  color: #f2f0ed;
   font-size: 13px;
   white-space: nowrap;
 }

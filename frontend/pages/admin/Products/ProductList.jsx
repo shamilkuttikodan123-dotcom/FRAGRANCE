@@ -6,6 +6,7 @@ import {
   fetchProducts,
   clearProductError,
 } from "../../../features/adminfeatures/productSlice";
+import GlideSelect from "../../../components/Home page/common/GlideSelect";
 import "./ProductList.css";
 function ProductList() {
   const dispatch = useDispatch();
@@ -75,10 +76,10 @@ function ProductList() {
   };
 
   // Filter change
-  const handleFilterChange = (event) => {
-    setStatus(event.target.value);
-    setCurrentPage(1);
-  };
+  const handleFilterChange = (value) => {
+  setStatus(value);
+  setCurrentPage(1);
+};
 
   // Previous page
   const handlePrevious = () => {
@@ -160,19 +161,30 @@ function ProductList() {
             )}
           </div>
 
-          <div className="product-toolbar-actions">
-            <select
-              value={status}
-              onChange={handleFilterChange}
-              className="product-filter"
-            >
-              <option value="">All Status</option>
-              <option value="Active">Active</option>
-              <option value="Inactive">Inactive</option>
-              <option value="In Stock">In Stock</option>
-              <option value="Out of Stock">Out of Stock</option>
-            </select>
-          </div>
+          <GlideSelect
+            options={[
+              { value: "", label: "All Status" },
+              { value: "Active", label: "Active" },
+              { value: "Inactive", label: "Inactive" },
+              { value: "In Stock", label: "In Stock" },
+              { value: "Out of Stock", label: "Out of Stock" },
+            ]}
+            value={status}
+            onChange={handleFilterChange}
+            ariaLabel="Filter products by status"
+            showTags={false}
+            accentColor="#D4AF37"
+            surfaceColor="#1c1b1c"
+            highlightColor="#35301f"
+            textColor="#e5e2e3"
+            size="md"
+            radius={12}
+            menuWidth={190}
+            placement="bottom"
+            align="left"
+            popDuration={200}
+            glideDuration={250}
+          />
         </div>
 
         {/* BACKEND ERROR */}

@@ -1,5 +1,5 @@
 /* =========================================================
-   FRAGRANCE — ADMIN RETURN MANAGEMENT
+   FRAGRANCE â€” ADMIN RETURN MANAGEMENT
    Premium Luxury Dark & Gold Theme
 ========================================================= */
 
@@ -11,19 +11,19 @@
   --returns-bg: #131314;
   --returns-card: #1c1b1c;
   --returns-card-hover: #242323;
-  --returns-surface: #201f20;
+  --returns-surface: #242323;
 
   --returns-gold: #d4af37;
   --returns-gold-light: #f2ca50;
   --returns-gold-soft: rgba(212, 175, 55, 0.12);
   --returns-gold-border: rgba(212, 175, 55, 0.25);
 
-  --returns-text: #e5e2e3;
-  --returns-muted: #aaa5a0;
+  --returns-text: #f2f0ed;
+  --returns-muted: #929092;
   --returns-subtle: #77716d;
 
-  --returns-border: #353333;
-  --returns-border-light: #45413b;
+  --returns-border: rgba(212, 175, 55, 0.16);
+  --returns-border-light: rgba(212, 175, 55, 0.28);
 
   --returns-green: #65c995;
   --returns-green-bg: rgba(46, 160, 105, 0.13);
@@ -193,7 +193,7 @@
 }
 
 .returns-summary-card:hover {
-  background: linear-gradient(145deg, #292725, #201f20);
+  background: linear-gradient(145deg, #292725, #242323);
 
   border-color: var(--returns-gold-border);
 
@@ -359,7 +359,7 @@
 
 .returns-filter select option,
 .returns-sort select option {
-  background: #201f20;
+  background: #242323;
   color: var(--returns-text);
 }
 
@@ -469,7 +469,7 @@
 
 .returns-table {
   width: 100%;
-  min-width: 1250px;
+  min-width: 960px;
 
   border-collapse: collapse;
 
@@ -679,7 +679,7 @@
 }
 
 /* =========================================================
-   20. RETURN STATUS BADGE — BASE
+   20. RETURN STATUS BADGE â€” BASE
 ========================================================= */
 
 .returns-status-badge {
@@ -873,7 +873,7 @@
 
   padding: 17px 22px;
 
-  background: #201f20;
+  background: #242323;
 
   border: 1px solid var(--returns-border);
   border-top: none;
@@ -965,7 +965,7 @@
 }
 
 /* =========================================================
-   31. RESPONSIVE — LARGE DESKTOP / TABLETS
+   31. RESPONSIVE â€” LARGE DESKTOP / TABLETS
 ========================================================= */
 
 @media (max-width: 1200px) {
@@ -979,7 +979,7 @@
 }
 
 /* =========================================================
-   32. RESPONSIVE — TABLETS
+   32. RESPONSIVE â€” TABLETS
 ========================================================= */
 
 @media (max-width: 768px) {
@@ -1035,7 +1035,7 @@
 }
 
 /* =========================================================
-   33. RESPONSIVE — MOBILE
+   33. RESPONSIVE â€” MOBILE
 ========================================================= */
 
 @media (max-width: 480px) {
@@ -1203,4 +1203,16 @@
 
     transition-duration: 0.01ms !important;
   }
+}
+/* GLIDE SELECT WIDTH */
+.returns-filter .glide-select,
+.returns-sort .glide-select {
+  width: 100%;
+  min-width: 0;
+}
+
+.returns-filter .glide-select__trigger,
+.returns-sort .glide-select__trigger {
+  width: 100%;
+  box-sizing: border-box;
 }

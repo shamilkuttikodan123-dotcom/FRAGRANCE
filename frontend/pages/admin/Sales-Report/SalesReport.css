@@ -2,13 +2,44 @@
    SALES REPORT PAGE
 ========================================= */
 
+@keyframes salesReportFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 .sales-report-page {
+  position: relative;
+  isolation: isolate;
   width: 100%;
   min-height: 100vh;
-  padding: 25px;
-  background: #131314;
-  color: #e5e2e3;
+  padding: 12px 6px 28px;
+  background:
+    radial-gradient(ellipse at 10% 0%, rgba(212, 175, 55, 0.055), transparent 35%),
+    radial-gradient(ellipse at 95% 30%, rgba(212, 175, 55, 0.035), transparent 32%),
+    #131314;
+  color: #f2f0ed;
   font-family: "Plus Jakarta Sans", sans-serif;
+  overflow-x: clip;
+  animation: salesReportFadeIn 0.6s ease both;
+}
+
+.sales-report-page::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(212, 175, 55, 0.018) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(212, 175, 55, 0.018) 1px, transparent 1px);
+  background-size: 55px 55px;
+  mask-image: linear-gradient(to bottom, black, transparent 75%);
 }
 
 /* =========================================
@@ -16,11 +47,25 @@
 ========================================= */
 
 .sales-report-header {
+  position: relative;
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 20px;
-  margin-bottom: 28px;
+  margin-bottom: 30px;
+  padding-bottom: 22px;
+  border-bottom: 1px solid rgba(212, 175, 55, 0.16);
+}
+
+.sales-report-header::after {
+  content: "";
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  width: 95px;
+  height: 2px;
+  background: linear-gradient(90deg, #d4af37, transparent);
+  box-shadow: 0 0 12px rgba(212, 175, 55, 0.45);
 }
 
 .sales-report-header h1 {
@@ -33,7 +78,7 @@
 
 .sales-report-header p {
   margin: 7px 0 0;
-  color: #aaa6a8;
+  color: #929092;
   font-size: 13px;
 }
 
@@ -82,11 +127,17 @@
 ========================================= */
 
 .sales-filter-section {
-  padding: 20px;
+  padding: 22px;
   margin-bottom: 28px;
   background: #1c1b1c;
-  border: 1px solid #343234;
-  border-radius: 10px;
+  border: 1px solid rgba(212, 175, 55, 0.16);
+  border-radius: 12px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+  transition: border-color 0.25s ease;
+}
+
+.sales-filter-section:hover {
+  border-color: rgba(212, 175, 55, 0.3);
 }
 
 .sales-filter-tabs {
@@ -151,7 +202,7 @@
   border-radius: 6px;
   outline: none;
   background: #131314;
-  color: #e5e2e3;
+  color: #f2f0ed;
   color-scheme: dark;
   font-family: inherit;
   font-size: 12px;
@@ -207,7 +258,7 @@
 
 .sales-section-heading p {
   margin: 6px 0 0;
-  color: #999397;
+  color: #929092;
   font-size: 12px;
 }
 
@@ -238,20 +289,87 @@
 
 /* Common Card */
 
+@keyframes salesSummaryCardEnter {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 .sales-summary-card {
   position: relative;
+  isolation: isolate;
   min-width: 0;
-  min-height: 115px;
-  padding: 19px;
+  min-height: 120px;
+  padding: 22px 21px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
   overflow: hidden;
-  background: #1c1b1c;
-  border: 1px solid #373437;
-  border-radius: 9px;
-  transition: 0.2s ease;
+  background: linear-gradient(145deg, #222122 0%, #1b1a1b 55%, #191819 100%);
+  border: 1px solid rgba(212, 175, 55, 0.13);
+  border-radius: 12px;
+  box-shadow:
+    0 5px 18px rgba(0, 0, 0, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.025);
+  animation: salesSummaryCardEnter 0.65s ease both;
+  transition:
+    transform 0.35s ease,
+    border-color 0.35s ease,
+    box-shadow 0.35s ease,
+    background 0.35s ease;
+}
+
+.sales-summary-card:nth-child(1) { animation-delay: 0.08s; }
+.sales-summary-card:nth-child(2) { animation-delay: 0.16s; }
+.sales-summary-card:nth-child(3) { animation-delay: 0.24s; }
+.sales-summary-card:nth-child(4) { animation-delay: 0.32s; }
+.sales-summary-card:nth-child(5) { animation-delay: 0.40s; }
+
+.sales-summary-card::before {
+  content: "";
+  position: absolute;
+  top: -75px;
+  right: -65px;
+  width: 155px;
+  height: 155px;
+  z-index: -1;
+  background: radial-gradient(circle, rgba(212, 175, 55, 0.105), transparent 70%);
+  opacity: 0.7;
+  transition: transform 0.45s ease, opacity 0.45s ease;
+}
+
+.sales-summary-card::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 0;
+  height: 2px;
+  background: linear-gradient(90deg, #a88625, #f2ca50, transparent);
+  transition: width 0.4s ease;
 }
 
 .sales-summary-card:hover {
-  transform: translateY(-3px);
+  transform: translateY(-6px);
+  border-color: rgba(212, 175, 55, 0.42);
+  background: linear-gradient(145deg, #272527 0%, #1e1c1e 100%);
+  box-shadow:
+    0 12px 28px rgba(0, 0, 0, 0.32),
+    0 0 22px rgba(212, 175, 55, 0.075);
+}
+
+.sales-summary-card:hover::before {
+  opacity: 1;
+  transform: scale(1.1);
+}
+
+.sales-summary-card:hover::after {
+  width: 100%;
 }
 
 .sales-summary-card p {
@@ -508,7 +626,7 @@
 
 .sales-details-table {
   width: 100%;
-  min-width: 1450px;
+  min-width: 1020px;
   border-collapse: collapse;
   text-align: left;
 }
@@ -769,4 +887,101 @@
 
 .sales-table-wrapper::-webkit-scrollbar-thumb:hover {
   background: #f2ca50;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sales-report-page,
+  .sales-export-btn,
+  .sales-report-card,
+  .sales-details-table tbody tr {
+    animation: none;
+    transition: none;
+    transform: none;
+  }
+}
+/* =========================================================
+   SALES REPORT SUMMARY CARDS
+   ORDERS.CSS MATCHING TOP GOLD LINE
+========================================================= */
+
+/* Remove vertical accent and add horizontal top line */
+
+.sales-summary-grid .sales-summary-card::before {
+  content: "" !important;
+
+  position: absolute !important;
+  z-index: 2 !important;
+
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+
+  width: 100% !important;
+  height: 2px !important;
+
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    #d4af37 25%,
+    #f2ca50 50%,
+    #d4af37 75%,
+    transparent 100%
+  ) !important;
+
+  opacity: 0.85 !important;
+
+  transform: none !important;
+  animation: none !important;
+
+  pointer-events: none;
+  transition: opacity 0.3s ease !important;
+}
+
+/* Gold top line hover */
+
+.sales-summary-grid .sales-summary-card:hover::before {
+  opacity: 1 !important;
+  transform: none !important;
+}
+
+/* Orders-style radial gold glow */
+
+.sales-summary-grid .sales-summary-card::after {
+  content: "" !important;
+
+  position: absolute !important;
+  z-index: 0 !important;
+
+  top: auto !important;
+  left: auto !important;
+  right: -35px !important;
+  bottom: -45px !important;
+
+  width: 110px !important;
+  height: 110px !important;
+
+  border-radius: 50% !important;
+
+  background: radial-gradient(
+    circle,
+    rgba(212, 175, 55, 0.12),
+    transparent 70%
+  ) !important;
+
+  opacity: 1 !important;
+  transform: none !important;
+
+  pointer-events: none;
+
+  transition:
+    transform 0.3s ease,
+    opacity 0.3s ease !important;
+}
+
+/* Radial glow hover */
+
+.sales-summary-grid .sales-summary-card:hover::after {
+  width: 110px !important;
+  transform: scale(1.25) !important;
+  opacity: 1 !important;
 }

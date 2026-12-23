@@ -3,7 +3,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import Loading from "../../../components/Home page/Loading";
 import { fetchAdminOrders } from "../../../features/adminfeatures/adminOrderSlice";
-
+import GlideSelect from "../../../components/Home page/common/GlideSelect";
 import "./Orders.css";
 
 // Order status options
@@ -188,59 +188,95 @@ function Orders() {
           <div className="orders-field">
             <label>Order Status</label>
 
-            <select
+           <GlideSelect
+              options={[
+                { value: "", label: "All Order Status" },
+                ...ORDER_STATUSES.map((status) => ({
+                  value: status,
+                  label: status,
+                })),
+              ]}
               value={orderStatus}
-              onChange={(e) => {
-                setOrderStatus(e.target.value);
+              onChange={(value) => {
+                setOrderStatus(value);
                 setPage(1);
               }}
-            >
-              <option value="">All Order Status</option>
-
-              {ORDER_STATUSES.map((status) => (
-                <option key={status} value={status}>
-                  {status}
-                </option>
-              ))}
-            </select>
+              ariaLabel="Filter by order status"
+              showTags={false}
+              accentColor="#D4AF37"
+              surfaceColor="#1c1b1c"
+              highlightColor="#35301f"
+              textColor="#e5e2e3"
+              size="md"
+              radius={12}
+              menuWidth={210}
+              placement="top"
+              align="left"
+              popDuration={200}
+              glideDuration={250}
+            />
           </div>
 
           {/* Payment Status */}
           <div className="orders-field">
             <label>Payment Status</label>
 
-            <select
-              value={paymentStatus}
-              onChange={(e) => {
-                setPaymentStatus(e.target.value);
-                setPage(1);
-              }}
-            >
-              <option value="">All Payment Status</option>
-
-              {PAYMENT_STATUSES.map((status) => (
-                <option key={status} value={status}>
-                  {status}
-                </option>
-              ))}
-            </select>
+              <GlideSelect
+                options={[
+                  { value: "", label: "All Payment Status" },
+                  ...PAYMENT_STATUSES.map((status) => ({
+                    value: status,
+                    label: status,
+                  })),
+                ]}
+                value={paymentStatus}
+                onChange={(value) => {
+                  setPaymentStatus(value);
+                  setPage(1);
+                }}
+                ariaLabel="Filter by payment status"
+                showTags={false}
+                accentColor="#D4AF37"
+                surfaceColor="#1c1b1c"
+                highlightColor="#35301f"
+                textColor="#e5e2e3"
+                size="md"
+                radius={12}
+                menuWidth={190}
+                placement="bottom"
+                align="left"
+                popDuration={200}
+                glideDuration={250}
+              />
           </div>
 
           {/* Sorting */}
           <div className="orders-field">
             <label>Sort By</label>
-
-            <select
+            <GlideSelect
+              options={[
+                { value: "-created_at", label: "Newest First" },
+                { value: "created_at", label: "Oldest First" },
+              ]}
               value={sortBy}
-              onChange={(e) => {
-                setSortBy(e.target.value);
+              onChange={(value) => {
+                setSortBy(value);
                 setPage(1);
               }}
-            >
-              <option value="-created_at">Newest First</option>
-
-              <option value="created_at">Oldest First</option>
-            </select>
+              ariaLabel="Sort orders"
+              showTags={false}
+              accentColor="#D4AF37"
+              surfaceColor="#1c1b1c"
+              highlightColor="#35301f"
+              textColor="#e5e2e3"
+              size="md"
+              radius={12}
+              menuWidth={190}
+              placement="bottom"
+              align="left"
+              popDuration={200}
+              glideDuration={250}
+            />
           </div>
         </div>
       </div>

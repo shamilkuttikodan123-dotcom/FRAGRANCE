@@ -1,88 +1,66 @@
-/* =====================================
-   ADMIN LAYOUT
-===================================== */
+/* =========================================================
+   FRAGRANCE — ADMIN LAYOUT
+   Fixed Mobile Margin Collapse & Eliminated Double Padding
+   ========================================================= */
 
 .admin-layout {
   display: flex;
-
   width: 100%;
   min-height: 100vh;
-
-  background: #131314;
-
-  color: #e5e2e3;
-
-  font-family: "Plus Jakarta Sans", sans-serif;
+  background: var(--bg-primary, #131314);
+  color: var(--text-primary, #f2f0ed);
+  font-family: var(--font-sans, "Plus Jakarta Sans", sans-serif);
+  overflow-x: clip;
 }
-
-/* =====================================
-   MAIN CONTENT
-===================================== */
 
 .admin-main-content {
   flex: 1;
-
-  width: calc(100% - 260px);
+  width: calc(100% - var(--admin-sidebar-width, 260px));
   min-width: 0;
-
   min-height: 100vh;
-
-  margin-left: 260px;
-
-  padding: 30px;
-
-  box-sizing: border-box;
-
-  background: #131314;
-
-  transition: margin-left 0.3s ease;
+  margin-left: var(--admin-sidebar-width, 260px);
+  padding: 20px 24px 36px;
+  background: var(--bg-primary, #131314);
+  transition: margin-left var(--transition-base), width var(--transition-base);
 }
-
-/* =====================================
-   PAGE CONTAINER
-===================================== */
 
 .admin-page-container {
   width: 100%;
-  max-width: 1600px;
-
-  min-height: calc(100vh - 60px);
-
+  max-width: 1520px;
+  min-width: 0;
+  min-height: calc(100vh - 56px);
   margin: 0 auto;
 }
 
-/* =====================================
-   RESPONSIVE - TABLET
-===================================== */
+/* Remove double padding on child admin pages where pages supply their own wrapper padding */
+.admin-page-container > * {
+  min-width: 0;
+}
 
-@media (max-width: 768px) {
+/* Laptop */
+@media (max-width: 1200px) {
   .admin-main-content {
-    width: calc(100% - 220px);
-
-    margin-left: 220px;
-
-    padding: 22px;
-  }
-
-  .admin-page-container {
-    min-height: calc(100vh - 44px);
+    padding: 16px 18px 32px;
   }
 }
 
-/* =====================================
-   RESPONSIVE - MOBILE
-===================================== */
-
-@media (max-width: 480px) {
+/* Tablet & Mobile — sidebar slides off-canvas, reclaim FULL width! */
+@media (max-width: 900px) {
   .admin-main-content {
-    width: calc(100% - 190px);
-
-    margin-left: 190px;
-
-    padding: 15px;
+    width: 100%;
+    margin-left: 0;
+    padding: 68px 14px 28px;
   }
 
   .admin-page-container {
-    min-height: calc(100vh - 30px);
+    min-height: calc(100vh - 96px);
+  }
+}
+
+@media (max-width: 480px) {
+  .admin-main-content {
+    width: 100%;
+    margin-left: 0;
+    padding: 66px 10px 24px;
   }
 }

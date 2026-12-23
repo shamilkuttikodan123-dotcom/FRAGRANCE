@@ -4,14 +4,15 @@
 
 .related-products-section {
   width: 100%;
-  margin-top: 50px;
-  padding: 35px 5%;
+  max-width: var(--container-max, 1400px);
+  margin: 48px auto 0;
+  padding: 36px 5.5%;
 
-  background: #131314;
-  color: #e5e2e3;
+  background: var(--bg-primary, #131314);
+  color: var(--text-primary, #f2f0ed);
 
   box-sizing: border-box;
-  overflow: visible;
+  overflow-x: clip;
 }
 
 .related-products-section * {
@@ -37,18 +38,15 @@
 
 .related-products-heading h2 {
   margin: 10px 0;
-
-  color: #e5e2e3;
-
-  font-family: "Playfair Display", serif;
+  color: var(--text-primary, #f2f0ed);
+  font-family: var(--font-serif, "Playfair Display", serif);
   font-size: 30px;
   font-weight: 600;
 }
 
 .related-products-heading p {
   margin: 0;
-
-  color: #aaa5a0;
+  color: var(--text-secondary, #929092);
   font-size: 13px;
   line-height: 1.6;
 }
@@ -75,20 +73,16 @@
 
 .related-product-card {
   min-width: 0;
-
   display: flex;
   flex-direction: column;
-
-  background: #1c1b1c;
-
-  border: 1px solid #353333;
-  border-radius: 9px;
-
+  background: var(--bg-secondary, #1c1b1c);
+  border: 1px solid rgba(212, 175, 55, 0.14);
+  border-radius: var(--radius-md, 10px);
   overflow: hidden;
-
   transition:
     transform 0.3s ease,
-    border-color 0.3s ease;
+    border-color 0.2s ease,
+    box-shadow 0.3s ease;
 }
 
 .related-product-card:hover {

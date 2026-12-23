@@ -10,25 +10,25 @@
 :root {
   --category-bg: #131314;
   --category-surface: #1c1b1c;
-  --category-card: #201f20;
-  --category-card-hover: #272526;
+  --category-card: #1c1b1c;
+  --category-card-hover: #242323;
 
   --category-gold: #d4af37;
   --category-gold-light: #f2ca50;
-  --category-gold-dark: #a88724;
+  --category-gold-dark: #a68523;
 
-  --category-text: #e5e2e3;
-  --category-muted: #aaa5a0;
-  --category-subtle: #77716d;
+  --category-text: #f2f0ed;
+  --category-muted: #929092;
+  --category-subtle: #6e6c6e;
 
-  --category-border: #353333;
+  --category-border: rgba(212, 175, 55, 0.16);
   --category-border-hover: rgba(212, 175, 55, 0.45);
 
-  --category-danger: #e45b5b;
-  --category-success: #58b887;
+  --category-danger: #e47b76;
+  --category-success: #65c995;
 
-  --category-radius: 12px;
-  --category-transition: 0.3s ease;
+  --category-radius: 10px;
+  --category-transition: 0.3s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* =========================
@@ -38,11 +38,11 @@
 .category-products {
   width: 100%;
   min-height: 70vh;
-  padding: 105px 5.5% 65px;
+  padding: calc(var(--navbar-offset, 106px) + 28px) 5.5% 72px;
   background: var(--category-bg);
   color: var(--category-text);
   font-family: "Plus Jakarta Sans", sans-serif;
-  overflow: hidden;
+  overflow-x: clip;
   animation: categoryPageEnter 0.65s ease both;
 }
 
@@ -986,7 +986,7 @@
 
 @media (max-width: 900px) {
   .category-products {
-    padding: 30px 4% 55px;
+    padding: calc(var(--navbar-offset, 110px) + 24px) 4% 56px;
   }
 
   .category-product-grid {
@@ -1027,7 +1027,7 @@
 
 @media (max-width: 576px) {
   .category-products {
-    padding: 22px 4% 45px;
+    padding: calc(var(--navbar-offset, 150px) + 20px) 4% 48px;
   }
 
   .category-breadcrumb {

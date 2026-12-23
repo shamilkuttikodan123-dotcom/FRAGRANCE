@@ -9,31 +9,31 @@
 ========================= */
 
 :root {
-  --checkout-bg: #111112;
-  --checkout-surface: #19191b;
-  --checkout-card: #1e1e20;
-  --checkout-card-hover: #242426;
+  --checkout-bg: #131314;
+  --checkout-surface: #1c1b1c;
+  --checkout-card: #1c1b1c;
+  --checkout-card-hover: #242323;
 
   --checkout-gold: #d4af37;
   --checkout-gold-light: #f2ca50;
-  --checkout-gold-dark: #a88924;
+  --checkout-gold-dark: #a68523;
 
-  --checkout-text: #f4f1eb;
-  --checkout-text-secondary: #b8b5ae;
-  --checkout-muted: #85827c;
+  --checkout-text: #f2f0ed;
+  --checkout-text-secondary: #b8b5b5;
+  --checkout-muted: #929092;
 
-  --checkout-border: rgba(212, 175, 55, 0.19);
-  --checkout-border-light: rgba(255, 255, 255, 0.09);
+  --checkout-border: rgba(212, 175, 55, 0.18);
+  --checkout-border-light: rgba(255, 255, 255, 0.08);
 
-  --checkout-success: #69c58b;
-  --checkout-danger: #e47b7b;
+  --checkout-success: #65c995;
+  --checkout-danger: #e47b76;
   --checkout-warning: #e8bd62;
 
-  --checkout-radius-sm: 8px;
-  --checkout-radius-md: 13px;
-  --checkout-radius-lg: 18px;
+  --checkout-radius-sm: 6px;
+  --checkout-radius-md: 10px;
+  --checkout-radius-lg: 14px;
 
-  --checkout-shadow: 0 12px 35px rgba(0, 0, 0, 0.25);
+  --checkout-shadow: 0 12px 35px rgba(0, 0, 0, 0.35);
 
   --checkout-transition: 0.25s ease;
 }
@@ -54,9 +54,10 @@
     var(--checkout-bg);
 
   color: var(--checkout-text);
-  padding: 35px 24px 75px;
+  padding: calc(var(--navbar-offset, 106px) + 28px) 5.5% 75px;
 
   font-family: "Plus Jakarta Sans", sans-serif;
+  overflow-x: clip;
 }
 
 .checkout-page *,
@@ -1408,7 +1409,7 @@
 
 @media (max-width: 850px) {
   .checkout-page {
-    padding: 28px 20px 55px;
+    padding: calc(var(--navbar-offset, 110px) + 24px) 20px 55px;
   }
 
   .checkout-layout {
@@ -1435,7 +1436,7 @@
 
 @media (max-width: 600px) {
   .checkout-page {
-    padding: 20px 13px 45px;
+    padding: calc(var(--navbar-offset, 150px) + 18px) 13px 45px;
   }
 
   .checkout-breadcrumb {

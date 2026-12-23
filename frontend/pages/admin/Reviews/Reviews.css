@@ -11,7 +11,7 @@
   width: 100%;
   min-height: 100vh;
   padding: 28px;
-  color: #e5e2e3;
+  color: #f2f0ed;
   background: #131314;
   font-family: "Plus Jakarta Sans", sans-serif;
   animation: reviewsPageEnter 0.55s ease both;
@@ -92,9 +92,9 @@
   position: relative;
   overflow: hidden;
   padding: 22px 23px;
-  border: 1px solid #353333;
+  border: 1px solid rgba(212, 175, 55, 0.16);
   border-radius: 12px;
-  background: linear-gradient(145deg, #201f20 0%, #191819 100%);
+  background: linear-gradient(145deg, #242323 0%, #191819 100%);
   box-shadow: 0 5px 18px rgba(0, 0, 0, 0.16);
   transition:
     transform 0.3s ease,
@@ -184,7 +184,7 @@
   left: 14px;
   color: #8d8987;
   font-size: 17px;
-  content: "⌕";
+  content: "âŒ•";
   pointer-events: none;
   transform: translateY(-55%);
 }
@@ -198,7 +198,7 @@
   border: 1px solid #403d3d;
   border-radius: 7px;
   background: #242223;
-  color: #e5e2e3;
+  color: #f2f0ed;
   font-family: inherit;
   font-size: 12px;
   transition:
@@ -224,7 +224,7 @@
 
 .reviews-filter-section select option {
   background: #242223;
-  color: #e5e2e3;
+  color: #f2f0ed;
 }
 
 .reviews-search input:hover,
@@ -364,7 +364,7 @@
 
 .reviews-table {
   width: 100%;
-  min-width: 1050px;
+  min-width: 860px;
   border-collapse: collapse;
   text-align: left;
 }

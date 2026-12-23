@@ -1,5 +1,5 @@
 /* =========================================================
-   FRAGRANCE — ADMIN PRODUCT LIST
+   FRAGRANCE â€” ADMIN PRODUCT LIST
    Premium Luxury Dark & Gold Theme
 ========================================================= */
 
@@ -11,19 +11,19 @@
   --product-bg: #131314;
   --product-card: #1c1b1c;
   --product-card-hover: #242323;
-  --product-surface: #201f20;
+  --product-surface: #242323;
 
   --product-gold: #d4af37;
   --product-gold-light: #f2ca50;
   --product-gold-soft: rgba(212, 175, 55, 0.12);
   --product-gold-border: rgba(212, 175, 55, 0.25);
 
-  --product-text: #e5e2e3;
-  --product-muted: #aaa5a0;
+  --product-text: #f2f0ed;
+  --product-muted: #929092;
   --product-subtle: #77716d;
 
-  --product-border: #353333;
-  --product-border-light: #45413b;
+  --product-border: rgba(212, 175, 55, 0.16);
+  --product-border-light: rgba(212, 175, 55, 0.28);
 
   --product-green: #65c995;
   --product-green-bg: rgba(46, 160, 105, 0.13);
@@ -43,7 +43,7 @@
 .product-list-page {
   width: 100%;
   min-height: 100vh;
-  padding: 30px 32px 45px;
+  padding: 12px 6px 28px;
 
   background: var(--product-bg);
   color: var(--product-text);
@@ -229,7 +229,7 @@
 }
 
 .product-stat-card:hover {
-  background: linear-gradient(145deg, #292725, #201f20);
+  background: linear-gradient(145deg, #292725, #242323);
 
   border-color: var(--product-gold-border);
 
@@ -450,7 +450,7 @@
 }
 
 .product-filter option {
-  background: #201f20;
+  background: #242323;
   color: var(--product-text);
 }
 
@@ -680,9 +680,9 @@
   width: 49px;
   height: 49px;
 
-  background: linear-gradient(145deg, #302d28, #201f20);
+  background: linear-gradient(145deg, #302d28, #242323);
 
-  border: 1px solid #45413b;
+  border: 1px solid rgba(212, 175, 55, 0.28);
   border-radius: 7px;
 
   overflow: hidden;
@@ -970,7 +970,7 @@
   width: 34px;
   height: 34px;
 
-  border: 3px solid #45413b;
+  border: 3px solid rgba(212, 175, 55, 0.28);
   border-top-color: var(--product-gold);
 
   border-radius: 50%;
@@ -1082,7 +1082,7 @@
 
   padding: 17px 22px;
 
-  background: #201f20;
+  background: #242323;
 
   border-top: 1px solid var(--product-border);
 }
@@ -1167,7 +1167,7 @@
 }
 
 /* =========================================================
-   37. RESPONSIVE — LARGE TABLETS
+   37. RESPONSIVE â€” LARGE TABLETS
 ========================================================= */
 
 @media (max-width: 1100px) {
@@ -1186,7 +1186,7 @@
 }
 
 /* =========================================================
-   38. RESPONSIVE — TABLETS
+   38. RESPONSIVE â€” TABLETS
 ========================================================= */
 
 @media (max-width: 768px) {
@@ -1257,7 +1257,7 @@
 }
 
 /* =========================================================
-   39. RESPONSIVE — MOBILE
+   39. RESPONSIVE â€” MOBILE
 ========================================================= */
 
 @media (max-width: 480px) {
@@ -1387,5 +1387,13 @@
 
   .product-toolbar-actions {
     gap: 7px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .product-list-page,
+  .product-list-page * {
+    animation: none;
+    transition: none;
   }
 }

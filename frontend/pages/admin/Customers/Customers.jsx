@@ -8,10 +8,11 @@ import {
 } from "../../../features/adminfeatures/customerSlice";
 
 import "./Customers.css";
-
+import GlideSelect from "../../../components/Home page/common/GlideSelect";
 function Customers() {
   const dispatch = useDispatch();
   const [searchQuery, setSearchQuery] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
 
   const [activeFilter, setActiveFilter] = useState("");
@@ -33,18 +34,27 @@ function Customers() {
 
   const [selectedCustomer, setSelectedCustomer] = useState(null);
 
-  // FETCH CUSTOMERS + SEARCH
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearch(searchQuery);
+    }, 500);
+
+    return () => clearTimeout(timer);
+  }, [searchQuery]);
+
+    // FETCH CUSTOMERS + SEARCH
   useEffect(() => {
     dispatch(
       fetchCustomers({
-        search: searchQuery,
+        search: debouncedSearch,
         page: currentPage,
         pageSize: pageSize,
         active: activeFilter,
         blocked: blockedFilter,
       }),
     );
-  }, [searchQuery, currentPage, activeFilter, blockedFilter, dispatch]);
+  }, [debouncedSearch, currentPage, activeFilter, blockedFilter, dispatch]);
 
   const handleBlock = (customer) => {
     setSelectedCustomer(customer);
@@ -60,12 +70,14 @@ function Customers() {
       setSelectedCustomer(null);
 
       await dispatch(
-        fetchCustomers({
-          search: searchQuery,
-          page: currentPage,
-          pageSize: pageSize,
-        }),
-      ).unwrap();
+      fetchCustomers({
+        search: debouncedSearch,
+        page: currentPage,
+        pageSize: pageSize,
+        active: activeFilter,
+        blocked: blockedFilter,
+      }),
+    ).unwrap();
     } catch (error) {
       console.error("Block/Unblock failed:", error);
     }
@@ -151,31 +163,59 @@ function Customers() {
       <div className="customer-filters">
         {/* ACTIVE / INACTIVE FILTER */}
 
-        <select
+        <GlideSelect
+          options={[
+            { value: "", label: "All Account Status" },
+            { value: "true", label: "Active" },
+            { value: "false", label: "Inactive" },
+          ]}
           value={activeFilter}
-          onChange={(e) => {
-            setActiveFilter(e.target.value);
+          onChange={(value) => {
+            setActiveFilter(value);
             setCurrentPage(1);
           }}
-        >
-          <option value="">All Account Status</option>
-          <option value="true">Active</option>
-          <option value="false">Inactive</option>
-        </select>
+          ariaLabel="Filter by account status"
+          showTags={false}
+          accentColor="#D4AF37"
+          surfaceColor="#1c1b1c"
+          highlightColor="#35301f"
+          textColor="#e5e2e3"
+          size="md"
+          radius={12}
+          menuWidth={190}
+          placement="bottom"
+          align="left"
+          popDuration={200}
+          glideDuration={250}
+        />
 
         {/* BLOCKED / UNBLOCKED FILTER */}
 
-        <select
+        <GlideSelect
+          options={[
+            { value: "", label: "All Block Status" },
+            { value: "true", label: "Blocked" },
+            { value: "false", label: "Not Blocked" },
+          ]}
           value={blockedFilter}
-          onChange={(e) => {
-            setBlockedFilter(e.target.value);
+          onChange={(value) => {
+            setBlockedFilter(value);
             setCurrentPage(1);
           }}
-        >
-          <option value="">All Block Status</option>
-          <option value="true">Blocked</option>
-          <option value="false">Not Blocked</option>
-        </select>
+          ariaLabel="Filter by block status"
+          showTags={false}
+          accentColor="#D4AF37"
+          surfaceColor="#1c1b1c"
+          highlightColor="#35301f"
+          textColor="#e5e2e3"
+          size="md"
+          radius={12}
+          menuWidth={190}
+          placement="bottom"
+          align="left"
+          popDuration={200}
+          glideDuration={250}
+        />
       </div>
 
       {/* CUSTOMER TABLE */}

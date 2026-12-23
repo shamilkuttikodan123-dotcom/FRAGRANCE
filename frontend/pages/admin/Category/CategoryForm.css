@@ -1,5 +1,5 @@
 /* =========================================================
-   FRAGRANCE ADMIN — CATEGORY FORM
+   FRAGRANCE ADMIN â€” CATEGORY FORM
    Premium Dark & Gold Theme
    Compatible with CategoryForm.jsx
 ========================================================= */
@@ -22,7 +22,7 @@
       transparent 36%
     ),
     linear-gradient(145deg, #222120, #191818);
-  color: #e5e2e3;
+  color: #f2f0ed;
   font-family: "Plus Jakarta Sans", sans-serif;
   box-shadow:
     0 16px 45px rgba(0, 0, 0, 0.25),
@@ -99,7 +99,7 @@
   border-radius: 7px;
   outline: none;
   background: #171718;
-  color: #e5e2e3;
+  color: #f2f0ed;
   font-family: inherit;
   font-size: 12px;
   font-weight: 450;
@@ -155,8 +155,8 @@
 }
 
 .category-form .form-group > select option {
-  background: #201f20;
-  color: #e5e2e3;
+  background: #242323;
+  color: #f2f0ed;
 }
 
 /* ---------- OFFER ENABLE / DISABLE SLIDING SWITCH ---------- */

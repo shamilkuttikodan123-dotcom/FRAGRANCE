@@ -10,25 +10,25 @@
 
 .order-success-page {
   --success-bg: #131314;
-  --success-panel: #1e1c1d;
-  --success-panel-light: #252223;
+  --success-panel: #1c1b1c;
+  --success-panel-light: #242323;
 
   --success-gold: #d4af37;
-  --success-gold-light: #f2d477;
-  --success-gold-deep: #a9872d;
+  --success-gold-light: #f2ca50;
+  --success-gold-deep: #a68523;
 
-  --success-text: #eee9e5;
-  --success-muted: #aaa29e;
-  --success-subtle: #817a77;
+  --success-text: #f2f0ed;
+  --success-muted: #929092;
+  --success-subtle: #6e6c6e;
 
   --success-border: rgba(212, 175, 55, 0.22);
-  --success-border-soft: #383233;
+  --success-border-soft: rgba(255, 255, 255, 0.08);
 
   width: 100%;
   min-height: 100vh;
 
   /* Fixed navbar height + comfortable spacing */
-  padding: 112px 24px 24px;
+  padding: calc(var(--navbar-offset, 106px) + 24px) 24px 36px;
 
   display: flex;
   align-items: center;
@@ -649,7 +649,7 @@
 
 @media (max-width: 900px) {
   .order-success-page {
-    padding: 125px 22px 25px;
+    padding: calc(var(--navbar-offset, 110px) + 24px) 22px 28px;
   }
 
   .order-success-card {
@@ -671,7 +671,7 @@
   .order-success-page {
     min-height: 100vh;
 
-    padding: 145px 17px 25px;
+    padding: calc(var(--navbar-offset, 150px) + 20px) 17px 28px;
 
     align-items: flex-start;
 
@@ -771,7 +771,7 @@
 
 @media (max-width: 380px) {
   .order-success-page {
-    padding: 140px 11px 20px;
+    padding: calc(var(--navbar-offset, 142px) + 16px) 11px 22px;
   }
 
   .order-success-card {

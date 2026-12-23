@@ -228,8 +228,8 @@ function Signup() {
           <GoogleLogin
           onSuccess={handleGoogleSuccess}
           onError={handleGoogleError}
-          width={368}
-          size="medium"
+          width="100%"
+          size="large"
           text="signup_with"
           shape="rectangular"
         />

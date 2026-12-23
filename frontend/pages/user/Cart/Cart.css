@@ -9,14 +9,14 @@
   --cart-surface-hover: #242223;
   --cart-gold: #d4af37;
   --cart-gold-light: #f2ca50;
-  --cart-text: #e5e2e3;
-  --cart-muted: #aaa5a0;
-  --cart-border: #353333;
-  --cart-danger: #df8585;
+  --cart-text: #f2f0ed;
+  --cart-muted: #929092;
+  --cart-border: rgba(212, 175, 55, 0.16);
+  --cart-danger: #e47b76;
 
   width: 100%;
   min-height: 80vh;
-  padding: 105px 6% 65px;
+  padding: calc(var(--navbar-offset, 106px) + 28px) 5.5% 72px;
 
   background: var(--cart-bg);
   color: var(--cart-text);
@@ -1178,7 +1178,7 @@
 
 @media (max-width: 900px) {
   .cart-page {
-    padding: 30px 4% 50px;
+    padding: calc(var(--navbar-offset, 110px) + 24px) 4% 56px;
   }
 
   .cart-layout {
@@ -1211,7 +1211,7 @@
 
 @media (max-width: 600px) {
   .cart-page {
-    padding: 23px 16px 40px;
+    padding: calc(var(--navbar-offset, 150px) + 20px) 16px 44px;
   }
 
   .cart-breadcrumb {

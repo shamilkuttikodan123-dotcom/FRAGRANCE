@@ -1,5 +1,5 @@
 /* =========================================================
-   FRAGRANCE — ADMIN COUPON DETAILS
+   FRAGRANCE â€” ADMIN COUPON DETAILS
    Premium Luxury Dark & Gold Theme
    Elegant | Responsive | Animated
 ========================================================= */
@@ -11,7 +11,7 @@
 :root {
   --coupon-detail-bg: #131314;
   --coupon-detail-card: #1c1b1c;
-  --coupon-detail-surface: #201f20;
+  --coupon-detail-surface: #242323;
   --coupon-detail-hover: #242323;
   --coupon-detail-input: #171617;
 
@@ -20,12 +20,12 @@
   --coupon-detail-gold-soft: rgba(212, 175, 55, 0.12);
   --coupon-detail-gold-border: rgba(212, 175, 55, 0.25);
 
-  --coupon-detail-text: #e5e2e3;
-  --coupon-detail-muted: #aaa5a0;
+  --coupon-detail-text: #f2f0ed;
+  --coupon-detail-muted: #929092;
   --coupon-detail-subtle: #77716d;
 
-  --coupon-detail-border: #353333;
-  --coupon-detail-border-light: #45413b;
+  --coupon-detail-border: rgba(212, 175, 55, 0.16);
+  --coupon-detail-border-light: rgba(212, 175, 55, 0.28);
 
   --coupon-detail-green: #65c995;
   --coupon-detail-green-bg: rgba(46, 160, 105, 0.13);
@@ -99,7 +99,7 @@
   display: flex;
   flex-direction: column;
 
-  background: linear-gradient(145deg, #201f20, #191819);
+  background: linear-gradient(145deg, #242323, #191819);
 
   border: 1px solid var(--coupon-detail-border);
   border-radius: 14px;
@@ -555,7 +555,7 @@
 }
 
 /* =========================================================
-   12. DETAIL STATUS — ACTIVE
+   12. DETAIL STATUS â€” ACTIVE
 ========================================================= */
 
 .coupon-detail-item > strong.coupon-status-active {
@@ -579,7 +579,7 @@
 }
 
 /* =========================================================
-   13. DETAIL STATUS — INACTIVE
+   13. DETAIL STATUS â€” INACTIVE
 ========================================================= */
 
 .coupon-detail-item > strong.coupon-status-inactive {
@@ -795,7 +795,7 @@
   gap: 15px;
   padding: 14px 18px;
 
-  background: #201f20;
+  background: #242323;
   border-top: 1px solid var(--coupon-detail-border);
 }
 
@@ -993,7 +993,7 @@
 
   padding: 14px 18px;
 
-  background: #201f20;
+  background: #242323;
 
   border-top: 1px solid var(--coupon-detail-border);
 }
@@ -1116,7 +1116,7 @@
 }
 
 /* =========================================================
-   31. RESPONSIVE — LARGE LAPTOP
+   31. RESPONSIVE â€” LARGE LAPTOP
 ========================================================= */
 
 @media (max-width: 1100px) {
@@ -1130,7 +1130,7 @@
 }
 
 /* =========================================================
-   32. RESPONSIVE — TABLETS
+   32. RESPONSIVE â€” TABLETS
 ========================================================= */
 
 @media (max-width: 768px) {
@@ -1190,7 +1190,7 @@
 }
 
 /* =========================================================
-   33. RESPONSIVE — MOBILE
+   33. RESPONSIVE â€” MOBILE
 ========================================================= */
 
 @media (max-width: 480px) {
@@ -1346,7 +1346,7 @@
 }
 
 /* =========================================================
-   34. RESPONSIVE — EXTRA SMALL MOBILE
+   34. RESPONSIVE â€” EXTRA SMALL MOBILE
 ========================================================= */
 
 @media (max-width: 350px) {

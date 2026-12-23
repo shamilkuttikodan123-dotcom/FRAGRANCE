@@ -10,13 +10,13 @@
 :root {
   --wishlist-bg: #131314;
   --wishlist-card: #1c1b1c;
-  --wishlist-card-light: #242223;
+  --wishlist-card-light: #242323;
   --wishlist-gold: #d4af37;
   --wishlist-gold-light: #f2ca50;
-  --wishlist-text: #e5e2e3;
-  --wishlist-muted: #aaa5a0;
-  --wishlist-border: #353333;
-  --wishlist-danger: #e57373;
+  --wishlist-text: #f2f0ed;
+  --wishlist-muted: #929092;
+  --wishlist-border: rgba(212, 175, 55, 0.16);
+  --wishlist-danger: #e47b76;
   --wishlist-transition: all 0.3s ease;
 }
 
@@ -27,10 +27,11 @@
 .category-products {
   width: 100%;
   min-height: 70vh;
-  padding: 35px 5.5% 80px;
+  padding: calc(var(--navbar-offset, 106px) + 28px) 5.5% 80px;
   background: var(--wishlist-bg);
   color: var(--wishlist-text);
   box-sizing: border-box;
+  overflow-x: clip;
 }
 
 .category-products *,
@@ -894,7 +895,7 @@
   }
 
   .category-products {
-    padding: 30px 4% 65px;
+    padding: calc(var(--navbar-offset, 110px) + 24px) 4% 65px;
   }
 
   .category-product-image {
@@ -913,7 +914,7 @@
 
 @media (max-width: 576px) {
   .category-products {
-    padding: 23px 16px 50px;
+    padding: calc(var(--navbar-offset, 150px) + 20px) 16px 50px;
   }
 
   .category-breadcrumb {

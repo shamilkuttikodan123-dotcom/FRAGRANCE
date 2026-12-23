@@ -1,5 +1,5 @@
 /* =========================================================
-   FRAGRANCE — ADMIN REFERRAL MANAGEMENT
+   FRAGRANCE â€” ADMIN REFERRAL MANAGEMENT
    Premium Luxury Dark & Gold Theme
    Elegant | Responsive | Animated
 ========================================================= */
@@ -12,7 +12,7 @@
   --referral-bg: #131314;
   --referral-card: #1c1b1c;
   --referral-card-hover: #242323;
-  --referral-surface: #201f20;
+  --referral-surface: #242323;
   --referral-input-bg: #171617;
 
   --referral-gold: #d4af37;
@@ -20,12 +20,12 @@
   --referral-gold-soft: rgba(212, 175, 55, 0.12);
   --referral-gold-border: rgba(212, 175, 55, 0.25);
 
-  --referral-text: #e5e2e3;
-  --referral-muted: #aaa5a0;
+  --referral-text: #f2f0ed;
+  --referral-muted: #929092;
   --referral-subtle: #77716d;
 
-  --referral-border: #353333;
-  --referral-border-light: #45413b;
+  --referral-border: rgba(212, 175, 55, 0.16);
+  --referral-border-light: rgba(212, 175, 55, 0.28);
 
   --referral-green: #65c995;
   --referral-green-bg: rgba(46, 160, 105, 0.13);
@@ -321,7 +321,7 @@
 /* Card hover */
 
 .referral-stat-card:hover {
-  background: linear-gradient(145deg, #292725, #201f20);
+  background: linear-gradient(145deg, #292725, #242323);
 
   border-color: var(--referral-gold);
 
@@ -491,7 +491,7 @@
 
 .referral-table {
   width: 100%;
-  min-width: 1050px;
+  min-width: 860px;
 
   table-layout: fixed;
   border-collapse: collapse;
@@ -1108,7 +1108,7 @@
 }
 
 /* =========================================================
-   23. ACCESSIBILITY — FOCUS STATES
+   23. ACCESSIBILITY â€” FOCUS STATES
 ========================================================= */
 
 .referral-page button:focus-visible,
@@ -1128,7 +1128,7 @@
 }
 
 /* =========================================================
-   24. TABLET RESPONSIVE — 1100px
+   24. TABLET RESPONSIVE â€” 1100px
 ========================================================= */
 
 @media (max-width: 1100px) {
@@ -1137,7 +1137,7 @@
   }
 
   .referral-table {
-    min-width: 1050px;
+    min-width: 860px;
   }
 
   .referral-table thead th,
@@ -1148,7 +1148,7 @@
 }
 
 /* =========================================================
-   25. SMALL LAPTOP — 900px
+   25. SMALL LAPTOP â€” 900px
 ========================================================= */
 
 @media (max-width: 900px) {
@@ -1175,7 +1175,7 @@
 }
 
 /* =========================================================
-   26. TABLET RESPONSIVE — 768px
+   26. TABLET RESPONSIVE â€” 768px
 ========================================================= */
 
 @media (max-width: 768px) {
@@ -1227,7 +1227,7 @@
   }
 
   .referral-table {
-    min-width: 1050px;
+    min-width: 860px;
   }
 
   .referral-pagination {
@@ -1240,7 +1240,7 @@
 }
 
 /* =========================================================
-   27. SMALL TABLET — 600px
+   27. SMALL TABLET â€” 600px
 ========================================================= */
 
 @media (max-width: 600px) {
@@ -1266,7 +1266,7 @@
   }
 
   .referral-table {
-    min-width: 1050px;
+    min-width: 860px;
   }
 
   .referral-pagination {
@@ -1291,7 +1291,7 @@
 }
 
 /* =========================================================
-   28. MOBILE — 480px
+   28. MOBILE â€” 480px
 ========================================================= */
 
 @media (max-width: 480px) {
@@ -1367,7 +1367,7 @@
   }
 
   .referral-table {
-    min-width: 1050px;
+    min-width: 860px;
   }
 
   .referral-table thead th {
@@ -1465,7 +1465,7 @@
 }
 
 /* =========================================================
-   29. EXTRA SMALL MOBILE — 350px
+   29. EXTRA SMALL MOBILE â€” 350px
 ========================================================= */
 
 @media (max-width: 350px) {

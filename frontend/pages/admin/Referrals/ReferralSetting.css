@@ -1,5 +1,5 @@
 /* =========================================================
-   FRAGRANCE — ADMIN REFERRAL SETTINGS
+   FRAGRANCE â€” ADMIN REFERRAL SETTINGS
    Premium Luxury Dark & Gold Theme
    Elegant | Responsive | Animated
 ========================================================= */
@@ -12,7 +12,7 @@
   --referral-bg: #131314;
   --referral-card: #1c1b1c;
   --referral-card-hover: #242323;
-  --referral-surface: #201f20;
+  --referral-surface: #242323;
   --referral-input-bg: #171617;
 
   --referral-gold: #d4af37;
@@ -20,12 +20,12 @@
   --referral-gold-soft: rgba(212, 175, 55, 0.12);
   --referral-gold-border: rgba(212, 175, 55, 0.25);
 
-  --referral-text: #e5e2e3;
-  --referral-muted: #aaa5a0;
+  --referral-text: #f2f0ed;
+  --referral-muted: #929092;
   --referral-subtle: #77716d;
 
-  --referral-border: #353333;
-  --referral-border-light: #45413b;
+  --referral-border: rgba(212, 175, 55, 0.16);
+  --referral-border-light: rgba(212, 175, 55, 0.28);
 
   --referral-green: #65c995;
   --referral-green-bg: rgba(46, 160, 105, 0.13);
@@ -985,7 +985,7 @@
 }
 
 /* =========================================================
-   27. RESPONSIVE — TABLETS
+   27. RESPONSIVE â€” TABLETS
 ========================================================= */
 
 @media (max-width: 768px) {
@@ -1015,7 +1015,7 @@
 }
 
 /* =========================================================
-   28. RESPONSIVE — SMALL TABLETS
+   28. RESPONSIVE â€” SMALL TABLETS
 ========================================================= */
 
 @media (max-width: 600px) {
@@ -1040,7 +1040,7 @@
 }
 
 /* =========================================================
-   29. RESPONSIVE — MOBILE
+   29. RESPONSIVE â€” MOBILE
 ========================================================= */
 
 @media (max-width: 480px) {

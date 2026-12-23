@@ -5,9 +5,9 @@
 .category-info-page {
   width: 100%;
   min-height: 100vh;
-  padding: 30px;
+  padding: 12px 6px 28px;
   background: #131314;
-  color: #e5e2e3;
+  color: #f2f0ed;
   box-sizing: border-box;
   font-family: "Plus Jakarta Sans", sans-serif;
 }
@@ -33,15 +33,15 @@
 
 .category-info-header p {
   margin: 0;
-  color: #aaa5a0;
+  color: #929092;
   font-size: 13px;
 }
 
 .category-info-header > button {
   padding: 11px 20px;
   background: #252321;
-  color: #e5e2e3;
-  border: 1px solid #45413b;
+  color: #f2f0ed;
+  border: 1px solid rgba(212, 175, 55, 0.28);
   border-radius: 7px;
   font-size: 13px;
   font-weight: 600;
@@ -66,7 +66,7 @@
   gap: 30px;
   padding: 28px;
   background: #1c1b1c;
-  border: 1px solid #353333;
+  border: 1px solid rgba(212, 175, 55, 0.16);
   border-radius: 12px;
   box-sizing: border-box;
 }
@@ -115,7 +115,7 @@
 
 .category-stat-card h4 {
   margin: 0 0 12px;
-  color: #aaa5a0;
+  color: #929092;
   font-size: 12px;
   font-weight: 500;
 }
@@ -165,7 +165,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #aaa5a0;
+  color: #929092;
   font-size: 14px;
   background: #252321;
 }
@@ -198,17 +198,17 @@
   align-items: start;
   gap: 15px;
   padding: 15px 0;
-  border-bottom: 1px solid #353333;
+  border-bottom: 1px solid rgba(212, 175, 55, 0.16);
 }
 
 .category-detail-row strong {
-  color: #aaa5a0;
+  color: #929092;
   font-size: 13px;
   font-weight: 600;
 }
 
 .category-detail-row > span {
-  color: #e5e2e3;
+  color: #f2f0ed;
   font-size: 13px;
   line-height: 1.7;
   overflow-wrap: anywhere;
@@ -319,7 +319,7 @@
   width: 100%;
   max-width: 430px;
   padding: 30px;
-  background: #201f20;
+  background: #242323;
   border: 1px solid #4a4230;
   border-radius: 12px;
   box-shadow: 0 15px 50px rgba(0, 0, 0, 0.55);
@@ -420,7 +420,7 @@
 ========================================= */
 
 .category-info-page > p {
-  color: #aaa5a0;
+  color: #929092;
   font-size: 14px;
 }
 
@@ -617,5 +617,13 @@
 
   .delete-popup {
     padding: 20px 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .category-info-page,
+  .category-info-page * {
+    animation: none;
+    transition: none;
   }
 }

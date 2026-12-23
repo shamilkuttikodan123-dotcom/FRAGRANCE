@@ -6,16 +6,16 @@
 .return-details-page {
   --return-bg: #131314;
   --return-card: #1c1b1c;
-  --return-card-light: #222122;
+  --return-card-light: #242323;
   --return-gold: #d4af37;
   --return-gold-light: #f2ca50;
-  --return-text: #e8e5dc;
-  --return-muted: #99958a;
+  --return-text: #f2f0ed;
+  --return-muted: #929092;
   --return-border: rgba(212, 175, 55, 0.16);
 
   width: 100%;
   min-height: 100vh;
-  padding: 105px 7% 80px;
+  padding: calc(var(--navbar-offset, 106px) + 28px) 5.5% 80px;
   background:
     radial-gradient(
       ellipse at 12% 8%,
@@ -589,7 +589,7 @@
 
 @media (max-width: 900px) {
   .return-details-page {
-    padding: 30px 5% 65px;
+    padding: calc(var(--navbar-offset, 110px) + 24px) 5% 65px;
   }
 
   .return-information-grid {
@@ -608,7 +608,7 @@
 
 @media (max-width: 600px) {
   .return-details-page {
-    padding: 23px 18px 50px;
+    padding: calc(var(--navbar-offset, 150px) + 18px) 18px 50px;
   }
 
   .return-breadcrumb {

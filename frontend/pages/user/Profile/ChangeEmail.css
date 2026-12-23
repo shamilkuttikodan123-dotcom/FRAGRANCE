@@ -9,11 +9,11 @@
   justify-content: center;
   align-items: center;
 
-  padding: 116px 20px 30px;
+  padding: calc(var(--navbar-offset, 106px) + 28px) 20px 40px;
   margin: 0;
 
-  background: #131314;
-  color: #e5e2e3;
+  background: var(--bg-primary, #131314);
+  color: var(--text-primary, #f2f0ed);
 
   box-sizing: border-box;
 }
@@ -234,7 +234,7 @@
 
 @media screen and (max-width: 768px) {
   .change-email-overlay {
-    padding: 25px 18px;
+    padding: calc(var(--navbar-offset, 110px) + 24px) 18px 36px;
   }
 
   .change-email-overlay .change-email-card {
@@ -253,7 +253,7 @@
 
 @media screen and (max-width: 600px) {
   .change-email-overlay {
-    padding: 20px 15px;
+    padding: calc(var(--navbar-offset, 150px) + 20px) 15px 32px;
   }
 
   .change-email-overlay .change-email-card {
@@ -287,7 +287,7 @@
 
 @media screen and (max-width: 360px) {
   .change-email-overlay {
-    padding: 15px 12px;
+    padding: calc(var(--navbar-offset, 142px) + 16px) 12px 28px;
   }
 
   .change-email-overlay .change-email-card {

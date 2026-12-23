@@ -4,26 +4,21 @@
 
 .product-reviews-section {
   width: 100%;
-  max-width: 1400px;
-  margin: 70px auto;
-  padding: 38px;
+  max-width: var(--container-max, 1400px);
+  margin: 56px auto;
+  padding: 36px;
 
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  column-gap: 35px;
-  row-gap: 30px;
+  column-gap: 32px;
+  row-gap: 28px;
 
-  background: linear-gradient(
-    145deg,
-    rgba(35, 33, 29, 0.98),
-    rgba(22, 21, 21, 0.99)
-  );
+  background: linear-gradient(145deg, #1f1e1f, #1c1b1c);
 
-  border: 1px solid rgba(212, 175, 55, 0.22);
-  border-radius: 18px;
+  border: 1px solid rgba(212, 175, 55, 0.2);
+  border-radius: var(--radius-lg, 14px);
 
-  box-shadow:
-    0 15px 45px rgba(0, 0, 0, 0.28),
+  box-shadow: var(--shadow-md, 0 10px 30px rgba(0, 0, 0, 0.38)),
     inset 0 1px 0 rgba(255, 255, 255, 0.025);
 
   position: relative;
@@ -63,10 +58,8 @@
 
 .reviews-heading h2 {
   margin: 0 0 8px;
-
-  color: #f2ca50;
-
-  font-family: "Playfair Display", serif;
+  color: var(--gold-highlight, #f2ca50);
+  font-family: var(--font-serif, "Playfair Display", serif);
   font-size: 30px;
   font-weight: 600;
   letter-spacing: 0.3px;
@@ -74,10 +67,8 @@
 
 .reviews-heading p {
   margin: 0;
-
-  color: #aaa5a5;
-
-  font-family: "Plus Jakarta Sans", sans-serif;
+  color: var(--text-secondary, #929092);
+  font-family: var(--font-sans, "Plus Jakarta Sans", sans-serif);
   font-size: 13px;
   line-height: 1.6;
 }

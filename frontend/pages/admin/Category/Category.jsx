@@ -8,7 +8,7 @@ import {
   clearCategoryMessage,
 } from "../../../features/adminfeatures/categorySlice";
 import "./Category.css";
-
+import GlideSelect from "../../../components/Home page/common/GlideSelect";
 function Category() {
   const dispatch = useDispatch();
   const navigate = useNavigate();
@@ -62,11 +62,10 @@ function Category() {
   };
 
   // Status Filter
-  const handleStatusChange = (e) => {
-    setStatus(e.target.value);
-    setPage(1);
-  };
-
+    const handleStatusChange = (value) => {
+      setStatus(value);
+      setPage(1);
+    };
   // Pagination
   const handlePrevious = () => {
     if (previous) {
@@ -126,11 +125,28 @@ function Category() {
         {search && <button onClick={handleClearSearch}>Clear</button>}
 
         {/* Status Filter */}
-        <select value={status} onChange={handleStatusChange}>
-          <option value="All">All Status</option>
-          <option value="Active">Active</option>
-          <option value="Inactive">Inactive</option>
-        </select>
+        <GlideSelect
+            options={[
+              { value: "All", label: "All Status" },
+              { value: "Active", label: "Active" },
+              { value: "Inactive", label: "Inactive" },
+            ]}
+            value={status}
+            onChange={handleStatusChange}
+            ariaLabel="Filter categories by status"
+            showTags={false}
+            accentColor="#D4AF37"
+            surfaceColor="#1c1b1c"
+            highlightColor="#35301f"
+            textColor="#e5e2e3"
+            size="md"
+            radius={12}
+            menuWidth={190}
+            placement="bottom"
+            align="left"
+            popDuration={200}
+            glideDuration={250}
+          />
       </div>
 
       {/* Error */}

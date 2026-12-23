@@ -7,9 +7,15 @@ function LandingPage() {
   return (
     <div>
       <HeroBanner />
-      <CategoryBanner />
-      <BestSellers />
-      <NewProducts />
+      <section id="category-banner">
+        <CategoryBanner />
+      </section>
+      <section id="best-sellers">
+        <BestSellers />
+      </section>
+      <section id="new-arrivals">
+        <NewProducts />
+      </section>
     </div>
   );
 }

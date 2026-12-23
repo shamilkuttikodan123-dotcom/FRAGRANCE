@@ -17,6 +17,8 @@ import Loading from "../../../components/Home page/Loading";
 import { useToast } from "../../../components/Home page/common/ToastContext";
 import { PackageSearch } from "lucide-react";
 import { createPortal } from "react-dom";
+import GlideSelect from "../../../components/Home page/common/GlideSelect";
+
 function CategoryProducts() {
   const { categoryId } = useParams();
 
@@ -80,6 +82,13 @@ function CategoryProducts() {
   }, [dispatch, categoryId, search, nameSort, priceSort, page]);
 
 
+  // ADD THIS NEW useEffect
+
+  useEffect(() => {
+    setInitialLoading(true);
+  }, [categoryId]);
+
+
 
   useEffect(() => {
     dispatch(fetchWishlist());
@@ -117,15 +126,13 @@ function CategoryProducts() {
 
   // NAME SORT
 
-  const handleNameSort = (event) => {
-    setNameSort(event.target.value);
+  const handleNameSort = (value) => {
+    setNameSort(value);
     setPage(1);
   };
 
-  // PRICE SORT
-
-  const handlePriceSort = (event) => {
-    setPriceSort(event.target.value);
+  const handlePriceSort = (value) => {
+    setPriceSort(value);
     setPage(1);
   };
 
@@ -361,23 +368,73 @@ function CategoryProducts() {
 
         {/* NAME SORT */}
 
-        <select value={nameSort} onChange={handleNameSort}>
+        {/* <select value={nameSort} onChange={handleNameSort}>
           <option value="">Name: Default</option>
 
           <option value="az">A to Z</option>
 
           <option value="za">Z to A</option>
-        </select>
+        </select> */}
 
         {/* PRICE SORT */}
 
-        <select value={priceSort} onChange={handlePriceSort}>
+        {/* <select value={priceSort} onChange={handlePriceSort}>
           <option value="">Price: Default</option>
 
           <option value="low">Low to High</option>
 
           <option value="high">High to Low</option>
-        </select>
+        </select> */}
+
+        {/* NAME SORT */}
+
+<GlideSelect
+  options={[
+    { value: "", label: "Name: Default" },
+    { value: "az", label: "A to Z" },
+    { value: "za", label: "Z to A" },
+  ]}
+  value={nameSort}
+  onChange={handleNameSort}
+  ariaLabel="Sort by name"
+  showTags={false}
+  accentColor="#D4AF37"
+  surfaceColor="#1c1b1c"
+  highlightColor="#35301f"
+  textColor="#e5e2e3"
+  size="md"
+  radius={12}
+  menuWidth={190}
+  placement="bottom"
+  align="left"
+  popDuration={200}
+  glideDuration={250}
+/>
+
+{/* PRICE SORT */}
+
+<GlideSelect
+  options={[
+    { value: "", label: "Price: Default" },
+    { value: "low", label: "Low to High" },
+    { value: "high", label: "High to Low" },
+  ]}
+  value={priceSort}
+  onChange={handlePriceSort}
+  ariaLabel="Sort by price"
+  showTags={false}
+  accentColor="#D4AF37"
+  surfaceColor="#1c1b1c"
+  highlightColor="#35301f"
+  textColor="#e5e2e3"
+  size="md"
+  radius={12}
+  menuWidth={190}
+  placement="bottom"
+  align="left"
+  popDuration={200}
+  glideDuration={250}
+/>
 
         {/* CLEAR FILTERS */}
 

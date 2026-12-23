@@ -7,7 +7,7 @@ import {
   ShieldCheck,
   CircleAlert,
 } from "lucide-react";
-
+import Loading from "../../../components/Home page/Loading";
 import {
   fetchWallet,
   clearWalletError,
@@ -44,6 +44,9 @@ const Wallet = () => {
   // ========================================
   // UI
   // ========================================
+  if (loading) {
+    return <Loading />;
+  }
 
   return (
     <div className="wallet-page">

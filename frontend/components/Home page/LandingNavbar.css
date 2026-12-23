@@ -1,98 +1,65 @@
-
-@import url("https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap");
-
-/* =========================================
-   FRAGRANCE - PREMIUM LANDING NAVBAR
-========================================= */
-
-:root {
-  --nav-bg: #111110;
-  --nav-bg-light: #191817;
-  --nav-gold: #d4af37;
-  --nav-gold-light: #f2ca50;
-  --nav-text: #eae6df;
-  --nav-muted: #a9a39a;
-  --nav-border: rgba(212, 175, 55, 0.17);
-  --nav-transition: all 0.35s ease;
-}
-
-* {
-  box-sizing: border-box;
-}
-
-/* =========================================
-   MAIN NAVBAR
-========================================= */
+/* =========================================================
+   FRAGRANCE — GUEST NAVBAR (LandingNavbar)
+   Fixed Top Row — Exact Height Synced With CategoryNavbar
+   ========================================================= */
 
 .navbar {
   position: fixed;
   top: 0;
   left: 0;
+  right: 0;
   width: 100%;
-  min-height: 59px;
-
+  height: var(--navbar-main-height, 64px);
   padding: 0 5.5%;
-  z-index: 1000;
+  z-index: var(--z-navbar, 1000);
 
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 30px;
+  gap: 28px;
 
-  background: linear-gradient(
-    115deg,
-    #111110,
-    #191817,
-    #111110
-  );
-
-  border: none;
-  box-shadow: none;
-
+  background: linear-gradient(115deg, #131314 0%, #1c1b1c 52%, #131314 100%);
+  border-bottom: 1px solid rgba(212, 175, 55, 0.12);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
-
-  transition: var(--nav-transition);
+  transition: background var(--transition-base), border-color var(--transition-base);
 }
 
 /* =========================================
-   NAVBAR BRAND
-========================================= */
+   BRAND LOGO
+   ========================================= */
 
 .navbar-brand {
   display: flex;
   align-items: center;
-  gap: 13px;
-
+  gap: 12px;
   text-decoration: none;
   flex-shrink: 0;
-}
-/* Logo and Auth Buttons - Vertical Alignment */
-.navbar-brand,
-.auth-buttons {
-  position: relative;
-  top: 20px;
+  position: static;
 }
 
 .navbar-brand-icon {
-  width: 42px;
-  height: 42px;
-
+  width: 40px;
+  height: 40px;
   display: flex;
   align-items: center;
   justify-content: center;
-
   flex-shrink: 0;
   overflow: hidden;
+  background: var(--bg-primary, #131314);
+  border: 1px solid rgba(212, 175, 55, 0.28);
+  border-radius: var(--radius-md, 10px);
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
 
-  background: #131314;
-  border-radius: 8px;
+.navbar-brand:hover .navbar-brand-icon {
+  border-color: var(--gold-primary, #d4af37);
+  box-shadow: 0 0 14px rgba(212, 175, 55, 0.2);
 }
 
 .navbar-brand-icon img {
   width: 100%;
   height: 100%;
-
   object-fit: contain;
   display: block;
 }
@@ -100,242 +67,201 @@
 .navbar-brand-text {
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 2px;
+  line-height: 1;
 }
 
 .navbar-brand-text h2 {
   margin: 0;
-
-  color: var(--nav-gold);
-
-  font-family: "Playfair Display", serif;
-  font-size: 21px;
+  color: var(--gold-primary, #d4af37);
+  font-family: var(--font-serif, "Playfair Display", serif);
+  font-size: 20px;
   font-weight: 600;
-
-  letter-spacing: 2px;
+  letter-spacing: 2.2px;
   white-space: nowrap;
 }
 
 .navbar-brand-text p {
   margin: 0;
-
-  color: #929092;
-
-  font-family: "Plus Jakarta Sans", sans-serif;
+  color: var(--text-secondary, #929092);
+  font-family: var(--font-sans, "Plus Jakarta Sans", sans-serif);
   font-size: 8px;
   font-weight: 600;
-
-  letter-spacing: 1.5px;
+  letter-spacing: 1.8px;
   white-space: nowrap;
 }
 
 /* =========================================
    SEARCH BAR
-========================================= */
+   ========================================= */
 
 .navbar-search-form {
   flex: 1;
   min-width: 120px;
-  max-width: 650px;
-  height: 44px;
+  max-width: 620px;
+  height: 40px;
+  margin: 0 auto;
 
   display: flex;
   align-items: stretch;
 
-  margin: 0 auto;
-
-  background: #1c1b1a;
-  border: 1px solid rgba(212, 175, 55, 0.28);
-  border-radius: 5px;
-
+  background: var(--bg-secondary, #1c1b1c);
+  border: 1px solid rgba(212, 175, 55, 0.26);
+  border-radius: var(--radius-sm, 6px);
   overflow: hidden;
-  transition: var(--nav-transition);
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
 }
 
 .navbar-search-form:focus-within {
-  border-color: var(--nav-gold);
-
-  box-shadow:
-    0 0 0 2px rgba(212, 175, 55, 0.08),
-    0 0 15px rgba(212, 175, 55, 0.08);
+  border-color: var(--gold-primary, #d4af37);
+  box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.1), 0 0 18px rgba(212, 175, 55, 0.08);
 }
 
 .navbar-search-form input {
   flex: 1;
   min-width: 0;
   height: 100%;
-
   padding: 0 16px;
-
-  background: #1c1b1a;
+  background: transparent;
   border: none;
   outline: none;
-
-  color: var(--nav-text);
-
-  font-family: "Plus Jakarta Sans", sans-serif;
+  color: var(--text-primary, #f2f0ed);
+  font-family: var(--font-sans, "Plus Jakarta Sans", sans-serif);
   font-size: 13px;
   font-weight: 500;
 }
 
 .navbar-search-form input::placeholder {
-  color: #929092;
+  color: var(--text-secondary, #929092);
   opacity: 1;
 }
 
 .navbar-search-form button {
-  width: 52px;
-  min-width: 52px;
+  width: 48px;
+  min-width: 48px;
   height: 100%;
-
   display: flex;
   align-items: center;
   justify-content: center;
-
-  background: linear-gradient(
-    135deg,
-    var(--nav-gold-light),
-    var(--nav-gold)
-  );
-
+  background: linear-gradient(135deg, var(--gold-highlight, #f2ca50), var(--gold-primary, #d4af37));
   border: none;
   border-left: 1px solid rgba(212, 175, 55, 0.2);
-
-  color: #171512;
+  color: #131314;
   cursor: pointer;
-
-  transition: var(--nav-transition);
+  transition: filter var(--transition-fast);
 }
 
 .navbar-search-form button:hover {
-  background: #f2ca50;
+  filter: brightness(1.08);
 }
 
 .navbar-search-form button svg {
-  width: 21px;
-  height: 21px;
-
+  width: 19px;
+  height: 19px;
   stroke-width: 2.2;
 }
 
 /* =========================================
    AUTH BUTTONS
-========================================= */
+   ========================================= */
 
 .auth-buttons {
   display: flex;
   align-items: center;
   justify-content: center;
-
-  gap: 12px;
+  gap: 10px;
   flex-shrink: 0;
+  position: static;
 }
 
 .login-btn,
 .signup-btn {
-  min-width: 82px;
-  height: 38px;
-
-  display: flex;
+  min-width: 84px;
+  height: 36px;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-
-  padding: 0 17px;
-
-  font-family: "Plus Jakarta Sans", sans-serif;
+  padding: 0 18px;
+  font-family: var(--font-sans, "Plus Jakarta Sans", sans-serif);
   font-size: 11px;
   font-weight: 700;
-
-  letter-spacing: 0.5px;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
   text-decoration: none;
-
-  border-radius: 4px;
-  transition: var(--nav-transition);
+  border-radius: var(--radius-sm, 6px);
+  white-space: nowrap;
+  transition: all var(--transition-fast);
 }
 
 .login-btn {
-  color: var(--nav-gold);
+  color: var(--gold-primary, #d4af37);
   background: transparent;
-
   border: 1px solid rgba(212, 175, 55, 0.45);
 }
 
 .login-btn:hover {
-  color: var(--nav-gold-light);
-  border-color: var(--nav-gold-light);
-
-  background: rgba(212, 175, 55, 0.07);
+  color: var(--gold-highlight, #f2ca50);
+  border-color: var(--gold-highlight, #f2ca50);
+  background: rgba(212, 175, 55, 0.08);
 }
 
 .signup-btn {
-  color: #171512;
-
-  background: linear-gradient(
-    135deg,
-    var(--nav-gold-light),
-    var(--nav-gold)
-  );
-
-  border: 1px solid var(--nav-gold);
+  color: #131314;
+  background: linear-gradient(135deg, var(--gold-highlight, #f2ca50), var(--gold-primary, #d4af37));
+  border: 1px solid var(--gold-primary, #d4af37);
 }
 
 .signup-btn:hover {
-  background: #f2ca50;
-  box-shadow: 0 4px 16px rgba(212, 175, 55, 0.15);
-
-  transform: translateY(-2px);
+  filter: brightness(1.08);
+  box-shadow: var(--shadow-gold, 0 6px 24px rgba(212, 175, 55, 0.18));
+  transform: translateY(-1px);
 }
 
 /* =========================================
    LARGE LAPTOP
-========================================= */
+   ========================================= */
 
 @media (max-width: 1350px) {
   .navbar {
     padding: 0 3.5%;
-    gap: 22px;
+    gap: 20px;
   }
 
   .navbar-search-form {
-    max-width: 550px;
-  }
-
-  .auth-buttons {
-    gap: 10px;
+    max-width: 520px;
   }
 }
 
 /* =========================================
    TABLET
-========================================= */
+   ========================================= */
 
 @media (max-width: 1050px) {
   .navbar {
-    min-height: 82px;
-
     padding: 0 4%;
     gap: 16px;
   }
 
   .navbar-brand {
-    gap: 9px;
+    gap: 10px;
+  }
+
+  .navbar-brand-icon {
+    width: 36px;
+    height: 36px;
   }
 
   .navbar-brand-text h2 {
     font-size: 18px;
+    letter-spacing: 1.8px;
   }
 
   .navbar-brand-text p {
     font-size: 7px;
   }
 
-  .navbar-brand-icon {
-    width: 38px;
-    height: 38px;
-  }
-
   .navbar-search-form {
-    height: 40px;
+    height: 38px;
     margin: 0;
   }
 
@@ -345,116 +271,120 @@
 
   .login-btn,
   .signup-btn {
-    min-width: 70px;
-    height: 36px;
-    padding: 0 12px;
+    min-width: 72px;
+    height: 34px;
+    padding: 0 13px;
     font-size: 10px;
   }
 }
 
 /* =========================================
    MOBILE
-========================================= */
+   ========================================= */
 
 @media (max-width: 700px) {
   .navbar {
-    min-height: auto;
-
-    padding: 12px 18px;
-
+    padding: 10px 16px;
     display: flex;
     flex-wrap: wrap;
-    gap: 12px;
+    align-content: space-between;
+    align-items: center;
+    gap: 10px 12px;
   }
 
   .navbar-brand {
     order: 1;
+    height: 38px;
   }
 
   .navbar-brand-icon {
-    width: 36px;
-    height: 36px;
+    width: 34px;
+    height: 34px;
   }
 
   .navbar-brand-text h2 {
-    font-size: 17px;
+    font-size: 16px;
     letter-spacing: 1.5px;
   }
 
   .navbar-brand-text p {
-    font-size: 7px;
-    letter-spacing: 1px;
+    font-size: 6.5px;
+    letter-spacing: 1.2px;
   }
 
   .auth-buttons {
     order: 2;
     margin-left: auto;
-    gap: 7px;
+    height: 38px;
+    gap: 6px;
   }
 
   .login-btn,
   .signup-btn {
-    min-width: 62px;
+    min-width: 60px;
     height: 32px;
     padding: 0 10px;
-    font-size: 9px;
+    font-size: 9.5px;
+    letter-spacing: 0.4px;
   }
 
   .navbar-search-form {
     order: 3;
-
     flex: 1 1 100%;
     width: 100%;
     max-width: 100%;
-
     height: 40px;
     margin: 0;
   }
 
   .navbar-search-form input {
-    font-size: 12px;
+    font-size: 12.5px;
+    padding: 0 13px;
   }
 }
 
 /* =========================================
    SMALL MOBILE
-========================================= */
+   ========================================= */
 
 @media (max-width: 380px) {
   .navbar {
-    padding: 11px 12px;
-    gap: 10px;
+    padding: 10px 12px;
+    gap: 10px 8px;
   }
 
   .navbar-brand {
+    height: 34px;
     gap: 7px;
   }
 
   .navbar-brand-icon {
-    width: 32px;
-    height: 32px;
+    width: 30px;
+    height: 30px;
+    border-radius: 7px;
   }
 
   .navbar-brand-text h2 {
-    font-size: 15px;
-    letter-spacing: 1px;
+    font-size: 14px;
+    letter-spacing: 1.1px;
   }
 
   .navbar-brand-text p {
     font-size: 6px;
-    letter-spacing: 0.8px;
+    letter-spacing: 0.9px;
   }
 
   .auth-buttons {
+    height: 34px;
     gap: 5px;
   }
 
   .login-btn,
   .signup-btn {
-    min-width: 55px;
+    min-width: 52px;
     height: 30px;
     padding: 0 8px;
-    font-size: 8px;
+    font-size: 8.5px;
   }
 
   .navbar-search-form {
@@ -462,7 +392,17 @@
   }
 
   .navbar-search-form button {
-    width: 44px;
-    min-width: 44px;
+    width: 42px;
+    min-width: 42px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .navbar,
+  .navbar-brand-icon,
+  .navbar-search-form,
+  .login-btn,
+  .signup-btn {
+    transition: none;
   }
 }

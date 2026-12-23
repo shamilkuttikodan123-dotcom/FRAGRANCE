@@ -5,12 +5,14 @@ import { Swiper, SwiperSlide } from "swiper/react";
 import { Autoplay } from "swiper/modules";
 import Loading from "../Loading";
 import Particles from "./Particles";
+import { useNavigate } from "react-router-dom";
 
 import "swiper/css";
 import "./HeroBanner.css";
 
 function HeroBanner() {
   const dispatch = useDispatch();
+  const navigate = useNavigate();
 
   const { banners, loading, error } = useSelector((state) => state.banner);
 
@@ -52,6 +54,31 @@ function HeroBanner() {
               </div>
 
               <img src={banner.image_url} alt={banner.title} />
+              <button
+                type="button"
+                className="hero-shop-now"
+                onClick={() => {
+                  document.getElementById("best-sellers")?.scrollIntoView({
+                    behavior: "smooth",
+                    block: "start",
+                  });
+                }}
+              >
+                SHOP NOW
+              </button>
+
+              <button
+                type="button"
+                className="hero-explore-btn"
+                onClick={() => {
+                  document.getElementById("category-banner")?.scrollIntoView({
+                    behavior: "smooth",
+                    block: "start",
+                  });
+                }}
+              >
+                EXPLORE COLLECTION
+              </button>
             </div>
           </SwiperSlide>
         ))}

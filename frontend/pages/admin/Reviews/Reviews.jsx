@@ -7,6 +7,7 @@ import {
   updateAdminReviewStatus,
 } from "../../../features/adminfeatures/adminReviewSlice";
 import "./Reviews.css";
+import GlideSelect from "../../../components/Home page/common/GlideSelect";
 function Reviews() {
   const dispatch = useDispatch();
 
@@ -174,57 +175,106 @@ function Reviews() {
           />
         </div>
 
-        {/* STATUS FILTER */}
-
-        <select
-          value={status}
-          onChange={(e) => handleFilterChange(setStatus, e.target.value)}
-        >
-          <option value="all">All Status</option>
-          <option value="approved">Approved</option>
-          <option value="rejected">Rejected</option>
-        </select>
+          {/* STATUS FILTER */}
+          <GlideSelect
+            options={[
+              { value: "all", label: "All Status" },
+              { value: "approved", label: "Approved" },
+              { value: "rejected", label: "Rejected" },
+            ]}
+            value={status}
+            onChange={(value) => handleFilterChange(setStatus, value)}
+            ariaLabel="Filter reviews by status"
+            showTags={false}
+            accentColor="#D4AF37"
+            surfaceColor="#1c1b1c"
+            highlightColor="#35301f"
+            textColor="#e5e2e3"
+            size="md"
+            radius={12}
+            menuWidth={190}
+            placement="bottom"
+            align="left"
+            popDuration={200}
+            glideDuration={250}
+          />
 
         {/* RATING FILTER */}
-
-        <select
+        <GlideSelect
+          options={[
+            { value: "all", label: "All Ratings" },
+            { value: "5", label: "★★★★★" },
+            { value: "4", label: "★★★★" },
+            { value: "3", label: "★★★" },
+            { value: "2", label: "★★" },
+            { value: "1", label: "★" },
+          ]}
           value={rating}
-          onChange={(e) => handleFilterChange(setRating, e.target.value)}
-        >
-          <option value="all">All Ratings</option>
-          <option value="5">★★★★★</option>
-          <option value="4">★★★★</option>
-          <option value="3">★★★</option>
-          <option value="2">★★</option>
-          <option value="1">★</option>
-        </select>
+          onChange={(value) => handleFilterChange(setRating, value)}
+          ariaLabel="Filter reviews by rating"
+          showTags={false}
+          accentColor="#D4AF37"
+          surfaceColor="#1c1b1c"
+          highlightColor="#35301f"
+          textColor="#e5e2e3"
+          size="md"
+          radius={12}
+          menuWidth={190}
+          placement="bottom"
+          align="left"
+          popDuration={200}
+          glideDuration={250}
+        />
 
         {/* DATE FILTER */}
-
-        <select
+        <GlideSelect
+          options={[
+            { value: "all", label: "All Dates" },
+            { value: "today", label: "Today" },
+            { value: "7", label: "Last 7 Days" },
+            { value: "30", label: "Last 30 Days" },
+          ]}
           value={date}
-          onChange={(e) => {
-            setDate(e.target.value);
-            setPage(1);
-          }}
-        >
-          <option value="all">All Dates</option>
-          <option value="today">Today</option>
-          <option value="7">Last 7 Days</option>
-          <option value="30">Last 30 Days</option>
-        </select>
+          onChange={(value) => handleFilterChange(setDate, value)}
+          ariaLabel="Filter reviews by date"
+          showTags={false}
+          accentColor="#D4AF37"
+          surfaceColor="#1c1b1c"
+          highlightColor="#35301f"
+          textColor="#e5e2e3"
+          size="md"
+          radius={12}
+          menuWidth={190}
+          placement="bottom"
+          align="left"
+          popDuration={200}
+          glideDuration={250}
+        />
 
         {/* SORTING */}
-
-        <select
+        <GlideSelect
+          options={[
+            { value: "newest", label: "Newest First" },
+            { value: "oldest", label: "Oldest First" },
+            { value: "highest_rating", label: "Highest Rating" },
+            { value: "lowest_rating", label: "Lowest Rating" },
+          ]}
           value={sortBy}
-          onChange={(e) => handleFilterChange(setSortBy, e.target.value)}
-        >
-          <option value="newest">Newest First</option>
-          <option value="oldest">Oldest First</option>
-          <option value="highest_rating">Highest Rating</option>
-          <option value="lowest_rating">Lowest Rating</option>
-        </select>
+          onChange={(value) => handleFilterChange(setSortBy, value)}
+          ariaLabel="Sort reviews"
+          showTags={false}
+          accentColor="#D4AF37"
+          surfaceColor="#1c1b1c"
+          highlightColor="#35301f"
+          textColor="#e5e2e3"
+          size="md"
+          radius={12}
+          menuWidth={190}
+          placement="bottom"
+          align="left"
+          popDuration={200}
+          glideDuration={250}
+        />
 
         {/* CLEAR FILTERS */}
 

@@ -104,7 +104,7 @@ function Cart() {
   };
 
   // Loading state
-  if (loading && !cart) {
+  if (loading) {
     return <Loading />;
   }
 

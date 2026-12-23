@@ -8,13 +8,13 @@
   --dash-card-light: #222122;
   --dash-gold: #d4af37;
   --dash-gold-light: #f2ca50;
-  --dash-text: #e5e2e3;
-  --dash-muted: #999397;
+  --dash-text: #f2f0ed;
+  --dash-muted: #929092;
   --dash-border: rgba(212, 175, 55, 0.15);
 
   width: 100%;
   min-height: 100vh;
-  padding: 32px;
+  padding: 12px 6px 28px;
   background:
     radial-gradient(
       ellipse at 10% 0%,

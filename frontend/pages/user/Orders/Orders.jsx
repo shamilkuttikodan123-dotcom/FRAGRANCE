@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
-
+import Loading from "../../../components/Home page/Loading";
 import {
   fetchUserOrders,
   clearOrderError,
@@ -9,7 +9,7 @@ import {
 import { useToast } from "../../../components/Home page/common/ToastContext";
 import "./Orders.css";
 import { Package } from "lucide-react";
-
+import GlideSelect from "../../../components/Home page/common/GlideSelect";
 // =========================================
 // 1. ORDER STATUS OPTIONS
 // =========================================
@@ -119,6 +119,7 @@ const Orders = () => {
   const [search, setSearch] = useState("");
 
   const [activeStatus, setActiveStatus] = useState("All");
+  const [hasFetchedOrders, setHasFetchedOrders] = useState(false);
 
   const [page, setPage] = useState(1);
 
@@ -127,7 +128,7 @@ const Orders = () => {
   // -------------------------------------
 
   useEffect(() => {
-    const timer = setTimeout(() => {
+    const timer = setTimeout(async () => {
       const params = {
         page,
         page_size: 5,
@@ -141,11 +142,13 @@ const Orders = () => {
         params.order_status = activeStatus;
       }
 
-      dispatch(fetchUserOrders(params))
-        .unwrap()
-        .catch((error) => {
-          showToast(getErrorMessage(error), "error");
-        });
+      try {
+        await dispatch(fetchUserOrders(params)).unwrap();
+      } catch (error) {
+        showToast(getErrorMessage(error), "error");
+      } finally {
+        setHasFetchedOrders(true);
+      }
     }, 400);
 
     return () => clearTimeout(timer);
@@ -233,6 +236,10 @@ const Orders = () => {
   // RENDER
   // =====================================
 
+  if (loading || !hasFetchedOrders) {
+    return <Loading />;
+  }
+
   return (
     <div className="orders-page">
       {/* =========================================
@@ -291,19 +298,30 @@ const Orders = () => {
         {/* STATUS FILTER */}
 
         <div className="orders-filter">
-          <span>Filter:</span>
+            <span>Filter:</span>
 
-          <select
-            value={activeStatus}
-            onChange={(e) => handleStatusFilter(e.target.value)}
-          >
-            {statusOptions.map((status) => (
-              <option key={status} value={status}>
-                {status === "All" ? "All Orders" : status}
-              </option>
-            ))}
-          </select>
-        </div>
+            <GlideSelect
+              options={statusOptions.map((status) => ({
+                value: status,
+                label: status === "All" ? "All Orders" : status,
+              }))}
+              value={activeStatus}
+              onChange={handleStatusFilter}
+              ariaLabel="Filter orders by status"
+              showTags={false}
+              accentColor="#D4AF37"
+              surfaceColor="#1c1b1c"
+              highlightColor="#35301f"
+              textColor="#e5e2e3"
+              size="md"
+              radius={9}
+              menuWidth={220}
+              placement="top"
+              align="right"
+              popDuration={200}
+              glideDuration={250}
+            />
+          </div>
       </div>
 
       {/* =================================

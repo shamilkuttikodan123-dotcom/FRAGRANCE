@@ -1,7 +1,7 @@
 body,
 .app,
 .app-content {
-  background: #131314;
-  color: #ffffff;
+  background: var(--bg-primary, #131314);
+  color: var(--text-primary, #f2f0ed);
+  font-family: var(--font-sans, "Plus Jakarta Sans", sans-serif);
 }
-

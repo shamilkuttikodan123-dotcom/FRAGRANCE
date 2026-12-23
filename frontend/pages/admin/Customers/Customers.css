@@ -5,9 +5,9 @@
 .customers-page {
   width: 100%;
   min-height: 100vh;
-  padding: 28px 30px 40px;
+  padding: 12px 6px 28px;
   background: #131314;
-  color: #e5e2e3;
+  color: #f2f0ed;
   font-family: "Plus Jakarta Sans", sans-serif;
   box-sizing: border-box;
 }
@@ -33,7 +33,7 @@
 
 .customers-header p {
   margin: 8px 0 0;
-  color: #aaa5a0;
+  color: #929092;
   font-size: 13px;
   font-weight: 400;
 }
@@ -85,7 +85,7 @@
   overflow: hidden;
   padding: 23px 24px;
   background: linear-gradient(145deg, #222120, #1b1a1a);
-  border: 1px solid #353333;
+  border: 1px solid rgba(212, 175, 55, 0.16);
   border-radius: 10px;
   transition:
     border-color 0.3s ease,
@@ -101,7 +101,7 @@
 
 .customer-stat-card p {
   margin: 0 0 13px;
-  color: #aaa5a0;
+  color: #929092;
   font-size: 12px;
   font-weight: 500;
   letter-spacing: 0.5px;
@@ -136,11 +136,11 @@
   width: 100%;
   height: 46px;
   padding: 0 105px 0 17px;
-  border: 1px solid #353333;
+  border: 1px solid rgba(212, 175, 55, 0.16);
   border-radius: 7px;
   outline: none;
   background: #1c1b1c;
-  color: #e5e2e3;
+  color: #f2f0ed;
   font-family: inherit;
   font-size: 13px;
   transition:
@@ -197,11 +197,11 @@
   min-width: 190px;
   height: 42px;
   padding: 0 35px 0 13px;
-  border: 1px solid #353333;
+  border: 1px solid rgba(212, 175, 55, 0.16);
   border-radius: 7px;
   outline: none;
-  background-color: #201f20;
-  color: #e5e2e3;
+  background-color: #242323;
+  color: #f2f0ed;
   font-family: inherit;
   font-size: 12px;
   font-weight: 500;
@@ -221,8 +221,8 @@
 }
 
 .customer-filters select option {
-  background: #201f20;
-  color: #e5e2e3;
+  background: #242323;
+  color: #f2f0ed;
   padding: 10px;
 }
 
@@ -234,7 +234,7 @@
   width: 100%;
   overflow-x: auto;
   background: #1c1b1c;
-  border: 1px solid #353333;
+  border: 1px solid rgba(212, 175, 55, 0.16);
   border-radius: 10px;
   scrollbar-width: thin;
   scrollbar-color: #65552d #1c1b1c;
@@ -259,7 +259,7 @@
 
 .customers-table {
   width: 100%;
-  min-width: 1050px;
+  min-width: 860px;
   border-collapse: collapse;
   text-align: left;
 }
@@ -331,7 +331,7 @@
 .customer-status.inactive {
   background: rgba(160, 160, 160, 0.1);
   border: 1px solid rgba(160, 160, 160, 0.25);
-  color: #aaa5a0;
+  color: #929092;
 }
 
 .customer-status.blocked {
@@ -394,7 +394,7 @@
 .customers-table tbody td[colspan] {
   height: 150px;
   text-align: center;
-  color: #aaa5a0;
+  color: #929092;
   font-size: 13px;
   font-weight: 500;
 }
@@ -423,7 +423,7 @@
   padding: 9px 15px;
   border: 1px solid #51462a;
   border-radius: 6px;
-  background: #201f20;
+  background: #242323;
   color: #d4af37;
   font-family: inherit;
   font-size: 11px;
@@ -531,14 +531,14 @@
 
 .customer-confirm-modal p {
   margin: 0;
-  color: #aaa5a0;
+  color: #929092;
   font-size: 12px;
   line-height: 1.8;
   overflow-wrap: anywhere;
 }
 
 .customer-confirm-modal p strong {
-  color: #e5e2e3;
+  color: #f2f0ed;
   font-weight: 700;
 }
 
@@ -572,7 +572,7 @@
 }
 
 .customer-cancel-btn:hover:not(:disabled) {
-  border-color: #aaa5a0;
+  border-color: #929092;
   background: #302e2d;
   color: #ffffff;
 }
@@ -750,7 +750,7 @@
 
 /* =========================================
    FRAGRANCE LUXURY MOTION LAYER
-   Additive animations — existing layout preserved
+   Additive animations â€” existing layout preserved
 ========================================= */
 
 /* Smooth page entrance */
@@ -816,7 +816,7 @@
   }
 }
 
-/* Statistics cards — staggered entrance and subtle gold glow */
+/* Statistics cards â€” staggered entrance and subtle gold glow */
 .customer-stat-card {
   animation: customerCardReveal 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
   will-change: transform;
@@ -890,7 +890,7 @@
   }
 }
 
-/* Search and filters — soft entrance and premium focus */
+/* Search and filters â€” soft entrance and premium focus */
 .customer-search-container {
   animation: customerControlsReveal 0.6s 0.25s ease both;
 }
@@ -920,7 +920,7 @@
 }
 
 .customer-search-box input:focus {
-  background: #201f20;
+  background: #242323;
   box-shadow:
     0 0 0 3px rgba(212, 175, 55, 0.09),
     0 0 18px rgba(212, 175, 55, 0.055);
@@ -1062,7 +1062,7 @@
   }
 }
 
-/* Status badges — gentle highlight, no distracting pulsing */
+/* Status badges â€” gentle highlight, no distracting pulsing */
 .customer-status {
   transition:
     transform 0.25s ease,
@@ -1083,7 +1083,7 @@
   box-shadow: 0 0 12px rgba(220, 65, 65, 0.13);
 }
 
-/* Action buttons — smooth lift and restrained glow */
+/* Action buttons â€” smooth lift and restrained glow */
 .customer-action {
   position: relative;
   overflow: hidden;
@@ -1134,7 +1134,7 @@
   transform: translateY(0) scale(0.97);
 }
 
-/* Pagination — premium hover interaction */
+/* Pagination â€” premium hover interaction */
 .customer-pagination {
   animation: customerControlsReveal 0.55s 0.45s ease both;
 }
@@ -1175,7 +1175,7 @@
   }
 }
 
-/* Confirmation modal — smoother premium entrance */
+/* Confirmation modal â€” smoother premium entrance */
 .customer-modal-overlay {
   animation: customerOverlayFade 0.28s ease both;
   backdrop-filter: blur(7px);
@@ -1271,7 +1271,7 @@
     0 0 15px rgba(212, 175, 55, 0.08);
 }
 
-/* Loading/empty table cell — subtle breathing highlight */
+/* Loading/empty table cell â€” subtle breathing highlight */
 .customers-table tbody td[colspan] {
   animation: customerEmptyState 1.8s ease-in-out infinite alternate;
 }
@@ -1307,4 +1307,330 @@
     transition: none !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* =========================================================
+   FRAGRANCE — CUSTOMERS STATISTICS
+   Exact Orders.css Summary Card Design
+   Premium | Responsive | Animated
+========================================================= */
+
+/* Statistics Grid */
+.customer-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 13px;
+  width: 100%;
+  margin-bottom: 28px;
+  box-sizing: border-box;
+}
+
+/* Exact Orders Summary Card Appearance */
+.customer-stat-card {
+  position: relative;
+  min-width: 0;
+  min-height: 105px;
+  padding: 19px 16px;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+
+  background: linear-gradient(145deg, #242221, #1c1b1c);
+
+  border: 1px solid rgba(212, 175, 55, 0.16);
+  border-radius: 11px;
+
+  overflow: hidden;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.22);
+
+  box-sizing: border-box;
+
+  transition:
+    background 0.3s ease,
+    border-color 0.3s ease,
+    box-shadow 0.3s ease,
+    transform 0.3s ease;
+
+  animation: customerOrdersCardEnter 0.5s ease both;
+}
+
+/* Same Gold Theme */
+.customer-stat-card:nth-child(1),
+.customer-stat-card:nth-child(2),
+.customer-stat-card:nth-child(3) {
+  --customer-stat-color: #f2ca50;
+  --customer-stat-bg: rgba(212, 175, 55, 0.12);
+}
+
+/* Staggered Entrance */
+.customer-stat-card:nth-child(1) {
+  animation-delay: 0.05s;
+}
+
+.customer-stat-card:nth-child(2) {
+  animation-delay: 0.1s;
+}
+
+.customer-stat-card:nth-child(3) {
+  animation-delay: 0.15s;
+}
+
+@keyframes customerOrdersCardEnter {
+  from {
+    opacity: 0;
+    transform: translateY(15px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Gold Gradient Top Line */
+.customer-stat-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+
+  width: 100%;
+  height: 2px;
+
+  background: linear-gradient(
+    90deg,
+    transparent,
+    #f2ca50,
+    transparent
+  );
+
+  opacity: 0.85;
+  transition: opacity 0.3s ease;
+}
+
+/* Radial Gold Glow */
+.customer-stat-card::after {
+  content: "";
+  position: absolute;
+  right: -35px;
+  bottom: -45px;
+
+  width: 110px;
+  height: 110px;
+
+  background: radial-gradient(
+    circle,
+    rgba(212, 175, 55, 0.12),
+    transparent 70%
+  );
+
+  pointer-events: none;
+
+  transition:
+    transform 0.35s ease,
+    opacity 0.35s ease;
+}
+
+/* Premium Hover */
+.customer-stat-card:hover {
+  background: linear-gradient(145deg, #292725, #242323);
+
+  border-color: #d4af37;
+
+  transform: translateY(-4px);
+
+  box-shadow:
+    0 12px 28px rgba(0, 0, 0, 0.3),
+    0 0 17px rgba(212, 175, 55, 0.12);
+}
+
+.customer-stat-card:hover::before {
+  opacity: 1;
+}
+
+.customer-stat-card:hover::after {
+  transform: scale(1.25);
+}
+
+/* Statistics Label */
+.customer-stat-card p {
+  position: relative;
+  z-index: 1;
+
+  margin: 0;
+
+  color: #929092;
+
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.2px;
+  line-height: 1.5;
+
+  text-transform: none;
+}
+
+/* Statistics Value */
+.customer-stat-card h2 {
+  position: relative;
+  z-index: 1;
+
+  margin: 12px 0 0;
+
+  color: #f2ca50;
+
+  font-family: "Playfair Display", serif;
+  font-size: 27px;
+  font-weight: 600;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+
+  transition:
+    color 0.3s ease,
+    transform 0.3s ease,
+    text-shadow 0.3s ease;
+}
+
+.customer-stat-card:hover h2 {
+  transform: scale(1.06);
+  transform-origin: left center;
+  text-shadow: 0 0 16px rgba(242, 202, 80, 0.15);
+}
+
+/* Tablet */
+@media (max-width: 1024px) {
+  .customer-stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 13px;
+  }
+
+  .customer-stat-card {
+    min-height: 100px;
+    padding: 18px 14px;
+  }
+
+  .customer-stat-card h2 {
+    font-size: 25px;
+  }
+}
+
+/* Mobile */
+@media (max-width: 768px) {
+  .customer-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 11px;
+    margin-bottom: 22px;
+  }
+
+  .customer-stat-card {
+    min-height: 93px;
+    padding: 15px 13px;
+    border-radius: 8px;
+  }
+
+  .customer-stat-card p {
+    font-size: 10px;
+  }
+
+  .customer-stat-card h2 {
+    margin-top: 9px;
+    font-size: 24px;
+  }
+}
+
+/* Extra Small Mobile */
+@media (max-width: 350px) {
+  .customer-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .customer-stat-card {
+    min-height: 85px;
+  }
+}
+
+/* Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  .customer-stat-card,
+  .customer-stat-card::before,
+  .customer-stat-card::after,
+  .customer-stat-card h2 {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+/* FIX: Customer Stats Card - Top Gold Accent Line */
+
+.customer-stat-card {
+  position: relative;
+  overflow: hidden;
+}
+
+.customer-stat-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  width: 100%;
+  height: 2px;
+
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    #d4af37 25%,
+    #f2ca50 50%,
+    #d4af37 75%,
+    transparent 100%
+  );
+
+  opacity: 0.85;
+  transform: none;
+  animation: none;
+  pointer-events: none;
+}
+
+.customer-stat-card::after {
+  content: "";
+  position: absolute;
+  width: 110px;
+  height: 110px;
+  right: -35px;
+  bottom: -45px;
+
+  background: radial-gradient(
+    circle,
+    rgba(212, 175, 55, 0.12),
+    transparent 70%
+  );
+
+  border-radius: 50%;
+  pointer-events: none;
+}
+/* =========================================
+   GLIDESELECT DROPDOWN - Z-INDEX FIX
+========================================= */
+
+.customer-filters {
+  position: relative;
+  z-index: 100;
+  overflow: visible;
+}
+
+.customer-filters .glide-select {
+  position: relative;
+  z-index: 101;
+}
+
+.customer-filters .glide-select:has(.glide-select__menu) {
+  z-index: 102;
+}
+
+.customer-filters .glide-select__menu {
+  z-index: 9999 !important;
+}
+
+.customers-table-container {
+  position: relative;
+  z-index: 1;
 }

@@ -1,5 +1,5 @@
 /* =========================================================
-   FRAGRANCE — ADMIN REFERRAL DETAILS
+   FRAGRANCE â€” ADMIN REFERRAL DETAILS
    Premium Luxury Dark & Gold Theme
    Elegant | Responsive | Animated
 ========================================================= */
@@ -12,19 +12,19 @@
   --referral-detail-bg: #131314;
   --referral-detail-card: #1c1b1c;
   --referral-detail-card-hover: #242323;
-  --referral-detail-surface: #201f20;
+  --referral-detail-surface: #242323;
 
   --referral-detail-gold: #d4af37;
   --referral-detail-gold-light: #f2ca50;
   --referral-detail-gold-soft: rgba(212, 175, 55, 0.12);
   --referral-detail-gold-border: rgba(212, 175, 55, 0.25);
 
-  --referral-detail-text: #e5e2e3;
-  --referral-detail-muted: #aaa5a0;
+  --referral-detail-text: #f2f0ed;
+  --referral-detail-muted: #929092;
   --referral-detail-subtle: #77716d;
 
-  --referral-detail-border: #353333;
-  --referral-detail-border-light: #45413b;
+  --referral-detail-border: rgba(212, 175, 55, 0.16);
+  --referral-detail-border-light: rgba(212, 175, 55, 0.28);
 
   --referral-detail-green: #65c995;
   --referral-detail-green-bg: rgba(46, 160, 105, 0.13);
@@ -337,7 +337,7 @@
 /* User card hover */
 
 .referral-user-card:hover {
-  background: linear-gradient(145deg, #292725, #201f20);
+  background: linear-gradient(145deg, #292725, #242323);
 
   border-color: var(--referral-detail-gold-border);
 
@@ -553,7 +553,7 @@
 /* Reward hover */
 
 .referral-reward-card:hover {
-  background: linear-gradient(145deg, #292725, #201f20);
+  background: linear-gradient(145deg, #292725, #242323);
 
   border-color: var(--referral-detail-gold-border);
 
@@ -926,7 +926,7 @@
 }
 
 /* =========================================================
-   18. ACCESSIBILITY — FOCUS
+   18. ACCESSIBILITY â€” FOCUS
 ========================================================= */
 
 .referral-detail-page button:focus-visible {
@@ -939,7 +939,7 @@
 }
 
 /* =========================================================
-   19. TABLET RESPONSIVE — 900px
+   19. TABLET RESPONSIVE â€” 900px
 ========================================================= */
 
 @media (max-width: 900px) {
@@ -973,7 +973,7 @@
 }
 
 /* =========================================================
-   20. SMALL TABLET — 768px
+   20. SMALL TABLET â€” 768px
 ========================================================= */
 
 @media (max-width: 768px) {
@@ -1043,7 +1043,7 @@
 }
 
 /* =========================================================
-   21. MOBILE — 600px
+   21. MOBILE â€” 600px
 ========================================================= */
 
 @media (max-width: 600px) {
@@ -1087,7 +1087,7 @@
 }
 
 /* =========================================================
-   22. SMALL MOBILE — 480px
+   22. SMALL MOBILE â€” 480px
 ========================================================= */
 
 @media (max-width: 480px) {
@@ -1226,7 +1226,7 @@
 }
 
 /* =========================================================
-   23. EXTRA SMALL MOBILE — 350px
+   23. EXTRA SMALL MOBILE â€” 350px
 ========================================================= */
 
 @media (max-width: 350px) {

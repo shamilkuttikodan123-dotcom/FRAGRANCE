@@ -1,5 +1,5 @@
 /* =========================================================
-   FRAGRANCE — ADMIN COUPON MANAGEMENT
+   FRAGRANCE â€” ADMIN COUPON MANAGEMENT
    Premium Luxury Dark & Gold Theme
    Elegant | Responsive | Animated
 ========================================================= */
@@ -12,7 +12,7 @@
   --coupon-bg: #131314;
   --coupon-card: #1c1b1c;
   --coupon-card-hover: #242323;
-  --coupon-surface: #201f20;
+  --coupon-surface: #242323;
   --coupon-input-bg: #171617;
 
   --coupon-gold: #d4af37;
@@ -20,12 +20,12 @@
   --coupon-gold-soft: rgba(212, 175, 55, 0.12);
   --coupon-gold-border: rgba(212, 175, 55, 0.25);
 
-  --coupon-text: #e5e2e3;
-  --coupon-muted: #aaa5a0;
+  --coupon-text: #f2f0ed;
+  --coupon-muted: #929092;
   --coupon-subtle: #77716d;
 
-  --coupon-border: #353333;
-  --coupon-border-light: #45413b;
+  --coupon-border: rgba(212, 175, 55, 0.16);
+  --coupon-border-light: rgba(212, 175, 55, 0.28);
 
   --coupon-green: #65c995;
   --coupon-green-bg: rgba(46, 160, 105, 0.13);
@@ -54,7 +54,7 @@
 .coupons-page {
   width: 100%;
   min-height: 100vh;
-  padding: 30px 32px 45px;
+  padding: 12px 6px 28px;
 
   background: var(--coupon-bg);
   color: var(--coupon-text);
@@ -326,7 +326,7 @@
 /* Statistics hover */
 
 .coupon-stat-card:hover {
-  background: linear-gradient(145deg, #292725, #201f20);
+  background: linear-gradient(145deg, #292725, #242323);
 
   border-color: var(--coupon-gold);
 
@@ -646,7 +646,7 @@
 }
 
 .coupon-status-filter option {
-  background: #201f20;
+  background: #242323;
   color: var(--coupon-text);
 }
 
@@ -722,12 +722,12 @@
 ========================================================= */
 
 /* =========================================
-   COUPON TABLE — EQUAL COLUMN SPACING
+   COUPON TABLE â€” EQUAL COLUMN SPACING
 ========================================= */
 
 .coupons-table {
   width: 100%;
-  min-width: 1050px;
+  min-width: 860px;
 
   table-layout: fixed;
   border-collapse: collapse;
@@ -952,7 +952,7 @@
 }
 
 /* =========================================================
-   23. COUPON STATUS BADGE — BASE
+   23. COUPON STATUS BADGE â€” BASE
 ========================================================= */
 
 .coupon-status-badge {
@@ -1007,7 +1007,7 @@
    26. ACTION BUTTON CONTAINER
 ========================================================= */
 /* =========================================
-   ACTIONS — GROUPED TOGETHER
+   ACTIONS â€” GROUPED TOGETHER
 ========================================= */
 
 .coupons-table th:last-child,
@@ -1355,7 +1355,7 @@
 
   padding: 17px 22px;
 
-  background: #201f20;
+  background: #242323;
 
   border-top: 1px solid var(--coupon-border);
 }
@@ -1448,7 +1448,7 @@
 }
 
 /* =========================================================
-   40. RESPONSIVE — LARGE DESKTOP / LAPTOP
+   40. RESPONSIVE â€” LARGE DESKTOP / LAPTOP
 ========================================================= */
 
 /* =========================================
@@ -1457,7 +1457,7 @@
 
 @media (max-width: 1100px) {
   .coupons-table {
-    min-width: 1050px;
+    min-width: 860px;
   }
 
   .coupons-table th,
@@ -1468,7 +1468,7 @@
 
 @media (max-width: 600px) {
   .coupons-table {
-    min-width: 1050px;
+    min-width: 860px;
   }
 
   .coupon-action-buttons {
@@ -1478,7 +1478,7 @@
 }
 
 /* =========================================================
-   41. RESPONSIVE — TABLETS
+   41. RESPONSIVE â€” TABLETS
 ========================================================= */
 
 @media (max-width: 768px) {
@@ -1557,7 +1557,7 @@
 }
 
 /* =========================================================
-   42. RESPONSIVE — SMALL TABLETS
+   42. RESPONSIVE â€” SMALL TABLETS
 ========================================================= */
 
 @media (max-width: 600px) {
@@ -1588,7 +1588,7 @@
 }
 
 /* =========================================================
-   43. RESPONSIVE — MOBILE
+   43. RESPONSIVE â€” MOBILE
 ========================================================= */
 
 @media (max-width: 480px) {
@@ -1699,7 +1699,7 @@
   }
 
   .coupons-table {
-    min-width: 950px;
+    min-width: 800px;
   }
 
   .coupons-empty-state {
@@ -1886,4 +1886,38 @@
   display: flex;
   align-items: center;
   justify-content: center;
+}
+/* GLIDE SELECT WIDTH */
+.coupons-toolbar .glide-select {
+  width: 100%;
+  min-width: 0;
+}
+
+.coupons-toolbar .glide-select__trigger {
+  width: 100%;
+  box-sizing: border-box;
+}
+/* CLEAR FILTERS BUTTON */
+.coupon-clear-filters-btn {
+  width: 100%;
+  min-height: 42px;
+  padding: 0 16px;
+  border: 1px solid #D4AF37;
+  border-radius: 12px;
+  background: transparent;
+  color: #D4AF37;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.coupon-clear-filters-btn:hover:not(:disabled) {
+  background: #D4AF37;
+  color: #131314;
+}
+
+.coupon-clear-filters-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
 }

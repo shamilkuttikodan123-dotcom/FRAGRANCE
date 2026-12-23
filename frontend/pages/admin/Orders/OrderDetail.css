@@ -59,7 +59,7 @@
 .admin-orders-page {
   width: 100%;
   min-height: 100vh;
-  padding: 30px;
+  padding: 12px 6px 28px;
   background:
     radial-gradient(
       ellipse at 10% 0%,
@@ -905,7 +905,7 @@
       rgba(212, 175, 55, 0.09),
       transparent 45%
     ),
-    #201f20;
+    #242323;
   border: 1px solid rgba(212, 175, 55, 0.35);
   border-radius: 14px;
   box-shadow:

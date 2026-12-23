@@ -1,5 +1,5 @@
 /* =========================================================
-   FRAGRANCE ADMIN — CATEGORY MANAGEMENT
+   FRAGRANCE ADMIN â€” CATEGORY MANAGEMENT
    Premium Dark & Gold Theme
    Compatible with Category.jsx
 ========================================================= */
@@ -9,7 +9,7 @@
 .category-page {
   width: 100%;
   min-height: 100vh;
-  padding: 28px 30px 40px;
+  padding: 12px 6px 28px;
   box-sizing: border-box;
   overflow: hidden;
   background:
@@ -19,7 +19,7 @@
       transparent 34%
     ),
     #131314;
-  color: #e5e2e3;
+  color: #f2f0ed;
   font-family: "Plus Jakarta Sans", sans-serif;
   animation: categoryPageReveal 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
@@ -83,7 +83,7 @@
 
 .category-header p {
   margin: 12px 0 0;
-  color: #aaa5a0;
+  color: #929092;
   font-size: 13px;
   font-weight: 400;
   line-height: 1.6;
@@ -163,7 +163,7 @@
   overflow: hidden;
   min-width: 0;
   padding: 22px 24px;
-  border: 1px solid #353333;
+  border: 1px solid rgba(212, 175, 55, 0.16);
   border-radius: 10px;
   background: linear-gradient(145deg, #242220, #1b1a1a);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.13);
@@ -223,7 +223,7 @@
 
 .category-stat-card h3 {
   margin: 0 0 13px;
-  color: #aaa5a0;
+  color: #929092;
   font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.45px;
@@ -275,11 +275,11 @@
   min-width: 0;
   height: 44px;
   padding: 0 15px;
-  border: 1px solid #353333;
+  border: 1px solid rgba(212, 175, 55, 0.16);
   border-radius: 7px;
   outline: none;
   background: #1c1b1c;
-  color: #e5e2e3;
+  color: #f2f0ed;
   font-family: inherit;
   font-size: 12px;
   transition:
@@ -299,7 +299,7 @@
 
 .category-search input:focus {
   border-color: #d4af37;
-  background: #201f20;
+  background: #242323;
   box-shadow:
     0 0 0 3px rgba(212, 175, 55, 0.08),
     0 0 16px rgba(212, 175, 55, 0.045);
@@ -343,11 +343,11 @@
   width: 180px;
   height: 44px;
   padding: 0 34px 0 13px;
-  border: 1px solid #353333;
+  border: 1px solid rgba(212, 175, 55, 0.16);
   border-radius: 7px;
   outline: none;
-  background-color: #201f20;
-  color: #e5e2e3;
+  background-color: #242323;
+  color: #f2f0ed;
   font-family: inherit;
   font-size: 12px;
   font-weight: 500;
@@ -368,8 +368,8 @@
 }
 
 .category-search select option {
-  background: #201f20;
-  color: #e5e2e3;
+  background: #242323;
+  color: #f2f0ed;
 }
 
 /* ---------- ERROR ---------- */
@@ -404,7 +404,7 @@
   width: 100%;
   min-width: 0;
   overflow: hidden;
-  border: 1px solid #353333;
+  border: 1px solid rgba(212, 175, 55, 0.16);
   border-radius: 10px;
   background: #1c1b1c;
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.15);
@@ -426,7 +426,7 @@
   min-height: 155px;
   margin: 0;
   padding: 20px;
-  color: #aaa5a0;
+  color: #929092;
   font-size: 13px;
   text-align: center;
 }
@@ -627,7 +627,7 @@
 .category-status.inactive {
   border: 1px solid rgba(160, 160, 160, 0.25);
   background: rgba(160, 160, 160, 0.1);
-  color: #aaa5a0;
+  color: #929092;
 }
 
 .category-card:hover .category-status {
@@ -673,13 +673,13 @@
   border: 1px solid rgba(160, 160, 160, 0.2);
   border-radius: 5px;
   background: rgba(160, 160, 160, 0.07);
-  color: #aaa5a0;
+  color: #929092;
   font-size: 10px;
   font-weight: 600;
   white-space: nowrap;
 }
 
-/* ---------- PAGINATION — CENTERED ---------- */
+/* ---------- PAGINATION â€” CENTERED ---------- */
 
 .category-pagination {
   display: flex;
@@ -710,7 +710,7 @@
   overflow: hidden;
   border: 1px solid #51462a;
   border-radius: 6px;
-  background: #201f20;
+  background: #242323;
   color: #d4af37;
   font-family: inherit;
   font-size: 11px;
@@ -1073,4 +1073,284 @@
     transition: none !important;
     scroll-behavior: auto !important;
   }
+}
+/* =========================================================
+   CATEGORY STATISTICS — ORDERS.CSS MATCHING DESIGN
+   Premium Gold | Horizontal Top Line | Animated Glow
+========================================================= */
+
+/* ---------- STATISTICS GRID ---------- */
+
+.category-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 13px;
+  width: 100%;
+  margin-bottom: 28px;
+}
+
+/* ---------- STAT CARD ---------- */
+
+.category-stat-card {
+  --stat-color: #f2ca50;
+  --stat-bg: rgba(212, 175, 55, 0.12);
+
+  position: relative;
+  isolation: isolate;
+  min-width: 0;
+  min-height: 105px;
+  padding: 19px 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-sizing: border-box;
+  overflow: hidden;
+
+  background: linear-gradient(145deg, #242221, #1c1b1c);
+  border: 1px solid rgba(212, 175, 55, 0.16);
+  border-radius: 11px;
+
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.22);
+
+  animation: categoryOrdersCardEnter 0.5s ease both;
+
+  transition:
+    background 0.3s ease,
+    border-color 0.3s ease,
+    box-shadow 0.3s ease,
+    transform 0.3s ease;
+}
+
+/* ---------- STAGGER ANIMATION ---------- */
+
+.category-stat-card:nth-child(1) {
+  animation-delay: 0.05s;
+}
+
+.category-stat-card:nth-child(2) {
+  animation-delay: 0.1s;
+}
+
+.category-stat-card:nth-child(3) {
+  animation-delay: 0.15s;
+}
+
+@keyframes categoryOrdersCardEnter {
+  from {
+    opacity: 0;
+    transform: translateY(15px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ---------- HORIZONTAL GOLD TOP LINE ---------- */
+
+.category-stat-card::before {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  left: 0;
+  right: 0;
+  width: 100%;
+  height: 2px;
+
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    #d4af37 25%,
+    #f2ca50 50%,
+    #d4af37 75%,
+    transparent 100%
+  );
+
+  opacity: 0.85;
+  pointer-events: none;
+
+  transform: none;
+  animation: none;
+
+  transition: opacity 0.3s ease;
+}
+
+/* ---------- GOLD RADIAL GLOW ---------- */
+
+.category-stat-card::after {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  right: -35px;
+  bottom: -45px;
+  width: 110px;
+  height: 110px;
+
+  border-radius: 50%;
+
+  background: radial-gradient(
+    circle,
+    rgba(212, 175, 55, 0.12),
+    transparent 70%
+  );
+
+  pointer-events: none;
+
+  transition:
+    transform 0.3s ease,
+    opacity 0.3s ease;
+}
+
+/* ---------- HOVER EFFECT ---------- */
+
+.category-stat-card:hover {
+  transform: translateY(-4px);
+
+  background: linear-gradient(145deg, #292725, #242323);
+
+  border-color: #d4af37;
+
+  box-shadow:
+    0 12px 28px rgba(0, 0, 0, 0.3),
+    0 0 17px rgba(212, 175, 55, 0.12);
+}
+
+.category-stat-card:hover::before {
+  opacity: 1;
+}
+
+.category-stat-card:hover::after {
+  transform: scale(1.25);
+}
+
+/* ---------- STAT LABEL ---------- */
+
+.category-stat-card h3 {
+  position: relative;
+  z-index: 1;
+
+  margin: 0;
+
+  color: #929092;
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.2px;
+  line-height: 1.5;
+
+  text-transform: none;
+}
+
+/* ---------- STAT VALUE ---------- */
+
+.category-stat-card p {
+  position: relative;
+  z-index: 1;
+
+  margin: 12px 0 0;
+
+  color: #f2ca50;
+  font-family: "Playfair Display", serif;
+  font-size: 27px;
+  font-weight: 600;
+  line-height: 1.1;
+
+  font-variant-numeric: tabular-nums;
+
+  transition:
+    color 0.3s ease,
+    transform 0.3s ease,
+    text-shadow 0.3s ease;
+}
+
+.category-stat-card:hover p {
+  transform: scale(1.06);
+  transform-origin: left center;
+
+  color: #f2ca50;
+
+  text-shadow: 0 0 15px rgba(242, 202, 80, 0.16);
+}
+
+/* ---------- TABLET ---------- */
+
+@media (max-width: 1100px) {
+  .category-stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 13px;
+  }
+
+  .category-stat-card {
+    min-height: 100px;
+    padding: 18px 14px;
+  }
+
+  .category-stat-card p {
+    font-size: 25px;
+  }
+}
+
+/* ---------- MOBILE ---------- */
+
+@media (max-width: 768px) {
+  .category-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 11px;
+  }
+
+  .category-stat-card {
+    min-height: 93px;
+    padding: 15px 13px;
+    border-radius: 8px;
+  }
+
+  .category-stat-card h3 {
+    font-size: 10px;
+  }
+
+  .category-stat-card p {
+    font-size: 24px;
+  }
+}
+
+/* ---------- VERY SMALL MOBILE ---------- */
+
+@media (max-width: 350px) {
+  .category-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .category-stat-card {
+    min-height: 85px;
+  }
+}
+
+/* ---------- REDUCED MOTION ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .category-stat-card,
+  .category-stat-card *,
+  .category-stat-card::before,
+  .category-stat-card::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+.category-search {
+  position: relative;
+  z-index: 20;
+  overflow: visible;
+}
+
+.category-search .glide-select {
+  position: relative;
+  z-index: 21;
+}
+
+.category-list {
+  position: relative;
+  z-index: 1;
 }

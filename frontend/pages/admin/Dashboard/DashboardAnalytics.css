@@ -132,7 +132,7 @@
 .dashboard-filter-controls {
   display: flex;
   align-items: flex-end;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: 12px;
   width: 100%;
   margin-bottom: 8px;
@@ -142,8 +142,16 @@
   display: flex;
   flex-direction: column;
   gap: 7px;
-  flex: 1 1 125px;
-  min-width: 110px;
+  flex: 1;
+  min-width: 0;
+}
+
+.dashboard-filter-group .glide-select {
+  width: 100%;
+}
+
+.dashboard-filter-group .glide-select__trigger {
+  width: 100%;
 }
 
 .dashboard-filter-group label {
@@ -160,7 +168,7 @@
   height: 38px;
   padding: 0 10px;
 
-  color: #e5e2e3;
+  color: #f2f0ed;
   background: #131314;
 
   border: 1px solid #393638;
@@ -175,6 +183,9 @@
     box-shadow 0.25s ease,
     background 0.25s ease;
 }
+
+
+
 
 .dashboard-filter-group input:hover,
 .dashboard-filter-group select:hover {
@@ -194,7 +205,7 @@
 }
 
 .dashboard-filter-group select option {
-  color: #e5e2e3;
+  color: #f2f0ed;
   background: #1c1b1c;
 }
 
@@ -365,7 +376,7 @@
 }
 
 .analytics-tooltip-label {
-  color: #aaa6a8;
+  color: #929092;
   font-size: 11px;
   font-weight: 500;
   margin: 0 0 6px;
@@ -480,7 +491,7 @@
 }
 
 .order-status-donut-center span {
-  color: #aaa6a8;
+  color: #929092;
   font-size: 11px;
   margin-top: 5px;
 }
@@ -864,3 +875,5 @@
     transform: none;
   }
 }
+
+

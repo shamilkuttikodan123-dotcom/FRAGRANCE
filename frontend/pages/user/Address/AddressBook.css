@@ -8,9 +8,9 @@
   min-height: 100vh;
 
   margin: 0 auto;
-  padding: 105px 35px 70px;
+  padding: calc(var(--navbar-offset, 106px) + 28px) 32px 72px;
 
-  color: #e5e2e3;
+  color: var(--text-primary, #f2f0ed);
 
   font-family: "Plus Jakarta Sans", sans-serif;
 
@@ -533,7 +533,7 @@
 
 @media (max-width: 900px) {
   .address-page {
-    padding: 45px 25px 55px;
+    padding: calc(var(--navbar-offset, 110px) + 24px) 22px 55px;
   }
 
   .address-breadcrumb {
@@ -555,7 +555,7 @@
 
 @media (max-width: 650px) {
   .address-page {
-    padding: 35px 17px 45px;
+    padding: calc(var(--navbar-offset, 150px) + 18px) 16px 45px;
   }
 
   .address-breadcrumb {
@@ -641,7 +641,7 @@
 
 @media (max-width: 380px) {
   .address-page {
-    padding: 28px 12px 35px;
+    padding: calc(var(--navbar-offset, 142px) + 16px) 12px 35px;
   }
 
   .address-breadcrumb {

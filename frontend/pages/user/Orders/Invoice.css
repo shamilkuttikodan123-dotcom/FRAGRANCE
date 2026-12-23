@@ -17,19 +17,19 @@
   --invoice-gold-light: #f2ca50;
   --invoice-gold-dark: #a98522;
 
-  --invoice-text: #e5e2e3;
-  --invoice-text-secondary: #c5c0bb;
-  --invoice-muted: #aaa5a0;
+  --invoice-text: #f2f0ed;
+  --invoice-text-secondary: #c5c2c0;
+  --invoice-muted: #929092;
 
   --invoice-border: rgba(212, 175, 55, 0.16);
-  --invoice-border-light: rgba(255, 255, 255, 0.07);
+  --invoice-border-light: rgba(255, 255, 255, 0.08);
 
-  --invoice-success: #4caf81;
-  --invoice-danger: #e47777;
-  --invoice-warning: #e7b85c;
-  --invoice-info: #76a9df;
+  --invoice-success: #65c995;
+  --invoice-danger: #e47b76;
+  --invoice-warning: #e8bd62;
+  --invoice-info: #78aee8;
 
-  --invoice-radius: 14px;
+  --invoice-radius: 12px;
 
   --invoice-transition: all 0.3s ease;
 
@@ -45,7 +45,7 @@
   width: 100%;
   min-height: 100vh;
 
-  padding: 105px 6% 70px;
+  padding: calc(var(--navbar-offset, 106px) + 28px) 5.5% 72px;
 
   background:
     radial-gradient(
@@ -1246,7 +1246,7 @@
 
 @media (max-width: 1024px) {
   .invoice-page {
-    padding: 38px 4% 55px;
+    padding: calc(var(--navbar-offset, 110px) + 24px) 4% 55px;
   }
 
   .invoice-document {
@@ -1271,7 +1271,7 @@
 
 @media (max-width: 768px) {
   .invoice-page {
-    padding: 28px 18px 45px;
+    padding: calc(var(--navbar-offset, 110px) + 20px) 18px 45px;
   }
 
   .invoice-page-header {
@@ -1372,7 +1372,7 @@
 
 @media (max-width: 480px) {
   .invoice-page {
-    padding: 23px 12px 35px;
+    padding: calc(var(--navbar-offset, 150px) + 18px) 12px 35px;
   }
 
   .invoice-page-header h1 {
@@ -1488,7 +1488,7 @@
   @page {
     size: A4;
 
-    margin: 14mm;
+    margin: 12mm;
   }
 
   html,

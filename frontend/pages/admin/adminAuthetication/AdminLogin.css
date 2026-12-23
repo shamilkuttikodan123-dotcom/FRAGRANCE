@@ -65,7 +65,7 @@
   display: block;
   margin-top: 8px;
 
-  color: #aaa6a0;
+  color: #929092;
   font-size: 10px;
   font-weight: 600;
   letter-spacing: 4px;
@@ -83,7 +83,7 @@
 .admin-login-heading h2 {
   margin: 0 0 10px;
 
-  color: #e5e2e3;
+  color: #f2f0ed;
   font-family: "Playfair Display", serif;
   font-size: 27px;
   font-weight: 600;
@@ -110,7 +110,7 @@
   display: block;
   margin-bottom: 10px;
 
-  color: #e5e2e3;
+  color: #f2f0ed;
   font-size: 13px;
   font-weight: 600;
 }
@@ -133,7 +133,7 @@
   border: 1px solid #353235;
   border-radius: 8px;
 
-  color: #aaa6a0;
+  color: #929092;
 
   box-sizing: border-box;
   transition: all 0.3s ease;
@@ -157,7 +157,7 @@
   border: none;
   outline: none;
 
-  color: #e5e2e3;
+  color: #f2f0ed;
   font-size: 13px;
   font-family: inherit;
 }
@@ -170,7 +170,7 @@
 .admin-input-wrapper input:-webkit-autofill,
 .admin-input-wrapper input:-webkit-autofill:hover,
 .admin-input-wrapper input:-webkit-autofill:focus {
-  -webkit-text-fill-color: #e5e2e3;
+  -webkit-text-fill-color: #f2f0ed;
   -webkit-box-shadow: 0 0 0 1000px #131314 inset;
   transition: background-color 5000s ease-in-out 0s;
 }

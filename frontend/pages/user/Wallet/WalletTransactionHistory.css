@@ -8,7 +8,7 @@
   --wallet-bg: #1c1b1c;
   --wallet-gold: #d4af37;
   --wallet-gold-light: #f2ca50;
-  --wallet-text: #e5e2e3;
+  --wallet-text: #f2f0ed;
   --wallet-muted: #999596;
   --wallet-green: #4fd18b;
   --wallet-red: #ff8585;
@@ -631,7 +631,7 @@
 }
 
 .wallet-transaction-history .category-pagination span {
-  color: #e5e2e3;
+  color: #f2f0ed;
 
   font-size: 11px;
   font-weight: 600;

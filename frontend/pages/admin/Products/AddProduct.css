@@ -6,9 +6,9 @@
 .add-product-page {
   width: 100%;
   min-height: 100vh;
-  padding: 32px;
+  padding: 12px 6px 28px;
   background: #131314;
-  color: #e5e2e3;
+  color: #f2f0ed;
   font-family: "Plus Jakarta Sans", sans-serif;
   box-sizing: border-box;
 }
@@ -43,7 +43,7 @@
 
 .add-product-header p {
   margin: 0;
-  color: #aaa5a0;
+  color: #929092;
   font-size: 14px;
   line-height: 1.6;
 }
@@ -56,8 +56,8 @@
   align-items: center;
   gap: 8px;
 
-  background: #201f20;
-  color: #e5e2e3;
+  background: #242323;
+  color: #f2f0ed;
 
   border: 1px solid #45413a;
   border-radius: 7px;
@@ -122,7 +122,7 @@
   padding: 26px;
 
   background: #1c1b1c;
-  border: 1px solid #353333;
+  border: 1px solid rgba(212, 175, 55, 0.16);
   border-radius: 11px;
 
   box-shadow: 0 5px 18px rgba(0, 0, 0, 0.12);
@@ -131,7 +131,7 @@
 .add-section-heading {
   margin-bottom: 25px;
   padding-bottom: 17px;
-  border-bottom: 1px solid #353333;
+  border-bottom: 1px solid rgba(212, 175, 55, 0.16);
 }
 
 .add-section-heading h2 {
@@ -144,7 +144,7 @@
 
 .add-section-heading p {
   margin: 0;
-  color: #aaa5a0;
+  color: #929092;
   font-size: 12px;
   line-height: 1.6;
 }
@@ -172,7 +172,7 @@
 }
 
 .add-form-group > label {
-  color: #e5e2e3;
+  color: #f2f0ed;
   font-size: 13px;
   font-weight: 600;
 }
@@ -194,7 +194,7 @@
   padding: 11px 13px;
 
   background: #252424;
-  color: #e5e2e3;
+  color: #f2f0ed;
 
   border: 1px solid #454141;
   border-radius: 6px;
@@ -235,7 +235,7 @@
 
 .add-form-group select option {
   background: #252424;
-  color: #e5e2e3;
+  color: #f2f0ed;
 }
 
 .add-form-group input[type="number"] {
@@ -330,7 +330,7 @@
   align-items: center;
   gap: 9px;
 
-  color: #aaa5a0;
+  color: #929092;
   text-align: center;
 }
 
@@ -576,7 +576,7 @@
   align-items: center;
   gap: 9px;
 
-  color: #e5e2e3;
+  color: #f2f0ed;
   font-size: 12px;
   font-weight: 600;
 
@@ -697,7 +697,7 @@
   top: 3px;
   left: 3px;
 
-  background: #e5e2e3;
+  background: #f2f0ed;
   border-radius: 50%;
 
   transition: 0.25s ease;
@@ -722,14 +722,14 @@
   display: block;
   margin-bottom: 5px;
 
-  color: #e5e2e3;
+  color: #f2f0ed;
   font-size: 13px;
   font-weight: 600;
 }
 
 .offer-toggle-row p {
   margin: 0;
-  color: #aaa5a0;
+  color: #929092;
   font-size: 11px;
   line-height: 1.5;
 }
@@ -767,7 +767,7 @@
   align-items: center;
   gap: 13px;
 
-  border-top: 1px solid #353333;
+  border-top: 1px solid rgba(212, 175, 55, 0.16);
 }
 
 .cancel-product-btn,
@@ -910,7 +910,7 @@
 }
 
 .crop-zoom-control label {
-  color: #e5e2e3;
+  color: #f2f0ed;
   font-size: 12px;
   font-weight: 600;
 }
@@ -1277,4 +1277,12 @@
   color: #d4af37;
   font-size: 14px;
   text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .add-product-page,
+  .add-product-page * {
+    animation: none;
+    transition: none;
+  }
 }

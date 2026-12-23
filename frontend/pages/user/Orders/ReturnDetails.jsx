@@ -5,7 +5,7 @@ import {
   fetchReturnDetails,
   clearSelectedReturn,
 } from "../../../features/user/orderSlice";
-
+import Loading from "../../../components/Home page/Loading";
 import { useToast } from "../../../components/Home page/common/ToastContext";
 import "./ReturnDetails.css";
 import {
@@ -76,14 +76,8 @@ const ReturnDetails = () => {
   // LOADING
   // =========================================
 
-  if (returnDetailsLoading) {
-    return (
-      <div className="return-details-loading">
-        <div className="return-loading-spinner"></div>
-
-        <p>Loading return details...</p>
-      </div>
-    );
+  if (returnDetailsLoading || !selectedReturn) {
+    return <Loading />;
   }
 
   // =========================================

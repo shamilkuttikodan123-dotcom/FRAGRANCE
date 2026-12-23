@@ -10,28 +10,28 @@
 :root {
   --orders-bg: #131314;
   --orders-surface: #1c1b1c;
-  --orders-surface-2: #201f20;
-  --orders-surface-3: #262526;
+  --orders-surface-2: #242323;
+  --orders-surface-3: #2a292a;
 
   --orders-gold: #d4af37;
   --orders-gold-light: #f2ca50;
-  --orders-gold-dark: #a88926;
+  --orders-gold-dark: #a68523;
 
-  --orders-text: #e5e2e3;
-  --orders-text-secondary: #c5c0bb;
-  --orders-muted: #aaa5a0;
+  --orders-text: #f2f0ed;
+  --orders-text-secondary: #c5c2c0;
+  --orders-muted: #929092;
 
-  --orders-border: #353333;
-  --orders-border-light: #45413a;
+  --orders-border: rgba(212, 175, 55, 0.16);
+  --orders-border-light: rgba(255, 255, 255, 0.08);
 
-  --orders-success: #58c58a;
-  --orders-warning: #e6b85c;
-  --orders-danger: #e47777;
-  --orders-info: #77aee8;
+  --orders-success: #65c995;
+  --orders-warning: #e8bd62;
+  --orders-danger: #e47b76;
+  --orders-info: #78aee8;
 
-  --orders-radius-sm: 8px;
-  --orders-radius-md: 14px;
-  --orders-radius-lg: 20px;
+  --orders-radius-sm: 6px;
+  --orders-radius-md: 10px;
+  --orders-radius-lg: 14px;
 
   --orders-transition: 0.3s ease;
 }
@@ -43,12 +43,12 @@
 .orders-page {
   width: 100%;
   min-height: 100vh;
-  padding: 105px 5%;
+  padding: calc(var(--navbar-offset, 106px) + 28px) 5.5% 72px;
   background: var(--orders-bg);
   color: var(--orders-text);
   font-family: "Plus Jakarta Sans", sans-serif;
   position: relative;
-  overflow: hidden;
+  overflow-x: clip;
   isolation: isolate;
   animation: ordersPageEnter 0.7s ease both;
 }
@@ -350,41 +350,6 @@
   font-weight: 600;
 }
 
-.orders-filter select {
-  min-width: 155px;
-  height: 44px;
-  padding: 0 35px 0 13px;
-
-  color: var(--orders-gold-light);
-  background-color: #151515;
-  border: 1px solid var(--orders-border);
-  border-radius: 9px;
-
-  font-family: inherit;
-  font-size: 12px;
-  font-weight: 600;
-
-  cursor: pointer;
-  outline: none;
-
-  transition:
-    border-color var(--orders-transition),
-    box-shadow var(--orders-transition);
-}
-
-.orders-filter select:hover {
-  border-color: var(--orders-gold-dark);
-}
-
-.orders-filter select:focus {
-  border-color: var(--orders-gold);
-  box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.09);
-}
-
-.orders-filter select option {
-  color: var(--orders-text);
-  background: #201f20;
-}
 
 /* =========================================================
    7. ORDER LIST SECTION
@@ -1159,7 +1124,7 @@
 
 @media (max-width: 1100px) {
   .orders-page {
-    padding: 38px 4%;
+    padding: calc(var(--navbar-offset, 110px) + 26px) 4% 60px;
   }
 
   .order-card-header {
@@ -1182,7 +1147,7 @@
 
 @media (max-width: 768px) {
   .orders-page {
-    padding: 30px 4%;
+    padding: calc(var(--navbar-offset, 110px) + 22px) 4% 52px;
   }
 
   .orders-header {
@@ -1237,10 +1202,12 @@
     justify-content: space-between;
   }
 
-  .orders-filter select {
-    flex: 1;
-    max-width: 230px;
-  }
+.orders-filter .glide-select {
+  flex: 0 1 190px;
+  width: 190px;
+  max-width: 190px;
+  min-width: 0;
+}
 
   /* Order card */
 
@@ -1275,7 +1242,7 @@
 
 @media (max-width: 550px) {
   .orders-page {
-    padding: 25px 16px;
+    padding: calc(var(--navbar-offset, 150px) + 18px) 16px 44px;
   }
 
   .orders-header {
@@ -1337,11 +1304,25 @@
     width: 38px;
   }
 
-  .orders-filter select {
-    max-width: none;
-    min-width: 0;
-  }
+.orders-filter {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  width: 100%;
+}
 
+.orders-filter > span {
+  flex-shrink: 0;
+  font-size: 12px;
+}
+
+.orders-filter .glide-select {
+  flex: 1;
+  width: auto;
+  max-width: 220px;
+  min-width: 0;
+}
   /* Section heading */
 
   .orders-list-header {
@@ -1484,7 +1465,7 @@
 
 @media (max-width: 360px) {
   .orders-page {
-    padding: 22px 12px;
+    padding: calc(var(--navbar-offset, 142px) + 16px) 12px 38px;
   }
 
   .orders-header h1 {
@@ -1503,6 +1484,12 @@
     gap: 15px 8px;
     padding: 14px 12px;
   }
+
+  .orders-filter .glide-select {
+  flex: 0 1 160px;
+  width: 160px;
+  max-width: 160px;
+}
 
   .order-card-body {
     padding: 16px 12px;

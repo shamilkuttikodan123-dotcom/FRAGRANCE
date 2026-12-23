@@ -11,7 +11,7 @@ import {
   Pie,
   Cell,
 } from "recharts";
-
+import GlideSelect from "../../../components/Home page/common/GlideSelect";
 import "./DashboardAnalytics.css";
 
 const STATUS_COLORS = {
@@ -225,20 +225,35 @@ const DashboardAnalytics = ({
             <div className="dashboard-filter-group">
               <label htmlFor="dashboard-period">Period</label>
 
-              <select
-                id="dashboard-period"
+              <GlideSelect
+                options={[
+                  { value: "daily", label: "Daily" },
+                  { value: "weekly", label: "Weekly" },
+                  { value: "monthly", label: "Monthly" },
+                  { value: "yearly", label: "Yearly" },
+                  { value: "custom", label: "Custom" },
+                ]}
                 value={selectedPeriod}
-                onChange={(e) => {
-                  setSelectedPeriod(e.target.value);
+                onChange={(value) => {
+                  setSelectedPeriod(value);
                   setFilterError("");
                 }}
-              >
-                <option value="daily">Daily</option>
-                <option value="weekly">Weekly</option>
-                <option value="monthly">Monthly</option>
-                <option value="yearly">Yearly</option>
-                <option value="custom">Custom</option>
-              </select>
+                
+                ariaLabel="Select analytics period"
+                showTags={false}
+                accentColor="#D4AF37"
+                surfaceColor="#1c1b1c"
+                highlightColor="#35301f"
+                textColor="#e5e2e3"
+                size="md"
+                radius={12}
+                menuWidth={190}
+                placement="bottom"
+                align="left"
+                popDuration={200}
+                glideDuration={250}
+              />
+              
             </div>
 
             {(selectedPeriod === "daily" || selectedPeriod === "weekly") && (

@@ -7,7 +7,7 @@
   width: 100%;
   min-height: 100vh;
 
-  padding: 35px;
+  padding: 12px 6px 28px;
 
   background:
     radial-gradient(
@@ -17,7 +17,7 @@
     ),
     #131314;
 
-  color: #e5e2e3;
+  color: #f2f0ed;
 
   font-family: "Plus Jakarta Sans", sans-serif;
 
@@ -226,5 +226,13 @@
 
   .edit-category-page > button {
     width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .edit-category-page,
+  .edit-category-page * {
+    animation: none;
+    transition: none;
   }
 }

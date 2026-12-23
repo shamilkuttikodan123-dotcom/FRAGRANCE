@@ -43,7 +43,7 @@
 .address-card-title h3 {
   margin: 0;
 
-  color: #e5e2e3;
+  color: #f2f0ed;
   font-size: 16px;
   font-weight: 600;
 }
@@ -117,7 +117,7 @@
 .address-card-details h4 {
   margin: 0 0 3px;
 
-  color: #e5e2e3;
+  color: #f2f0ed;
   font-size: 14px;
   font-weight: 600;
 }
@@ -225,5 +225,13 @@
   .edit-address-btn,
   .delete-address-btn {
     flex: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .address-card,
+  .address-card button {
+    transition: none;
+    transform: none;
   }
 }

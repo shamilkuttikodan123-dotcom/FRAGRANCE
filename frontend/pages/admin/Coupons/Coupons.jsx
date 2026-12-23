@@ -8,7 +8,7 @@ import {
   clearCouponError,
   clearSelectedCoupon,
 } from "../../../features/adminfeatures/couponSlice";
-
+import GlideSelect from "../../../components/Home page/common/GlideSelect";
 import CouponForm from "./CouponForm";
 import CouponDetail from "./CouponDetail";
 import CouponStatusModal from "./CouponStatusModal";
@@ -80,6 +80,7 @@ const Coupons = () => {
         search: search.trim(),
         expiry_status: expiryFilter,
         usage_status: usageFilter,
+        status: statusFilter,
       }),
     );
   }, [dispatch, currentPage, search, statusFilter, expiryFilter, usageFilter]);
@@ -113,6 +114,15 @@ const Coupons = () => {
     setUsageFilter(value);
     setCurrentPage(1);
   };
+
+  // CLEAR ALL FILTERS
+const handleClearFilters = () => {
+  setSearch("");
+  setStatusFilter("all");
+  setExpiryFilter("all");
+  setUsageFilter("all");
+  setCurrentPage(1);
+};
 
   // OPEN CREATE FORM
   const handleOpenCreateForm = () => {
@@ -335,36 +345,91 @@ const Coupons = () => {
           </div>
 
           {/* STATUS FILTER */}
-          <select
-            className="coupon-status-filter"
+          <GlideSelect
+            options={[
+              { value: "all", label: "All Status" },
+              { value: "active", label: "Active" },
+              { value: "inactive", label: "Inactive" },
+            ]}
             value={statusFilter}
-            onChange={(event) => handleStatusFilterChange(event.target.value)}
-          >
-            <option value="all">All Status</option>
-            <option value="active">Active</option>
-            <option value="inactive">Inactive</option>
-          </select>
+            onChange={handleStatusFilterChange}
+            ariaLabel="Filter coupons by status"
+            showTags={false}
+            accentColor="#D4AF37"
+            surfaceColor="#1c1b1c"
+            highlightColor="#35301f"
+            textColor="#e5e2e3"
+            size="md"
+            radius={12}
+            menuWidth={190}
+            placement="bottom"
+            align="left"
+            popDuration={200}
+            glideDuration={250}
+          />
 
           {/* Expiry FILTER */}
-          <select
-            className="coupon-status-filter"
+          <GlideSelect
+            options={[
+              { value: "all", label: "All Expiry" },
+              { value: "expired", label: "Expired" },
+              { value: "unexpired", label: "Unexpired" },
+            ]}
             value={expiryFilter}
-            onChange={(event) => handleExpiryFilterChange(event.target.value)}
-          >
-            <option value="all">All Expiry</option>
-            <option value="expired">Expired</option>
-            <option value="unexpired">Unexpired</option>
-          </select>
+            onChange={handleExpiryFilterChange}
+            ariaLabel="Filter coupons by expiry"
+            showTags={false}
+            accentColor="#D4AF37"
+            surfaceColor="#1c1b1c"
+            highlightColor="#35301f"
+            textColor="#e5e2e3"
+            size="md"
+            radius={12}
+            menuWidth={190}
+            placement="bottom"
+            align="left"
+            popDuration={200}
+            glideDuration={250}
+          />
 
-          <select
-            className="coupon-status-filter"
+          {/* USAGE FILTER */}
+          <GlideSelect
+            options={[
+              { value: "all", label: "All Usage Limits" },
+              { value: "ended", label: "Limit Ended" },
+              { value: "not_ended", label: "Limit Not Ended" },
+            ]}
             value={usageFilter}
-            onChange={(event) => handleUsageFilterChange(event.target.value)}
+            onChange={handleUsageFilterChange}
+            ariaLabel="Filter coupons by usage limit"
+            showTags={false}
+            accentColor="#D4AF37"
+            surfaceColor="#1c1b1c"
+            highlightColor="#35301f"
+            textColor="#e5e2e3"
+            size="md"
+            radius={12}
+            menuWidth={190}
+            placement="bottom"
+            align="left"
+            popDuration={200}
+            glideDuration={250}
+          />
+
+          {/* CLEAR FILTERS */}
+          <button
+            type="button"
+            className="coupon-clear-filters-btn"
+            onClick={handleClearFilters}
+            disabled={
+              !search &&
+              statusFilter === "all" &&
+              expiryFilter === "all" &&
+              usageFilter === "all"
+            }
           >
-            <option value="all">All Usage Limits</option>
-            <option value="ended">Limit Ended</option>
-            <option value="not_ended">Limit Not Ended</option>
-          </select>
+            Clear Filters
+          </button>
         </div>
 
         {/* ERROR MESSAGE */}

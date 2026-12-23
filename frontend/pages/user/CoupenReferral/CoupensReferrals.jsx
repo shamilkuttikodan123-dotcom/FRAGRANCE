@@ -20,7 +20,7 @@ import {
 
 import { fetchUserCoupons } from "../../../features/user/couponSlice";
 import { fetchUserReferrals } from "../../../features/user/referralSlice";
-
+import Loading from "../../../components/Home page/Loading";
 import "./CoupensReferrals.css";
 
 function CoupensReferrals() {
@@ -231,12 +231,7 @@ function CoupensReferrals() {
 
   const renderCoupons = () => {
     if (couponLoading) {
-      return (
-        <div className="user-coupons-loading">
-          <div className="coupon-loader"></div>
-          <p>Loading available coupons...</p>
-        </div>
-      );
+      return <Loading />;
     }
 
     if (couponError) {
@@ -386,14 +381,9 @@ function CoupensReferrals() {
   // ==========================================
 
   const renderReferrals = () => {
-    if (referralLoading) {
-      return (
-        <div className="user-referral-loading">
-          <div className="coupon-loader"></div>
-          <p>Loading referral details...</p>
-        </div>
-      );
-    }
+  if (referralLoading) {
+    return <Loading />;
+  }
 
     if (referralError) {
       return (

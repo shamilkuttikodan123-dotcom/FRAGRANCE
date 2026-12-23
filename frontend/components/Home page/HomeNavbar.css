@@ -1,86 +1,60 @@
-
-@import url("https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap");
-
-/* =========================================
-   FRAGRANCE - PREMIUM LUXURY NAVBAR
-========================================= */
-
-:root {
-  --nav-bg: #111110;
-  --nav-bg-light: #191817;
-  --nav-gold: #d4af37;
-  --nav-gold-light: #f2ca50;
-  --nav-text: #eae6df;
-  --nav-muted: #a9a39a;
-  --nav-border: rgba(212, 175, 55, 0.17);
-  --nav-transition: all 0.35s ease;
-}
-
-* {
-  box-sizing: border-box;
-}
-
-/* =========================================
-   MAIN NAVBAR
-========================================= */
+/* =========================================================
+   FRAGRANCE — AUTHENTICATED NAVBAR (HomeNavbar)
+   Fixed Top Row — Exact Height Synced With CategoryNavbar
+   ========================================================= */
 
 .navbar {
   position: fixed;
   top: 0;
   left: 0;
+  right: 0;
   width: 100%;
-  min-height: 59px;
-
+  height: var(--navbar-main-height, 64px);
   padding: 0 5.5%;
-  z-index: 1000;
+  z-index: var(--z-navbar, 1000);
 
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 30px;
+  gap: 28px;
 
-  background: linear-gradient(
-    115deg,
-    #111110,
-    #191817,
-    #111110
-  );
-
-  border: none;
-  box-shadow: none;
-
+  background: linear-gradient(115deg, #131314 0%, #1c1b1c 52%, #131314 100%);
+  border-bottom: 1px solid rgba(212, 175, 55, 0.12);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
-
-  transition: var(--nav-transition);
+  transition: background var(--transition-base), border-color var(--transition-base);
 }
 
 /* =========================================
-   NAVBAR BRAND
-========================================= */
+   BRAND LOGO
+   ========================================= */
 
 .navbar-brand {
   display: flex;
   align-items: center;
-  gap: 13px;
-
+  gap: 12px;
   text-decoration: none;
   flex-shrink: 0;
+  position: static;
 }
 
 .navbar-brand-icon {
-  width: 42px;
-  height: 42px;
-
+  width: 40px;
+  height: 40px;
   display: flex;
   align-items: center;
   justify-content: center;
-
   flex-shrink: 0;
   overflow: hidden;
+  background: var(--bg-primary, #131314);
+  border: 1px solid rgba(212, 175, 55, 0.28);
+  border-radius: var(--radius-md, 10px);
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
 
-  background: #131314;
-  border-radius: 8px;
+.navbar-brand:hover .navbar-brand-icon {
+  border-color: var(--gold-primary, #d4af37);
+  box-shadow: 0 0 14px rgba(212, 175, 55, 0.2);
 }
 
 .navbar-brand-icon img {
@@ -93,140 +67,111 @@
 .navbar-brand-text {
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 2px;
+  line-height: 1;
 }
 
 .navbar-brand-text h2 {
   margin: 0;
-  color: var(--nav-gold);
-
-  font-family: "Playfair Display", serif;
-  font-size: 21px;
+  color: var(--gold-primary, #d4af37);
+  font-family: var(--font-serif, "Playfair Display", serif);
+  font-size: 20px;
   font-weight: 600;
-
-  letter-spacing: 2px;
+  letter-spacing: 2.2px;
   white-space: nowrap;
 }
 
 .navbar-brand-text p {
   margin: 0;
-  color: #929092;
-
-  font-family: "Plus Jakarta Sans", sans-serif;
+  color: var(--text-secondary, #929092);
+  font-family: var(--font-sans, "Plus Jakarta Sans", sans-serif);
   font-size: 8px;
   font-weight: 600;
-
-  letter-spacing: 1.5px;
+  letter-spacing: 1.8px;
   white-space: nowrap;
 }
 
 /* =========================================
    SEARCH BAR
-========================================= */
+   ========================================= */
 
 .navbar-search-form {
   flex: 1;
   min-width: 120px;
-  max-width: 650px;
-  height: 44px;
+  max-width: 620px;
+  height: 40px;
+  margin: 0 auto;
 
   display: flex;
   align-items: stretch;
 
-  margin: 0 auto;
-
-  background: #1c1b1a;
-  border: 1px solid rgba(212, 175, 55, 0.28);
-  border-radius: 5px;
-
+  background: var(--bg-secondary, #1c1b1c);
+  border: 1px solid rgba(212, 175, 55, 0.26);
+  border-radius: var(--radius-sm, 6px);
   overflow: hidden;
-  transition: var(--nav-transition);
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
 }
 
 .navbar-search-form:focus-within {
-  border-color: var(--nav-gold);
-
-  box-shadow:
-    0 0 0 2px rgba(212, 175, 55, 0.08),
-    0 0 15px rgba(212, 175, 55, 0.08);
+  border-color: var(--gold-primary, #d4af37);
+  box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.1), 0 0 18px rgba(212, 175, 55, 0.08);
 }
 
 .navbar-search-form input {
   flex: 1;
   min-width: 0;
   height: 100%;
-
   padding: 0 16px;
-
-  background: #1c1b1a;
+  background: transparent;
   border: none;
   outline: none;
-
-  color: var(--nav-text);
-
-  font-family: "Plus Jakarta Sans", sans-serif;
+  color: var(--text-primary, #f2f0ed);
+  font-family: var(--font-sans, "Plus Jakarta Sans", sans-serif);
   font-size: 13px;
   font-weight: 500;
 }
 
 .navbar-search-form input::placeholder {
-  color: #929092;
+  color: var(--text-secondary, #929092);
   opacity: 1;
 }
 
 .navbar-search-form button {
-  width: 52px;
-  min-width: 52px;
+  width: 48px;
+  min-width: 48px;
   height: 100%;
-
   display: flex;
   align-items: center;
   justify-content: center;
-
-  background: linear-gradient(
-    135deg,
-    var(--nav-gold-light),
-    var(--nav-gold)
-  );
-
+  background: linear-gradient(135deg, var(--gold-highlight, #f2ca50), var(--gold-primary, #d4af37));
   border: none;
   border-left: 1px solid rgba(212, 175, 55, 0.2);
-
-  color: #171512;
+  color: #131314;
   cursor: pointer;
-
-  transition: var(--nav-transition);
+  transition: filter var(--transition-fast);
 }
 
 .navbar-search-form button:hover {
-  background: #f2ca50;
+  filter: brightness(1.08);
 }
 
 .navbar-search-form button svg {
-  width: 21px;
-  height: 21px;
+  width: 19px;
+  height: 19px;
   stroke-width: 2.2;
 }
 
 /* =========================================
    CUSTOMER ICONS
-========================================= */
+   ========================================= */
 
 .customer-icons {
   display: flex;
   align-items: center;
   justify-content: center;
-
-  gap: 23px;
+  gap: 14px;
   flex-shrink: 0;
-}
-
-/* Center logo and icons across both navbar rows */
-
-.navbar-brand,
-.customer-icons {
-  position: relative;
-  top: 20px;
+  position: static;
 }
 
 .customer-icons > * {
@@ -235,48 +180,40 @@
 
 .nav-icon {
   position: relative;
-
   width: 38px;
   height: 38px;
-
   display: flex;
   align-items: center;
   justify-content: center;
-
-  color: var(--nav-text);
+  color: var(--text-primary, #f2f0ed);
   text-decoration: none;
-
   border: 1px solid transparent;
   border-radius: 50%;
-
-  transition: var(--nav-transition);
+  transition: color var(--transition-fast), background var(--transition-fast),
+    border-color var(--transition-fast), transform var(--transition-fast);
 }
 
 .nav-icon svg {
   width: 20px;
   height: 20px;
-  stroke-width: 1.5;
-  transition: var(--nav-transition);
+  stroke-width: 1.65;
+  transition: stroke var(--transition-fast);
 }
 
 .nav-icon:hover {
-  color: var(--nav-gold-light);
-
-  background: rgba(212, 175, 55, 0.07);
-  border-color: rgba(212, 175, 55, 0.22);
-
-  transform: translateY(-2px);
-
-  box-shadow: 0 4px 16px rgba(212, 175, 55, 0.08);
+  color: var(--gold-highlight, #f2ca50);
+  background: rgba(212, 175, 55, 0.1);
+  border-color: rgba(212, 175, 55, 0.3);
+  transform: translateY(-1px);
 }
 
 .nav-icon:hover svg {
-  stroke: var(--nav-gold-light);
+  stroke: var(--gold-highlight, #f2ca50);
 }
 
 /* =========================================
    WISHLIST & CART BADGES
-========================================= */
+   ========================================= */
 
 .wishlist-nav-icon,
 .cart-nav-icon {
@@ -286,39 +223,25 @@
 .wishlist-count-badge,
 .cart-count-badge {
   position: absolute;
-  top: -3px;
-  right: -5px;
-
-  min-width: 19px;
-  height: 19px;
-
+  top: -2px;
+  right: -4px;
+  min-width: 18px;
+  height: 18px;
   display: flex;
   align-items: center;
   justify-content: center;
-
   padding: 0 5px;
-
-  background: linear-gradient(
-    135deg,
-    var(--nav-gold-light),
-    var(--nav-gold)
-  );
-
-  color: #171512;
-
-  border: 2px solid #111110;
-  border-radius: 50px;
-
-  font-family: "Plus Jakarta Sans", sans-serif;
+  background: linear-gradient(135deg, var(--gold-highlight, #f2ca50), var(--gold-primary, #d4af37));
+  color: #131314;
+  border: 2px solid #131314;
+  border-radius: var(--radius-pill, 999px);
+  font-family: var(--font-sans, "Plus Jakarta Sans", sans-serif);
   font-size: 9px;
   font-weight: 800;
-
   line-height: 1;
   white-space: nowrap;
-
-  box-shadow: 0 2px 8px rgba(212, 175, 55, 0.25);
-
-  animation: badgeAppear 0.3s ease;
+  box-shadow: 0 2px 8px rgba(212, 175, 55, 0.28);
+  animation: badgeAppear 0.25s ease;
 }
 
 @keyframes badgeAppear {
@@ -326,7 +249,6 @@
     opacity: 0;
     transform: scale(0.5);
   }
-
   to {
     opacity: 1;
     transform: scale(1);
@@ -335,59 +257,16 @@
 
 /* =========================================
    LARGE LAPTOP
-========================================= */
+   ========================================= */
 
 @media (max-width: 1350px) {
   .navbar {
     padding: 0 3.5%;
-    gap: 22px;
+    gap: 20px;
   }
 
   .navbar-search-form {
-    max-width: 550px;
-  }
-
-  .customer-icons {
-    gap: 16px;
-  }
-}
-
-/* =========================================
-   TABLET
-========================================= */
-
-@media (max-width: 1050px) {
-
-    .navbar-brand,
-  .customer-icons {
-    top: 24px;
-  }
-  .navbar {
-    min-height: 82px;
-    padding: 0 4%;
-    gap: 16px;
-  }
-
-  .navbar-brand {
-    gap: 9px;
-  }
-
-  .navbar-brand-text h2 {
-    font-size: 18px;
-  }
-
-  .navbar-brand-text p {
-    font-size: 7px;
-  }
-
-  .navbar-brand-icon {
-    width: 38px;
-    height: 38px;
-  }
-
-  .navbar-search-form {
-    height: 40px;
-    margin: 0;
+    max-width: 520px;
   }
 
   .customer-icons {
@@ -396,22 +275,17 @@
 }
 
 /* =========================================
-   MOBILE
-========================================= */
+   TABLET
+   ========================================= */
 
-@media (max-width: 700px) {
+@media (max-width: 1050px) {
   .navbar {
-    min-height: auto;
-
-    padding: 12px 18px;
-
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
+    padding: 0 4%;
+    gap: 16px;
   }
 
   .navbar-brand {
-    order: 1;
+    gap: 10px;
   }
 
   .navbar-brand-icon {
@@ -420,24 +294,68 @@
   }
 
   .navbar-brand-text h2 {
-    font-size: 17px;
-    letter-spacing: 1.5px;
+    font-size: 18px;
+    letter-spacing: 1.8px;
   }
 
   .navbar-brand-text p {
     font-size: 7px;
-    letter-spacing: 1px;
+  }
+
+  .navbar-search-form {
+    height: 38px;
+    margin: 0;
+  }
+
+  .customer-icons {
+    gap: 8px;
+  }
+}
+
+/* =========================================
+   MOBILE
+   ========================================= */
+
+@media (max-width: 700px) {
+  .navbar {
+    padding: 10px 16px;
+    display: flex;
+    flex-wrap: wrap;
+    align-content: space-between;
+    align-items: center;
+    gap: 10px 12px;
+  }
+
+  .navbar-brand {
+    order: 1;
+    height: 38px;
+  }
+
+  .navbar-brand-icon {
+    width: 34px;
+    height: 34px;
+  }
+
+  .navbar-brand-text h2 {
+    font-size: 16px;
+    letter-spacing: 1.5px;
+  }
+
+  .navbar-brand-text p {
+    font-size: 6.5px;
+    letter-spacing: 1.2px;
   }
 
   .customer-icons {
     order: 2;
     margin-left: auto;
-    gap: 8px;
+    height: 38px;
+    gap: 6px;
   }
 
   .nav-icon {
-    width: 32px;
-    height: 32px;
+    width: 34px;
+    height: 34px;
   }
 
   .nav-icon svg {
@@ -447,72 +365,72 @@
 
   .wishlist-count-badge,
   .cart-count-badge {
-    top: -4px;
-    right: -4px;
-
-    min-width: 17px;
-    height: 17px;
-
+    top: -3px;
+    right: -3px;
+    min-width: 16px;
+    height: 16px;
     font-size: 8px;
   }
 
   .navbar-search-form {
     order: 3;
-
     flex: 1 1 100%;
     width: 100%;
     max-width: 100%;
-
     height: 40px;
     margin: 0;
   }
 
   .navbar-search-form input {
-    font-size: 12px;
+    font-size: 12.5px;
+    padding: 0 13px;
   }
 }
 
 /* =========================================
    SMALL MOBILE
-========================================= */
+   ========================================= */
 
 @media (max-width: 380px) {
   .navbar {
-    padding: 11px 12px;
-    gap: 10px;
+    padding: 10px 12px;
+    gap: 10px 8px;
   }
 
   .navbar-brand {
+    height: 34px;
     gap: 7px;
   }
 
   .navbar-brand-icon {
-    width: 32px;
-    height: 32px;
+    width: 30px;
+    height: 30px;
+    border-radius: 7px;
   }
 
   .navbar-brand-text h2 {
-    font-size: 15px;
-    letter-spacing: 1px;
+    font-size: 14px;
+    letter-spacing: 1.1px;
   }
 
   .navbar-brand-text p {
     font-size: 6px;
-    letter-spacing: 0.8px;
+    letter-spacing: 0.9px;
   }
 
   .customer-icons {
-    gap: 5px;
+    height: 34px;
+    gap: 4px;
   }
 
   .nav-icon {
-    width: 29px;
-    height: 29px;
+    width: 30px;
+    height: 30px;
   }
 
   .nav-icon svg {
-    width: 17px;
-    height: 17px;
+    width: 16px;
+    height: 16px;
   }
 
   .navbar-search-form {
@@ -520,7 +438,20 @@
   }
 
   .navbar-search-form button {
-    width: 44px;
-    min-width: 44px;
+    width: 42px;
+    min-width: 42px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .navbar,
+  .navbar-brand-icon,
+  .navbar-search-form,
+  .nav-icon,
+  .nav-icon svg,
+  .wishlist-count-badge,
+  .cart-count-badge {
+    animation: none;
+    transition: none;
   }
 }

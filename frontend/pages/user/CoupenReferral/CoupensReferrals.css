@@ -63,7 +63,7 @@
   min-height: 100vh;
 
   /* Wallet page പോലെ centered content width */
-  padding: 110px 24px 55px;
+  padding: calc(var(--navbar-offset, 106px) + 28px) 24px 60px;
 
   overflow: hidden;
 
@@ -1922,7 +1922,7 @@
 
 @media (min-width: 1400px) {
   .user-coupons-page {
-    padding: 110px 30px 60px;
+    padding: calc(var(--navbar-offset, 106px) + 26px) 28px 56px;
   }
 
   .user-coupons-grid {
@@ -1946,7 +1946,7 @@
 
 @media (max-width: 1200px) {
   .user-coupons-page {
-    padding: 110px 28px 50px;
+    padding: calc(var(--navbar-offset, 110px) + 24px) 24px 50px;
   }
 
   .user-coupons-grid {
@@ -1965,7 +1965,7 @@
 
 @media (max-width: 900px) {
   .user-coupons-page {
-    padding: 100px 24px 45px;
+    padding: calc(var(--navbar-offset, 110px) + 22px) 20px 45px;
   }
 
   .user-coupons-grid {
@@ -1992,7 +1992,7 @@
 
 @media (max-width: 650px) {
   .user-coupons-page {
-    padding: 95px 18px 40px;
+    padding: calc(var(--navbar-offset, 150px) + 18px) 16px 40px;
   }
 
   .user-coupons-breadcrumb {

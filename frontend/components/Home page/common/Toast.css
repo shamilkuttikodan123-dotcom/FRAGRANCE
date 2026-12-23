@@ -1,212 +1,137 @@
-/* =========================================
-   FRAGRANCE - PREMIUM TOAST NOTIFICATION
-========================================= */
+/* =========================================================
+   FRAGRANCE — PREMIUM TOAST NOTIFICATIONS
+   Fixed @media Brace & Navbar Clearance
+   ========================================================= */
 
 .toast-container {
   position: fixed;
-
-  top: 90px;
-  right: 10px;
-
-  width: min(420px, calc(100% - 32px));
-
-  z-index: 999999;
-
+  top: calc(var(--navbar-offset, 106px) + 14px);
+  right: 18px;
+  width: min(400px, calc(100% - 36px));
+  z-index: var(--z-toast, 10000);
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: flex-end;
   gap: 10px;
-
   pointer-events: none;
 }
 
-/* =========================================
-   TOAST CARD
-========================================= */
-
 .toast-card {
   position: relative;
-
   width: 100%;
-  min-height: 82px;
-
+  min-height: 78px;
   display: flex;
   align-items: center;
-  gap: 15px;
-
-  padding: 17px 18px;
-
-  background: linear-gradient(135deg, #242323 0%, #1c1b1c 55%, #201f20 100%);
-
-  border: 1px solid #393633;
-  border-radius: 10px;
-
-  box-shadow:
-    0 12px 35px rgba(0, 0, 0, 0.45),
-    0 3px 10px rgba(0, 0, 0, 0.25),
-    inset 0 1px 0 rgba(255, 255, 255, 0.035);
-
+  gap: 14px;
+  padding: 16px 16px 16px 18px;
+  background: linear-gradient(135deg, #242323 0%, #1c1b1c 60%, #1f1e1f 100%);
+  border: 1px solid rgba(212, 175, 55, 0.22);
+  border-radius: var(--radius-md, 10px);
+  box-shadow: var(--shadow-lg, 0 20px 55px rgba(0, 0, 0, 0.52));
   overflow: hidden;
-
   pointer-events: auto;
-
-  animation: toastSlideDown 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
-
-  transition:
-    border-color 0.3s ease,
-    box-shadow 0.3s ease,
-    transform 0.3s ease;
+  animation: toastSlideDown 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
 }
 
-/* Subtle Hover Effect */
 .toast-card:hover {
-  border-color: #65552f;
-
-  box-shadow:
-    0 15px 40px rgba(0, 0, 0, 0.5),
-    0 0 18px rgba(212, 175, 55, 0.06);
+  border-color: rgba(212, 175, 55, 0.45);
+  box-shadow: var(--shadow-lg, 0 20px 55px rgba(0, 0, 0, 0.52)),
+    0 0 18px rgba(212, 175, 55, 0.08);
 }
-
-/* =========================================
-   LEFT GOLD ACCENT
-========================================= */
 
 .toast-accent {
   position: absolute;
   top: 0;
   left: 0;
   bottom: 0;
-
   width: 3px;
-
-  background: linear-gradient(180deg, #f2ca50, #d4af37, #9e7925);
-
+  background: linear-gradient(180deg, #f2ca50, #d4af37, #a68523);
   border-radius: 10px 0 0 10px;
 }
 
-/* =========================================
-   TOAST ICON
-========================================= */
-
 .toast-icon {
-  width: 42px;
-  height: 42px;
-  min-width: 42px;
-
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
   display: flex;
   align-items: center;
   justify-content: center;
-
   border-radius: 50%;
-
-  background: rgba(212, 175, 55, 0.09);
-  border: 1px solid rgba(212, 175, 55, 0.22);
-
-  color: #e6c45b;
-
-  transition:
-    background 0.3s ease,
-    transform 0.3s ease;
+  background: rgba(212, 175, 55, 0.1);
+  border: 1px solid rgba(212, 175, 55, 0.24);
+  color: var(--gold-highlight, #f2ca50);
+  transition: background var(--transition-fast), transform var(--transition-fast);
 }
 
 .toast-card:hover .toast-icon {
-  background: rgba(212, 175, 55, 0.14);
+  background: rgba(212, 175, 55, 0.16);
   transform: scale(1.04);
 }
-
-/* =========================================
-   MESSAGE CONTENT
-========================================= */
 
 .toast-content {
   flex: 1;
   min-width: 0;
-
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 4px;
 }
 
 .toast-label {
-  color: #d4af37;
-
-  font-family: "Plus Jakarta Sans", sans-serif;
+  color: var(--gold-primary, #d4af37);
+  font-family: var(--font-sans, "Plus Jakarta Sans", sans-serif);
   font-size: 10px;
   font-weight: 700;
-
-  letter-spacing: 1.8px;
-  line-height: 1.3;
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+  line-height: 1.2;
 }
 
 .toast-message {
   margin: 0;
-
-  color: #e5e2e3;
-
-  font-family: "Plus Jakarta Sans", sans-serif;
+  color: var(--text-primary, #f2f0ed);
+  font-family: var(--font-sans, "Plus Jakarta Sans", sans-serif);
   font-size: 13px;
   font-weight: 400;
-
-  line-height: 1.55;
-  letter-spacing: 0.1px;
-
+  line-height: 1.5;
   overflow-wrap: anywhere;
 }
 
-/* =========================================
-   CLOSE BUTTON
-========================================= */
-
 .toast-close {
-  width: 30px;
-  height: 30px;
-  min-width: 30px;
-
+  width: 28px;
+  height: 28px;
+  min-width: 28px;
   display: flex;
   align-items: center;
   justify-content: center;
-
   padding: 0;
-
-  color: #918b83;
+  color: var(--text-secondary, #929092);
   background: transparent;
-
   border: none;
   border-radius: 50%;
-
   cursor: pointer;
-
-  transition:
-    color 0.25s ease,
-    background 0.25s ease,
-    transform 0.25s ease;
+  transition: color var(--transition-fast), background var(--transition-fast),
+    transform var(--transition-fast);
 }
 
 .toast-close:hover {
-  color: #f2ca50;
-  background: rgba(212, 175, 55, 0.1);
+  color: var(--gold-highlight, #f2ca50);
+  background: rgba(212, 175, 55, 0.12);
   transform: rotate(90deg);
 }
 
 .toast-close:focus-visible {
-  outline: 1px solid #d4af37;
+  outline: 1px solid var(--gold-primary, #d4af37);
   outline-offset: 2px;
 }
 
-/* =========================================
-   TOAST TYPES
-========================================= */
-
-/* Success */
+/* Types */
 .toast-success .toast-icon {
-  color: #d4af37;
-  background: rgba(212, 175, 55, 0.09);
-  border-color: rgba(212, 175, 55, 0.22);
+  color: var(--gold-primary, #d4af37);
 }
 
-/* Error */
 .toast-error {
-  border-color: rgba(210, 91, 91, 0.35);
+  border-color: rgba(228, 123, 118, 0.35);
 }
 
 .toast-error .toast-accent {
@@ -215,62 +140,58 @@
 
 .toast-error .toast-icon {
   color: #e47b76;
-  background: rgba(228, 123, 118, 0.09);
-  border-color: rgba(228, 123, 118, 0.22);
+  background: rgba(228, 123, 118, 0.1);
+  border-color: rgba(228, 123, 118, 0.25);
 }
 
 .toast-error .toast-label {
   color: #e47b76;
 }
 
-/* Warning */
 .toast-warning {
-  border-color: rgba(224, 164, 73, 0.3);
+  border-color: rgba(232, 189, 98, 0.32);
 }
 
 .toast-warning .toast-accent {
-  background: linear-gradient(180deg, #f0bd69, #d69a3e, #a66d26);
+  background: linear-gradient(180deg, #f2ca50, #d69a3e, #a66d26);
 }
 
 .toast-warning .toast-icon {
-  color: #e5b35d;
-  background: rgba(229, 179, 93, 0.09);
-  border-color: rgba(229, 179, 93, 0.22);
+  color: #e8bd62;
+  background: rgba(232, 189, 98, 0.1);
+  border-color: rgba(232, 189, 98, 0.25);
 }
 
 .toast-warning .toast-label {
-  color: #e5b35d;
+  color: #e8bd62;
 }
 
-/* Information */
+.toast-info {
+  border-color: rgba(120, 174, 232, 0.3);
+}
+
 .toast-info .toast-accent {
   background: linear-gradient(180deg, #85b8d9, #5797bf, #376d91);
 }
 
 .toast-info .toast-icon {
   color: #85b8d9;
-  background: rgba(133, 184, 217, 0.09);
-  border-color: rgba(133, 184, 217, 0.22);
+  background: rgba(133, 184, 217, 0.1);
+  border-color: rgba(133, 184, 217, 0.25);
 }
 
 .toast-info .toast-label {
   color: #85b8d9;
 }
 
-/* =========================================
-   AUTO DISMISS PROGRESS BAR
-========================================= */
-
+/* Progress Bar */
 .toast-progress {
   position: absolute;
   bottom: 0;
   left: 0;
-
   height: 2px;
   width: 100%;
-
-  background: linear-gradient(90deg, #9e7925, #d4af37, #f2ca50);
-
+  background: linear-gradient(90deg, #a68523, #d4af37, #f2ca50);
   transform-origin: left;
   animation: toastProgress linear forwards;
 }
@@ -280,23 +201,18 @@
 }
 
 .toast-warning .toast-progress {
-  background: linear-gradient(90deg, #a66d26, #d69a3e, #f0bd69);
+  background: linear-gradient(90deg, #a66d26, #d69a3e, #f2ca50);
 }
 
 .toast-info .toast-progress {
   background: linear-gradient(90deg, #376d91, #5797bf, #85b8d9);
 }
 
-/* =========================================
-   ANIMATIONS
-========================================= */
-
 @keyframes toastSlideDown {
   from {
     opacity: 0;
-    transform: translateY(-18px) scale(0.97);
+    transform: translateY(-16px) scale(0.97);
   }
-
   to {
     opacity: 1;
     transform: translateY(0) scale(1);
@@ -307,62 +223,55 @@
   from {
     transform: scaleX(1);
   }
-
   to {
     transform: scaleX(0);
   }
 }
 
-/* =========================================
-   RESPONSIVE DESIGN
-========================================= */
-
+/* Mobile Responsive (properly enclosing all mobile overrides!) */
 @media (max-width: 600px) {
   .toast-container {
+    top: auto;
     bottom: 16px;
     left: 14px;
-    top: auto;
+    right: 14px;
+    width: auto;
+    align-items: stretch;
+  }
 
-    width: calc(100% - 28px);
+  .toast-card {
+    min-height: 68px;
+    gap: 11px;
+    padding: 13px 12px 13px 15px;
+    border-radius: 9px;
+  }
+
+  .toast-icon {
+    width: 34px;
+    height: 34px;
+    min-width: 34px;
+  }
+
+  .toast-icon svg {
+    width: 17px;
+    height: 17px;
+  }
+
+  .toast-label {
+    font-size: 9px;
+    letter-spacing: 1.4px;
+  }
+
+  .toast-message {
+    font-size: 12px;
+  }
+
+  .toast-close {
+    width: 26px;
+    height: 26px;
+    min-width: 26px;
   }
 }
-
-.toast-card {
-  min-height: 74px;
-  gap: 11px;
-  padding: 14px 13px;
-  border-radius: 9px;
-}
-
-.toast-icon {
-  width: 37px;
-  height: 37px;
-  min-width: 37px;
-}
-
-.toast-icon svg {
-  width: 19px;
-  height: 19px;
-}
-
-.toast-label {
-  font-size: 9px;
-  letter-spacing: 1.5px;
-}
-
-.toast-message {
-  font-size: 12px;
-}
-
-.toast-close {
-  width: 27px;
-  height: 27px;
-  min-width: 27px;
-}
-
-/* =========================================
-   REDUCED MOTION ACCESSIBILITY
-========================================= */
 
 @media (prefers-reduced-motion: reduce) {
   .toast-card {

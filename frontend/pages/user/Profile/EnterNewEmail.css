@@ -19,13 +19,13 @@
 
   display: flex;
   justify-content: center;
-  align-items: flex-start;
+  align-items: center;
 
   width: 100%;
-  min-height: calc(100vh - var(--navbar-height, 80px));
+  min-height: 100vh;
 
   margin: 0;
-  padding: 10px 20px 40px;
+  padding: calc(var(--navbar-offset, 106px) + 12px) 20px 16px;
 
   box-sizing: border-box;
 
@@ -54,7 +54,7 @@
   width: 100%;
   max-width: 460px;
 
-  margin: 130px auto 0;
+  margin: 0 auto;
   padding: 38px 34px 32px;
 
   overflow: hidden;
@@ -179,7 +179,7 @@
 
   margin: 0 0 27px;
 
-  color: #aaa5a0;
+  color: #929092;
 
   font-family: "Plus Jakarta Sans", sans-serif;
   font-size: 13px;
@@ -216,7 +216,7 @@
 
   margin-bottom: 12px;
 
-  color: #e5e2e3;
+  color: #f2f0ed;
 
   font-family: "Plus Jakarta Sans", sans-serif;
   font-size: 12px;
@@ -238,7 +238,7 @@
 
   padding: 0 15px;
 
-  color: #e5e2e3;
+  color: #f2f0ed;
   background: #171718;
 
   border: 1px solid #48433a;
@@ -417,9 +417,9 @@
 
 @media (max-width: 768px) {
   .change-email-overlay {
-    min-height: calc(100vh - var(--navbar-height, 65px));
+    min-height: 100dvh;
 
-    padding: 10px 18px 30px;
+    padding: calc(var(--navbar-offset, 110px) + 12px) 18px 16px;
   }
 
   .change-email-overlay .change-email-card {
@@ -446,9 +446,9 @@
 
 @media (max-width: 480px) {
   .change-email-overlay {
-    min-height: calc(100vh - var(--navbar-height, 65px));
+    min-height: 100dvh;
 
-    padding: 10px 15px 25px;
+    padding: calc(var(--navbar-offset, 150px) + 12px) 15px 20px;
   }
 
   .change-email-overlay .change-email-card {
@@ -510,7 +510,7 @@
 
 @media (max-width: 360px) {
   .change-email-overlay {
-    padding: 8px 11px 20px;
+    padding: calc(var(--navbar-offset, 142px) + 10px) 11px 16px;
   }
 
   .change-email-overlay .change-email-card {

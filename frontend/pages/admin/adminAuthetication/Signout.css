@@ -27,7 +27,7 @@
 
   padding: 35px 30px;
 
-  background: #201f20;
+  background: #242323;
 
   border: 1px solid #3a3835;
   border-radius: 14px;
@@ -66,7 +66,7 @@
 /* HEADING */
 
 .signout-modal h2 {
-  color: #e5e2e3;
+  color: #f2f0ed;
 
   font-size: 24px;
   font-weight: 600;
@@ -77,7 +77,7 @@
 /* DESCRIPTION */
 
 .signout-modal p {
-  color: #aaa5a0;
+  color: #929092;
 
   font-size: 14px;
   line-height: 1.6;
@@ -116,7 +116,7 @@
 
   border: 1px solid #55514a;
 
-  color: #e5e2e3;
+  color: #f2f0ed;
 }
 
 .signout-cancel-btn:hover {

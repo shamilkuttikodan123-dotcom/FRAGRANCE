@@ -104,36 +104,68 @@ function Footer() {
           </div>
         </div>
 
-        {/* CONTAINER 2 - LINKS */}
-        <div className="footer-container footer-links-container">
-          {/* QUICK LINKS */}
-          <div className="footer-link-column">
-            <h3>Quick Links</h3>
 
-            <Link to="/">Home</Link>
-            <Link to="/wishlist">My Wishlist</Link>
-            <Link to="/user/orders">My Orders</Link>
-          </div>
+      {/* CONTAINER 2 - LINKS */}
+      <div className="footer-container footer-links-container">
 
-          {/* DYNAMIC CATEGORIES */}
-          <div className="footer-link-column">
-            <h3>Our Categories</h3>
+        {/* EXPLORE */}
+        <div className="footer-link-column">
+          <h3>Explore</h3>
 
-            {loading && categories.length === 0 ? (
-              <span>Loading categories...</span>
-            ) : categories.length > 0 ? (
-              <div className="footer-category-grid">
-                {categories.map((category) => (
-                  <Link key={category.id} to={`/category/${category.id}`}>
-                    {category.category_name}
-                  </Link>
-                ))}
-              </div>
-            ) : (
-              <span>No categories available</span>
-            )}
-          </div>
+          <Link
+            to="/#best-sellers"
+            onClick={(e) => {
+              e.preventDefault();
+
+              if (window.location.pathname !== "/") {
+                window.location.href = "/#best-sellers";
+                return;
+              }
+
+              document.getElementById("best-sellers")?.scrollIntoView({
+                behavior: "smooth",
+                block: "start",
+              });
+            }}
+          >
+            Best Sellers
+          </Link>
+
+          <Link
+            to="/#new-arrivals"
+            onClick={(e) => {
+              e.preventDefault();
+
+              if (window.location.pathname !== "/") {
+                window.location.href = "/#new-arrivals";
+                return;
+              }
+
+              document.getElementById("new-arrivals")?.scrollIntoView({
+                behavior: "smooth",
+                block: "start",
+              });
+            }}
+          >
+            New Arrivals
+          </Link>
+          <Link to="/wishlist">My Wishlist</Link>
+          <Link to="/my-orders">My Orders</Link>
         </div>
+
+        {/* OUR PROMISE */}
+        <div className="footer-link-column">
+          <h3>Our Promise</h3>
+
+          <span>Premium Quality</span>
+          <span>Authentic Products</span>
+          <span>Long-Lasting Fragrance</span>
+          <span>Secure Payments</span>
+          <span>Customer Satisfaction</span>
+        </div>
+
+      </div>
+
 
         {/* CONTAINER 3 - CONTACT */}
         <div className="footer-container footer-contact">

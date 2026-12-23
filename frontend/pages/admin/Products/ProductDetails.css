@@ -6,20 +6,20 @@
 .product-detail-page {
   --detail-bg: #131314;
   --detail-surface: #1c1b1c;
-  --detail-card: #201f20;
+  --detail-card: #242323;
   --detail-input: #252425;
   --detail-border: #383536;
   --detail-gold: #d4af37;
   --detail-gold-light: #f2ca50;
-  --detail-text: #e5e2e3;
-  --detail-muted: #aaa5a0;
+  --detail-text: #f2f0ed;
+  --detail-muted: #929092;
   --detail-success: #75c99a;
   --detail-danger: #ef7777;
   --detail-warning: #e8b85e;
 
   width: 100%;
   min-height: 100vh;
-  padding: 32px;
+  padding: 12px 6px 28px;
   background: var(--detail-bg);
   color: var(--detail-text);
   font-family: "Plus Jakarta Sans", sans-serif;
@@ -873,7 +873,7 @@
   padding: 30px;
   border: 1px solid #3a3835;
   border-radius: 14px;
-  background: #201f20;
+  background: #242323;
   text-align: center;
   box-shadow: 0 15px 45px rgba(0, 0, 0, 0.4);
   animation: status-popup-enter 0.2s ease;

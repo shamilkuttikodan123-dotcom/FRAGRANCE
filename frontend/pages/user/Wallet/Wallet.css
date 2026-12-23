@@ -16,15 +16,15 @@
   --wallet-gold: #d4af37;
   --wallet-gold-light: #f2ca50;
 
-  --wallet-text: #e5e2e3;
-  --wallet-muted: #999596;
+  --wallet-text: #f2f0ed;
+  --wallet-muted: #929092;
 
-  --wallet-green: #4fd18b;
-  --wallet-red: #ff8585;
+  --wallet-green: #65c995;
+  --wallet-red: #e47b76;
 
   width: 100%;
   min-height: 100vh;
-  padding: 105px 24px 70px;
+  padding: calc(var(--navbar-offset, 106px) + 28px) 24px 72px;
 
   background: #131314;
 
@@ -589,7 +589,7 @@
 
 @media (max-width: 768px) {
   .wallet-page {
-    padding: 35px 20px 55px;
+    padding: calc(var(--navbar-offset, 110px) + 24px) 20px 55px;
   }
 
   .wallet-header h1 {
@@ -619,7 +619,7 @@
 
 @media (max-width: 600px) {
   .wallet-page {
-    padding: 27px 14px 45px;
+    padding: calc(var(--navbar-offset, 150px) + 18px) 14px 45px;
   }
 
   .wallet-container {
@@ -751,7 +751,7 @@
 
 @media (max-width: 380px) {
   .wallet-page {
-    padding: 22px 10px 40px;
+    padding: calc(var(--navbar-offset, 142px) + 16px) 10px 40px;
   }
 
   .wallet-header h1 {

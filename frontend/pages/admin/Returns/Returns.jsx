@@ -8,7 +8,7 @@ import {
 } from "../../../features/adminfeatures/adminReturnSlice";
 import "./Returns.css";
 import Loading from "../../../components/Home page/Loading";
-
+import GlideSelect from "../../../components/Home page/common/GlideSelect";
 const Returns = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
@@ -102,25 +102,7 @@ const Returns = () => {
     setPage(1);
   };
 
-  // =========================================
-  // STATUS FILTER HANDLER
-  // =========================================
 
-  const handleStatusFilter = (e) => {
-    setReturnStatus(e.target.value);
-
-    setPage(1);
-  };
-
-  // =========================================
-  // SORT HANDLER
-  // =========================================
-
-  const handleSort = (e) => {
-    setSortBy(e.target.value);
-
-    setPage(1);
-  };
 
   // =========================================
   // CLEAR ALL FILTERS
@@ -251,29 +233,64 @@ const Returns = () => {
           />
         </div>
 
+
         {/* STATUS FILTER */}
+      <div className="returns-filter">
+        <GlideSelect
+          options={[
+            { value: "", label: "All Return Status" },
+            { value: "Requested", label: "Requested" },
+            { value: "Approved", label: "Approved" },
+            { value: "Rejected", label: "Rejected" },
+          ]}
+          value={returnStatus}
+          onChange={(value) => {
+            setReturnStatus(value);
+            setPage(1);
+          }}
+          ariaLabel="Filter returns by status"
+          showTags={false}
+          accentColor="#D4AF37"
+          surfaceColor="#1c1b1c"
+          highlightColor="#35301f"
+          textColor="#e5e2e3"
+          size="md"
+          radius={12}
+          menuWidth={190}
+          placement="bottom"
+          align="left"
+          popDuration={200}
+          glideDuration={250}
+        />
+      </div>
 
-        <div className="returns-filter">
-          <select value={returnStatus} onChange={handleStatusFilter}>
-            <option value="">All Return Status</option>
-
-            <option value="Requested">Requested</option>
-
-            <option value="Approved">Approved</option>
-
-            <option value="Rejected">Rejected</option>
-          </select>
-        </div>
-
-        {/* SORT */}
-
-        <div className="returns-sort">
-          <select value={sortBy} onChange={handleSort}>
-            <option value="-requested_at">Latest First</option>
-
-            <option value="requested_at">Oldest First</option>
-          </select>
-        </div>
+      {/* SORT */}
+      <div className="returns-sort">
+        <GlideSelect
+          options={[
+            { value: "-requested_at", label: "Latest First" },
+            { value: "requested_at", label: "Oldest First" },
+          ]}
+          value={sortBy}
+          onChange={(value) => {
+            setSortBy(value);
+            setPage(1);
+          }}
+          ariaLabel="Sort return requests"
+          showTags={false}
+          accentColor="#D4AF37"
+          surfaceColor="#1c1b1c"
+          highlightColor="#35301f"
+          textColor="#e5e2e3"
+          size="md"
+          radius={12}
+          menuWidth={190}
+          placement="bottom"
+          align="left"
+          popDuration={200}
+          glideDuration={250}
+        />
+      </div>
 
         {/* CLEAR */}
 
