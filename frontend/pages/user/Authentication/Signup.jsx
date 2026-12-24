@@ -225,11 +225,11 @@ function Signup() {
         </div>
 
         <div className="google-login">
-          <GoogleLogin
+        <GoogleLogin
           onSuccess={handleGoogleSuccess}
           onError={handleGoogleError}
           width="100%"
-          size="large"
+          size="medium"
           text="signup_with"
           shape="rectangular"
         />

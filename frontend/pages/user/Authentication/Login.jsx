@@ -113,13 +113,12 @@ function Login() {
 
         {/* Google Login */}
         <div className="google-login">
-          <GoogleLogin
+        <GoogleLogin
           onSuccess={handleGoogleLogin}
           width="100%"
-          size="large"
+          size="medium"
           text="continue_with"
           shape="rectangular"
-
         />
         </div>
 
