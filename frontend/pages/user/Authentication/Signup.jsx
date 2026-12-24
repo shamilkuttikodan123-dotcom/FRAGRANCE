@@ -1,5 +1,5 @@
 import { useForm } from "react-hook-form";
-import React, { useState } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import "./Signup.css";
 import { useDispatch, useSelector } from "react-redux";
@@ -7,6 +7,26 @@ import { signupUser, googleSignupUser } from "../../../features/user/authSlice";
 import { useNavigate, Link } from "react-router-dom";
 import { GoogleLogin } from "@react-oauth/google";
 function Signup() {
+  const googleButtonRef = useRef(null);
+  const [googleButtonWidth, setGoogleButtonWidth] = useState(0);
+
+  useEffect(() => {
+    const element = googleButtonRef.current;
+    if (!element) return;
+
+    const updateWidth = () => {
+      const width = Math.floor(element.getBoundingClientRect().width);
+      setGoogleButtonWidth(Math.min(width, 400));
+    };
+
+    const observer = new ResizeObserver(updateWidth);
+
+    observer.observe(element);
+    updateWidth();
+
+    return () => observer.disconnect();
+  }, []);
+
   const navigate = useNavigate();
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
@@ -224,15 +244,18 @@ function Signup() {
           <span>OR</span>
         </div>
 
-        <div className="google-login">
-        <GoogleLogin
-          onSuccess={handleGoogleSuccess}
-          onError={handleGoogleError}
-          width="100%"
-          size="medium"
-          text="signup_with"
-          shape="rectangular"
-        />
+        <div className="google-login" ref={googleButtonRef}>
+          {googleButtonWidth > 0 && (
+            <GoogleLogin
+              onSuccess={handleGoogleSuccess}
+              onError={handleGoogleError}
+              width={`${googleButtonWidth}`}
+              size="medium"
+              text="signup_with"
+              shape="rectangular"
+              logo_alignment="left"
+            />
+          )}
         </div>
 
         <p className="login-link">

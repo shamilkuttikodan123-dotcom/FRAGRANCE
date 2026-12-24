@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import "./Login.css";
 import { Eye, EyeOff } from "lucide-react";
 import { loginUser, googleSignupUser } from "../../../features/user/authSlice";
@@ -8,6 +8,26 @@ import { useDispatch, useSelector } from "react-redux";
 import { GoogleLogin } from "@react-oauth/google";
 
 function Login() {
+
+  const googleButtonRef = useRef(null);
+  const [googleButtonWidth, setGoogleButtonWidth] = useState(0);
+
+  useEffect(() => {
+    const element = googleButtonRef.current;
+    if (!element) return;
+
+    const updateWidth = () => {
+      const width = Math.floor(element.getBoundingClientRect().width);
+      setGoogleButtonWidth(Math.min(width, 400));
+    };
+
+    const observer = new ResizeObserver(updateWidth);
+
+    observer.observe(element);
+    updateWidth();
+
+    return () => observer.disconnect();
+  }, []);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -112,14 +132,19 @@ function Login() {
         </div>
 
         {/* Google Login */}
-        <div className="google-login">
-        <GoogleLogin
-          onSuccess={handleGoogleLogin}
-          width="100%"
-          size="medium"
-          text="continue_with"
-          shape="rectangular"
-        />
+        {/* Google Login */}
+        <div className="google-login" ref={googleButtonRef}>
+          {googleButtonWidth > 0 && (
+            <GoogleLogin
+              onSuccess={handleGoogleLogin}
+              onError={() => console.log("Google Login Failed")}
+              width={`${googleButtonWidth}`}
+              size="medium"
+              text="continue_with"
+              shape="rectangular"
+              logo_alignment="left"
+            />
+          )}
         </div>
 
         <p className="signup-link">

@@ -276,38 +276,24 @@
 }
 
 /* Google Login — Responsive */
-.signup-container .google-login {
-  width: 100%;
-  min-width: 0;
+.login-container .google-login {
   display: flex;
   justify-content: center;
   align-items: center;
-  overflow: hidden;
+  width: 100%;
+  min-width: 0;
   border-radius: 7px;
   transition: transform 0.22s ease, box-shadow 0.22s ease;
 }
 
-.signup-container .google-login iframe {
-  max-width: 100% !important;
-}
-
-.signup-container .google-login > div {
-  width: 100% !important;
-  max-width: 100% !important;
-}
-
-.signup-container .google-login:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 6px 18px rgba(212, 175, 55, 0.14);
+.login-container .google-login iframe {
+  display: block;
+  max-width: 100%;
 }
 
 .login-container .google-login:hover {
   transform: translateY(-1px);
   box-shadow: 0 6px 18px rgba(212, 175, 55, 0.14);
-}
-
-.login-container .google-login > div {
-  max-width: 100%;
 }
 
 /* Signup Link */

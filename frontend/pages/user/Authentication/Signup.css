@@ -235,23 +235,25 @@
 }
 
 /* Google Button */
+/* Google Button */
 .signup-container .google-login {
   display: flex;
   justify-content: center;
   align-items: center;
   width: 100%;
+  min-width: 0;
   border-radius: 7px;
   transition: transform 0.22s ease, box-shadow 0.22s ease;
+}
+
+.signup-container .google-login iframe {
+  display: block;
+  max-width: 100%;
 }
 
 .signup-container .google-login:hover {
   transform: translateY(-1px);
   box-shadow: 0 6px 18px rgba(212, 175, 55, 0.14);
-}
-
-.signup-container .google-login > div,
-.signup-container .google-login iframe {
-  max-width: 100%;
 }
 
 /* Login Link */
