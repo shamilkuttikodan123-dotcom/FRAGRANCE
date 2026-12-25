@@ -14,17 +14,18 @@ function HeroBanner() {
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
-  const { banners, loading, error } = useSelector((state) => state.banner);
-
+  const { banners, bannersLoading, bannerError } = useSelector(
+    (state) => state.banner
+  );
   useEffect(() => {
     dispatch(fetchBanners());
   }, [dispatch]);
 
-  if (loading) {
+  if (bannersLoading) {
     return <Loading />;
   }
 
-  if (error) {
+  if (bannerError) {
     return <p>{error}</p>;
   }
 

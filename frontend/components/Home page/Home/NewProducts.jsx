@@ -1,19 +1,34 @@
+
+
+
+
 import React, { useEffect, useMemo, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
-import { Heart, Star, ShoppingCart } from "lucide-react";
+import {
+  Heart,
+  ShoppingCart,
+  ChevronLeft,
+  ChevronRight,
+} from "lucide-react";
 import { createPortal } from "react-dom";
 
 import { fetchNewArrivals } from "../../../features/user/userProductSlice";
+
 import {
   fetchWishlist,
   addToWishlist,
   removeFromWishlist,
 } from "../../../features/user/wishlistSlice";
 
-import { addToCart, fetchCart } from "../../../features/user/cartSlice";
+import {
+  addToCart,
+  fetchCart,
+} from "../../../features/user/cartSlice";
+
 import { useToast } from "../common/ToastContext";
-import "./NewProducts.css";
+
+import "./BestSellers.css";
 
 function NewProducts() {
   const dispatch = useDispatch();
@@ -24,28 +39,83 @@ function NewProducts() {
 
   // REDUX STATES
 
-  const { newArrivals, newArrivalsLoading, newArrivalsError } = useSelector(
-    (state) => state.userProduct,
-  );
+  const {
+    newArrivals,
+    newArrivalsLoading,
+    newArrivalsError,
+    newArrivalsCurrentPage,
+    newArrivalsTotalPages,
+    newArrivalsHasNext,
+    newArrivalsHasPrevious,
+  } = useSelector((state) => state.userProduct);
 
   const { wishlist } = useSelector((state) => state.wishlist);
 
-  const { cart, loading: cartLoading } = useSelector((state) => state.cartItem);
+  const {
+    cart,
+    loading: cartLoading,
+  } = useSelector((state) => state.cartItem);
 
   // LOCAL STATES
 
   const [addingProductId, setAddingProductId] = useState(null);
-
   const [processingWishlistId, setProcessingWishlistId] = useState(null);
 
   const [showCartConfirm, setShowCartConfirm] = useState(false);
   const [selectedCartProduct, setSelectedCartProduct] = useState(null);
 
+  const [pageSize, setPageSize] = useState(() =>
+    typeof window !== "undefined" &&
+    window.matchMedia("(max-width: 768px)").matches
+      ? 2
+      : 4
+  );
+
+  const currentPage = newArrivalsCurrentPage || 1;
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia("(max-width: 768px)");
+
+    const handleResize = () => {
+      setPageSize(mediaQuery.matches ? 2 : 4);
+    };
+
+    mediaQuery.addEventListener("change", handleResize);
+
+    return () => {
+      mediaQuery.removeEventListener("change", handleResize);
+    };
+  }, []);
+
+  // PAGINATION
+
+  const handlePageChange = (page) => {
+    if (
+      page < 1 ||
+      page > newArrivalsTotalPages ||
+      newArrivalsLoading
+    ) {
+      return;
+    }
+
+    dispatch(
+      fetchNewArrivals({
+        page,
+        pageSize,
+      })
+    );
+  };
+
   // FETCH NEW ARRIVALS
 
   useEffect(() => {
-    dispatch(fetchNewArrivals());
-  }, [dispatch]);
+    dispatch(
+      fetchNewArrivals({
+        page: 1,
+        pageSize,
+      })
+    );
+  }, [dispatch, pageSize]);
 
   // FETCH WISHLIST
 
@@ -64,70 +134,48 @@ function NewProducts() {
   // FORMAT PRODUCTS
 
   const formattedProducts = useMemo(() => {
-    return newArrivals.map((product) => {
-      // PRIMARY ACTIVE VARIANT
-
-      const primaryVariant = product.sizes?.find(
-        (size) => size.is_primary === true && size.is_active === true,
+    return (newArrivals || []).map((product) => {
+      const activeVariants = (product.sizes || []).filter(
+        (size) => size.is_active === true
       );
 
-      // CHECK OTHER ACTIVE VARIANTS
-      const hasOtherVariants = product.sizes?.some(
-        (size) => size.is_active === true && size.id !== primaryVariant?.id,
-      );
+      const primaryVariant =
+        activeVariants.find((size) => size.is_primary === true) ||
+        activeVariants[0];
 
-      // PRIMARY IMAGE
+      const variantCount = activeVariants.length;
 
       const primaryImage =
-        product.images?.find((image) => image.is_primary === true) ||
-        product.images?.[0];
-
-      // PRICE
+        product.images?.find(
+          (image) => image.is_primary === true
+        ) || product.images?.[0];
 
       const price = Number(primaryVariant?.price || 0);
-
-      // PRODUCT OFFER
-
-      // HIGHEST APPLICABLE OFFER (PRODUCT OR CATEGORY)
-
       const discount = Number(product.discount_percentage || 0);
-
-      // OFFER PRICE
 
       const offerPrice = price - (price * discount) / 100;
 
-      // STOCK
-
-      const inStock = Number(primaryVariant?.stock_quantity || 0) > 0;
+      const inStock =
+        Number(primaryVariant?.stock_quantity || 0) > 0;
 
       return {
         id: product.id,
-
         categoryId: product.category,
-
         name: product.product_name,
-
         category: product.category_name,
 
         image: primaryImage?.image_url || "",
 
         size: primaryVariant?.size || "",
-
         price,
-
         discount,
-
         offerPrice,
 
         variant: primaryVariant,
-
-        hasOtherVariants,
-
+        variantCount,
         inStock,
 
         maxPurchaseQuantity: product.max_purchase_quantity,
-
-        // REVIEW AND RATING
         averageRating: product.average_rating,
         totalReviews: product.total_reviews,
       };
@@ -146,7 +194,18 @@ function NewProducts() {
 
   const isWishlisted = (productSizeId) => {
     return wishlist?.items?.some(
-      (item) => Number(item.product_size) === Number(productSizeId),
+      (item) =>
+        Number(item.product_size) === Number(productSizeId)
+    );
+  };
+
+  // VIEW PRODUCT DETAILS
+
+  const handleViewDetails = (product) => {
+    if (!product.categoryId) return;
+
+    navigate(
+      `/category/${product.categoryId}/product/${product.id}`
     );
   };
 
@@ -166,7 +225,7 @@ function NewProducts() {
     const existingCartItem = cart?.items?.find(
       (item) =>
         Number(item.product) === Number(product.id) &&
-        Number(item.product_size) === Number(product.variant.id),
+        Number(item.product_size) === Number(product.variant.id)
     );
 
     if (existingCartItem) {
@@ -174,11 +233,17 @@ function NewProducts() {
 
       const maxQuantity = Math.min(
         Number(product.variant.stock_quantity),
-        Number(product.maxPurchaseQuantity || product.variant.stock_quantity),
+        Number(
+          product.maxPurchaseQuantity ||
+          product.variant.stock_quantity
+        )
       );
 
       if (currentQuantity + 1 > maxQuantity) {
-        showToast(`Maximum purchase quantity is ${maxQuantity}.`, "warning");
+        showToast(
+          `Maximum purchase quantity is ${maxQuantity}.`,
+          "warning"
+        );
         return;
       }
 
@@ -205,16 +270,19 @@ function NewProducts() {
           product_id: product.id,
           product_size_id: product.variant.id,
           quantity: 1,
-        }),
+        })
       ).unwrap();
 
-      showToast("Product added to cart successfully!", "success");
+      showToast(
+        "Product added to cart successfully!",
+        "success"
+      );
     } catch (error) {
       showToast(
         typeof error === "string"
           ? error
           : error?.message || "Unable to add product to cart.",
-        "error",
+        "error"
       );
     } finally {
       setAddingProductId(null);
@@ -242,8 +310,6 @@ function NewProducts() {
 
   // WISHLIST ADD / REMOVE
 
-  // WISHLIST ADD / REMOVE
-
   const handleWishlistToggle = async (product) => {
     const productSizeId = product.variant?.id;
 
@@ -258,263 +324,302 @@ function NewProducts() {
       setProcessingWishlistId(productSizeId);
 
       if (alreadyWishlisted) {
-        await dispatch(removeFromWishlist(productSizeId)).unwrap();
+        await dispatch(
+          removeFromWishlist(productSizeId)
+        ).unwrap();
       } else {
-        await dispatch(addToWishlist(productSizeId)).unwrap();
+        await dispatch(
+          addToWishlist(productSizeId)
+        ).unwrap();
       }
     } catch (error) {
       showToast(
         typeof error === "string"
           ? error
           : error?.message || "Unable to update wishlist.",
-        "error",
+        "error"
       );
     } finally {
       setProcessingWishlistId(null);
     }
   };
 
-  // VIEW PRODUCT DETAILS
-
-  const handleViewDetails = (product) => {
-    if (!product.categoryId) return;
-
-    navigate(`/category/${product.categoryId}/product/${product.id}`);
-  };
-
   // LOADING
 
   if (newArrivalsLoading && formattedProducts.length === 0) {
-    return (
-      <section className="new-products">
-        <div className="new-products-message">Loading new arrivals...</div>
-      </section>
-    );
+    return null;
   }
 
   // ERROR
 
   if (newArrivalsError && formattedProducts.length === 0) {
     return (
-      <section className="new-products">
-        <div className="new-products-message">{newArrivalsError}</div>
+      <section className="best-sellers-section">
+        <div className="best-sellers-message">
+          {newArrivalsError}
+        </div>
       </section>
     );
   }
 
   // EMPTY PRODUCTS
 
-  if (!formattedProducts.length) {
+  if (!newArrivalsLoading && formattedProducts.length === 0) {
     return (
-      <section className="new-products">
-        <div className="new-products-header">
-          <span className="new-products-eyebrow">JUST ARRIVED</span>
+      <section className="best-sellers-section">
 
+        <div className="best-sellers-header">
           <h2>New Arrivals</h2>
+
+          <p>
+            Discover the latest additions to our fragrance collection.
+          </p>
         </div>
 
-        <div className="new-products-message">No new products available.</div>
+        <div className="best-sellers-message">
+          No new products available.
+        </div>
+
       </section>
     );
   }
 
   return (
-    <section className="new-products">
+    <section className="best-sellers-section">
+
       {/* SECTION HEADER */}
 
-      <div className="new-products-header">
-        <span className="new-products-eyebrow">JUST ARRIVED</span>
-
+      <div className="best-sellers-header">
         <h2>New Arrivals</h2>
 
-        <p>Discover the latest additions to our fragrance collection.</p>
+        <p>
+          Discover the latest additions to our fragrance collection.
+        </p>
       </div>
 
       {/* ERROR MESSAGE */}
 
       {newArrivalsError && (
-        <div className="new-products-message">{newArrivalsError}</div>
+        <div className="best-sellers-message">
+          {newArrivalsError}
+        </div>
       )}
 
-      {/* PRODUCT GRID */}
+      {/* PRODUCT CAROUSEL */}
 
-      <div className="new-products-grid">
-        {formattedProducts.map((product) => (
-          <article className="new-product-card" key={product.id}>
-            {/* PRODUCT IMAGE */}
+      <div className="best-sellers-carousel">
 
-            <div className="new-product-image">
-              {product.image ? (
-                <img src={product.image} alt={product.name} loading="lazy" />
-              ) : (
-                <div className="new-product-no-image">No Image</div>
-              )}
+        {/* LEFT ARROW */}
 
-              {/* WISHLIST BUTTON */}
+        <button
+          type="button"
+          className="best-sellers-arrow best-sellers-arrow-left"
+          onClick={() => handlePageChange(currentPage - 1)}
+          disabled={
+            !newArrivalsHasPrevious ||
+            newArrivalsLoading
+          }
+          aria-label="Previous new arrivals"
+        >
+          <ChevronLeft size={23} />
+        </button>
 
-              <button
-                type="button"
-                className={`new-product-wishlist ${
-                  isWishlisted(product.variant?.id) ? "active" : ""
-                }`}
-                aria-label={
-                  isWishlisted(product.variant?.id)
-                    ? "Remove from wishlist"
-                    : "Add to wishlist"
-                }
-                title={
-                  isWishlisted(product.variant?.id)
-                    ? "Remove from wishlist"
-                    : "Add to wishlist"
-                }
-                disabled={
-                  !product.variant?.id ||
-                  processingWishlistId === product.variant?.id
-                }
-                onClick={() => {
-                  if (!isAuthenticated) {
-                    navigate("/login");
-                    return;
-                  }
+        {/* PRODUCT GRID */}
 
-                  handleWishlistToggle(product);
-                }}
-              >
-                <Heart
-                  size={20}
-                  fill={isWishlisted(product.variant?.id) ? "#D4AF37" : "none"}
-                  color="#D4AF37"
-                />
-              </button>
+        <div className="best-sellers-grid">
 
-              {/* DISCOUNT BADGE */}
+          {formattedProducts.map((product) => (
 
-              {product.discount > 0 && (
-                <span className="new-product-discount">
-                  {product.discount}% OFF
-                </span>
-              )}
+            <article
+              className="best-seller-card"
+              key={product.id}
+            >
 
-              {/* OUT OF STOCK */}
+              {/* PRODUCT IMAGE */}
 
-              {!product.inStock && (
-                <span className="new-product-out-of-stock">OUT OF STOCK</span>
-              )}
-            </div>
+              <div className="best-seller-image">
 
-            {/* PRODUCT DETAILS */}
-
-            <div className="new-product-details">
-              {/* CATEGORY */}
-
-              <span className="new-product-category">{product.category}</span>
-
-              {/* PRODUCT NAME */}
-
-              <h3>{product.name}</h3>
-
-              {/* PRODUCT RATING */}
-              <div className="new-product-rating">
-                <div className="new-product-rating-stars">
-                  {[1, 2, 3, 4, 5].map((star) => (
-                    <Star
-                      key={star}
-                      size={15}
-                      fill={
-                        star <= Math.round(product.averageRating || 0)
-                          ? "#D4AF37"
-                          : "none"
-                      }
-                      color="#D4AF37"
+                <button
+                  type="button"
+                  className="best-seller-image-link"
+                  onClick={() => handleViewDetails(product)}
+                  aria-label={`View ${product.name} details`}
+                >
+                  {product.image ? (
+                    <img
+                      src={product.image}
+                      alt={product.name}
+                      loading="lazy"
                     />
-                  ))}
-                </div>
+                  ) : (
+                    <div className="best-seller-no-image">
+                      No Image
+                    </div>
+                  )}
+                </button>
 
-                <span className="new-product-rating-number">
-                  {Number(product.averageRating || 0).toFixed(1)}
-                </span>
+                {/* WISHLIST */}
 
-                <span className="new-product-rating-count">
-                  ({product.totalReviews || 0} reviews)
-                </span>
-              </div>
+                <button
+                  type="button"
+                  className="best-seller-wishlist"
+                  aria-label={
+                    isWishlisted(product.variant?.id)
+                      ? "Remove from wishlist"
+                      : "Add to wishlist"
+                  }
+                  disabled={
+                    !product.variant?.id ||
+                    processingWishlistId === product.variant?.id
+                  }
+                  onClick={() => {
+                    if (!isAuthenticated) {
+                      navigate("/login");
+                      return;
+                    }
 
-              {/* SIZE */}
+                    handleWishlistToggle(product);
+                  }}
+                >
+                  <Heart
+                    size={18}
+                    fill={
+                      isWishlisted(product.variant?.id)
+                        ? "#D4AF37"
+                        : "none"
+                    }
+                    color="#D4AF37"
+                  />
+                </button>
 
-              {product.size && (
-                <span className="new-product-size">{product.size} ml</span>
-              )}
+                {/* DISCOUNT */}
 
-              {product.hasOtherVariants && (
-                <span className="available-variants-tag">
-                  # Other Sizes Available
-                </span>
-              )}
-
-              {/* PRICE */}
-
-              <div className="new-product-price">
-                {product.discount > 0 ? (
-                  <>
-                    <span className="new-product-original-price">
-                      ₹{formatPrice(product.price)}
-                    </span>
-
-                    <span className="new-product-offer-price">
-                      ₹{formatPrice(product.offerPrice)}
-                    </span>
-                  </>
-                ) : (
-                  <span className="new-product-offer-price">
-                    ₹{formatPrice(product.price)}
+                {product.discount > 0 && (
+                  <span className="best-seller-discount">
+                    {product.discount}% OFF
                   </span>
                 )}
+
+                {/* OUT OF STOCK */}
+
+                {!product.inStock && (
+                  <span className="best-seller-out-of-stock">
+                    OUT OF STOCK
+                  </span>
+                )}
+
               </div>
 
-              {/* ADD TO CART */}
+              {/* PRODUCT DETAILS */}
 
-              <button
-                type="button"
-                className="new-product-add-cart"
-                disabled={
-                  !product.inStock ||
-                  !product.variant ||
-                  addingProductId === product.id ||
-                  cartLoading
-                }
-                onClick={() => {
-                  if (!isAuthenticated) {
-                    navigate("/login");
-                    return;
-                  }
-                  handleAddToCart(product);
-                }}
-              >
-                {addingProductId === product.id
-                  ? "ADDING..."
-                  : !product.inStock
-                    ? "OUT OF STOCK"
-                    : "ADD TO CART"}
-              </button>
+              <div className="best-seller-details">
 
-              {/* VIEW DETAILS */}
+                <h3
+                  onClick={() => handleViewDetails(product)}
+                  title={product.name}
+                >
+                  {product.name}
+                </h3>
 
-              <button
-                type="button"
-                className="new-product-view-details"
-                onClick={() => handleViewDetails(product)}
-              >
-                VIEW DETAILS →
-              </button>
-            </div>
-          </article>
-        ))}
+                {/* VARIANT DETAILS */}
+
+                <div className="best-seller-variant-row">
+
+                  {product.size && (
+                    <span className="best-seller-size">
+                      {product.size} ml
+                    </span>
+                  )}
+
+                  {product.variantCount > 1 && (
+                    <span className="best-seller-variant-info">
+                      Other Sizes Available
+                    </span>
+                  )}
+
+                </div>
+
+                {/* PRICE AND CART */}
+
+                <div className="best-seller-bottom">
+
+                  <div className="best-seller-price">
+
+                    {product.discount > 0 ? (
+                      <>
+                        <span className="best-seller-original-price">
+                          ₹{formatPrice(product.price)}
+                        </span>
+
+                        <span className="best-seller-offer-price">
+                          ₹{formatPrice(product.offerPrice)}
+                        </span>
+                      </>
+                    ) : (
+                      <span className="best-seller-offer-price">
+                        ₹{formatPrice(product.price)}
+                      </span>
+                    )}
+
+                  </div>
+
+                  {/* ADD TO CART */}
+
+                  <button
+                    type="button"
+                    className="best-seller-cart-button"
+                    disabled={
+                      !product.inStock ||
+                      !product.variant ||
+                      addingProductId === product.id ||
+                      cartLoading
+                    }
+                    aria-label={`Add ${product.name} to cart`}
+                    onClick={() => {
+                      if (!isAuthenticated) {
+                        navigate("/login");
+                        return;
+                      }
+
+                      handleAddToCart(product);
+                    }}
+                  >
+                    <ShoppingCart size={17} />
+                  </button>
+
+                </div>
+
+              </div>
+
+            </article>
+
+          ))}
+
+        </div>
+
+        {/* RIGHT ARROW */}
+
+        <button
+          type="button"
+          className="best-sellers-arrow best-sellers-arrow-right"
+          onClick={() => handlePageChange(currentPage + 1)}
+          disabled={
+            !newArrivalsHasNext ||
+            newArrivalsLoading
+          }
+          aria-label="Next new arrivals"
+        >
+          <ChevronRight size={23} />
+        </button>
+
       </div>
 
       {/* LOADING INDICATOR */}
 
       {newArrivalsLoading && (
-        <div className="new-products-message">Updating new arrivals...</div>
+        <div className="best-sellers-message">
+          Updating new arrivals...
+        </div>
       )}
 
       {/* CART CONFIRMATION MODAL */}
@@ -522,8 +627,11 @@ function NewProducts() {
       {showCartConfirm &&
         selectedCartProduct &&
         createPortal(
+
           <div className="cart-confirm-overlay">
+
             <div className="cart-confirm-modal">
+
               <div className="cart-confirm-icon">
                 <span>
                   <ShoppingCart size={20} />
@@ -547,7 +655,9 @@ function NewProducts() {
 
               <div className="cart-confirm-quantity">
                 <span>Current Quantity</span>
-                <strong>{selectedCartProduct.currentQuantity}</strong>
+                <strong>
+                  {selectedCartProduct.currentQuantity}
+                </strong>
               </div>
 
               <div className="cart-confirm-quantity">
@@ -560,6 +670,7 @@ function NewProducts() {
               </p>
 
               <div className="cart-confirm-actions">
+
                 <button
                   type="button"
                   className="cart-confirm-cancel"
@@ -571,22 +682,29 @@ function NewProducts() {
                 <button
                   type="button"
                   className="cart-confirm-yes"
-                  disabled={addingProductId === selectedCartProduct.id}
+                  disabled={
+                    addingProductId === selectedCartProduct.id
+                  }
                   onClick={handleConfirmCartIncrease}
                 >
                   {addingProductId === selectedCartProduct.id
                     ? "ADDING..."
                     : "YES, INCREASE"}
                 </button>
+
               </div>
 
               <span className="cart-confirm-footer">
                 ELEVATE YOUR EVERYDAY EXPERIENCE
               </span>
+
             </div>
+
           </div>,
-          document.body,
+
+          document.body
         )}
+
     </section>
   );
 }

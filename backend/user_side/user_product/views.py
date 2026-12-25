@@ -225,13 +225,27 @@ class UserProductDetailView(APIView):
         })
 
 
+
+
+
+class ProductPagination(PageNumberPagination):
+    page_size = 4
+    page_query_param = 'page'
+    page_size_query_param = 'page_size'
+    max_page_size = 4
+   
+
+
+
+
 class NewArrivalsView(APIView):
 
     permission_classes = [AllowAny]
 
     def get(self, request):
 
-        # 1. Get product IDs already displayed in Best Sellers
+        # 1. Get all Best Seller product IDs
+
         best_seller_ids = Product.objects.filter(
             is_active=True,
             category__status='Active',
@@ -245,16 +259,14 @@ class NewArrivalsView(APIView):
             total_sold=Sum('order_items__quantity')
         ).filter(
             total_sold__gt=0
-        ).order_by(
-            '-total_sold',
-            '-created_at'
-        ).distinct().values_list(
+        ).values_list(
             'id',
             flat=True
-        )[:4]
+        ).distinct()
 
 
         # 2. Get active and available products
+
         products = Product.objects.filter(
             is_active=True,
             category__status='Active',
@@ -268,7 +280,8 @@ class NewArrivalsView(APIView):
         )
 
 
-        # 3. Fetch related category, images and sizes
+        # 3. Fetch related data
+
         products = products.select_related(
             'category'
         ).prefetch_related(
@@ -283,26 +296,39 @@ class NewArrivalsView(APIView):
 
 
         # 4. Latest products first
+
         products = products.order_by(
             '-created_at'
         ).distinct()
 
-        products = add_review_summary(products)[:4]
+        products = add_review_summary(products)
 
 
-        # 5. Serialize products
-        serializer = UserProductSerializer(
+        # 5. Apply pagination
+
+        paginator = ProductPagination()
+
+        paginated_products = paginator.paginate_queryset(
             products,
+            request,
+            view=self
+        )
+
+
+        # 6. Serialize products
+
+        serializer = UserProductSerializer(
+            paginated_products,
             many=True
         )
 
 
-        # 6. Return response
-        return Response({
-            'success': True,
-            'message': 'New arrivals fetched successfully',
-            'products': serializer.data
-        })
+        # 7. Return paginated response
+
+        return paginator.get_paginated_response(
+            serializer.data
+        )
+
 
 
 class BestSellersView(APIView):
@@ -312,6 +338,7 @@ class BestSellersView(APIView):
     def get(self, request):
 
         # 1. Get active products with eligible order items
+
         products = Product.objects.filter(
             is_active=True,
             category__status='Active',
@@ -323,14 +350,18 @@ class BestSellersView(APIView):
             ]
         )
 
+
         # 2. Calculate total quantity sold
+
         products = products.annotate(
             total_sold=Sum('order_items__quantity')
         ).filter(
             total_sold__gt=0
         )
 
-        # 3. Fetch related category, images and active sizes
+
+        # 3. Fetch related data
+
         products = products.select_related(
             'category'
         ).prefetch_related(
@@ -343,27 +374,40 @@ class BestSellersView(APIView):
             )
         )
 
+
         # 4. Highest selling products first
+
         products = products.order_by(
             '-total_sold',
             '-created_at'
         ).distinct()
 
-        products = add_review_summary(products)[:4]
+        products = add_review_summary(products)
 
-        # 5. Serialize products
-        serializer = UserProductSerializer(
+
+        # 5. Apply pagination
+
+        paginator = ProductPagination()
+
+        paginated_products = paginator.paginate_queryset(
             products,
+            request,
+            view=self
+        )
+
+
+        # 6. Serialize products
+
+        serializer = UserProductSerializer(
+            paginated_products,
             many=True
         )
 
-        # 6. Return response
-        return Response({
-            'success': True,
-            'message': 'Best sellers fetched successfully',
-            'products': serializer.data
-        })
 
+        # 7. Return paginated response
 
+        return paginator.get_paginated_response(
+            serializer.data
+        )
 
-
+    

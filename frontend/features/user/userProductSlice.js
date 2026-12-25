@@ -96,55 +96,69 @@ export const fetchProductDetail = createAsyncThunk(
 export const fetchNewArrivals = createAsyncThunk(
   "userProduct/fetchNewArrivals",
 
-  async (_, { dispatch, rejectWithValue }) => {
+  async (
+    { page = 1, pageSize = 4 } = {},
+    { dispatch, rejectWithValue }
+  ) => {
     try {
+      const params = new URLSearchParams({
+        page: String(page),
+        page_size: String(pageSize),
+      });
+
       const response = await apiRequest(
-        "/user/products/new-arrivals/",
+        `/user/products/new-arrivals/?${params.toString()}`,
         {
           method: "GET",
         },
-        dispatch,
+        dispatch
       );
 
-      return response.products || [];
+      return response;
     } catch (error) {
       return rejectWithValue(
         error.response?.data?.detail ||
           error.response?.data?.error ||
           error.response?.data?.message ||
           error.message ||
-          "Failed to fetch new arrivals.",
+          "Failed to fetch new arrivals."
       );
     }
-  },
+  }
 );
-
 export const fetchBestSellers = createAsyncThunk(
   "userProduct/fetchBestSellers",
 
-  async (_, { dispatch, rejectWithValue }) => {
+  async (
+    { page = 1, pageSize = 4 } = {},
+    { dispatch, rejectWithValue }
+  ) => {
     try {
+      const params = new URLSearchParams({
+        page: String(page),
+        page_size: String(pageSize),
+      });
+
       const response = await apiRequest(
-        "/user/products/best-sellers/",
+        `/user/products/best-sellers/?${params.toString()}`,
         {
           method: "GET",
         },
-        dispatch,
+        dispatch
       );
 
-      return response.products || [];
+      return response;
     } catch (error) {
       return rejectWithValue(
         error.response?.data?.detail ||
           error.response?.data?.error ||
           error.response?.data?.message ||
           error.message ||
-          "Failed to fetch best sellers.",
+          "Failed to fetch best sellers."
       );
     }
-  },
+  }
 );
-
 //review section
 // FETCH PRODUCT RATING SUMMARY
 
@@ -426,11 +440,22 @@ const initialState = {
   newArrivals: [],
   newArrivalsLoading: false,
   newArrivalsError: null,
-
+  newArrivalsCount: 0,
+  newArrivalsCurrentPage: 1,
+  newArrivalsTotalPages: 1,
+  newArrivalsHasNext: false,
+  newArrivalsHasPrevious: false,
+  newArrivalsPageSize: 4,
   // Best Sellers
   bestSellers: [],
   bestSellersLoading: false,
   bestSellersError: null,
+  bestSellersCount: 0,
+  bestSellersCurrentPage: 1,
+  bestSellersTotalPages: 1,
+  bestSellersHasNext: false,
+  bestSellersHasPrevious: false,
+  bestSellersPageSize: 4,
 
   // PRODUCT REVIEWS AND RATINGS
 
@@ -597,7 +622,8 @@ const userProductSlice = createSlice({
           action.payload || "Failed to fetch product details.";
       })
 
-      // NEW ARRIVALS
+      
+       // NEW ARRIVALS
 
       .addCase(fetchNewArrivals.pending, (state) => {
         state.newArrivalsLoading = true;
@@ -606,7 +632,22 @@ const userProductSlice = createSlice({
 
       .addCase(fetchNewArrivals.fulfilled, (state, action) => {
         state.newArrivalsLoading = false;
-        state.newArrivals = action.payload;
+
+        state.newArrivals = action.payload.results || [];
+        state.newArrivalsCount = action.payload.count || 0;
+
+        const page = action.meta.arg?.page || 1;
+        const pageSize = action.meta.arg?.pageSize || 4;
+
+        state.newArrivalsCurrentPage = page;
+        state.newArrivalsPageSize = pageSize;
+
+        state.newArrivalsTotalPages = Math.ceil(
+          state.newArrivalsCount / pageSize
+        );
+
+        state.newArrivalsHasNext = Boolean(action.payload.next);
+        state.newArrivalsHasPrevious = Boolean(action.payload.previous);
       })
 
       .addCase(fetchNewArrivals.rejected, (state, action) => {
@@ -616,7 +657,7 @@ const userProductSlice = createSlice({
           action.payload || "Failed to fetch new arrivals.";
       })
 
-      // BEST SELLERS
+        // BEST SELLERS
 
       .addCase(fetchBestSellers.pending, (state) => {
         state.bestSellersLoading = true;
@@ -625,7 +666,22 @@ const userProductSlice = createSlice({
 
       .addCase(fetchBestSellers.fulfilled, (state, action) => {
         state.bestSellersLoading = false;
-        state.bestSellers = action.payload;
+
+        state.bestSellers = action.payload.results || [];
+        state.bestSellersCount = action.payload.count || 0;
+
+        const page = action.meta.arg?.page || 1;
+        const pageSize = action.meta.arg?.pageSize || 4;
+
+        state.bestSellersCurrentPage = page;
+        state.bestSellersPageSize = pageSize;
+
+        state.bestSellersTotalPages = Math.ceil(
+          state.bestSellersCount / pageSize
+        );
+
+        state.bestSellersHasNext = Boolean(action.payload.next);
+        state.bestSellersHasPrevious = Boolean(action.payload.previous);
       })
 
       .addCase(fetchBestSellers.rejected, (state, action) => {

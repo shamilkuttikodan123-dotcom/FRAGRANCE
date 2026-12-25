@@ -14,6 +14,8 @@ class BannerSerializer(serializers.ModelSerializer):
             "id",
             "title",
             "image",
+            "is_fragrance_note",
+            "is_our_story",
             "image_url",
             "link_url",
             "is_active",
