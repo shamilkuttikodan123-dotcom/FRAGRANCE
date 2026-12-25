@@ -12,7 +12,7 @@ import {
   ChevronRight,
 } from "lucide-react";
 import { createPortal } from "react-dom";
-
+import WishlistHeart from "../common/WishlistHeart";
 import { fetchNewArrivals } from "../../../features/user/userProductSlice";
 
 import {
@@ -481,7 +481,7 @@ function NewProducts() {
                     handleWishlistToggle(product);
                   }}
                 >
-                  <Heart
+                  {/* <Heart
                     size={18}
                     fill={
                       isWishlisted(product.variant?.id)
@@ -489,6 +489,10 @@ function NewProducts() {
                         : "none"
                     }
                     color="#D4AF37"
+                  /> */}
+                    <WishlistHeart
+                    isWishlisted={isWishlisted(product.variant?.id)}
+                    size={20}
                   />
                 </button>
 

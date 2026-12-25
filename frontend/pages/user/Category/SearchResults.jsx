@@ -14,7 +14,7 @@ import {
   addToWishlist,
   removeFromWishlist,
 } from "../../../features/user/wishlistSlice";
-
+import WishlistHeart from "../../../components/Home page/common/WishlistHeart";
 import { addToCart, fetchCart } from "../../../features/user/cartSlice";
 
 import "./SearchResults.css";
@@ -411,11 +411,15 @@ function SearchResults() {
                         handleWishlistToggle(product);
                       }}
                     >
-                      <Heart
+                      {/* <Heart
                         size={20}
                         fill={isWishlisted ? "#D4AF37" : "none"}
                         color="#D4AF37"
-                      />
+                      /> */}
+                      <WishlistHeart
+                    isWishlisted={isWishlisted}
+                    size={20}
+                  />
                     </button>
                   );
                 })()}

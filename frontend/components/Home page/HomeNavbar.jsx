@@ -7,7 +7,7 @@ import { fetchWishlist } from "../../features/user/wishlistSlice";
 import CategoryNavbar from "./CategoryNavbar";
 import UserDropdown from "./UserDropdown";
 import "./HomeNavbar.css";
-
+import WishlistHeart from "./common/WishlistHeart";
 function HomeNavbar() {
   const dispatch = useDispatch();
 
@@ -117,7 +117,11 @@ useEffect(() => {
           className="nav-icon wishlist-nav-icon"
           title="Wishlist"
         >
-          <Heart />
+          {/* <Heart /> */}
+
+          <WishlistHeart
+            size={22}
+          />
 
           {isAuthenticated && wishlistCount > 0 && (
             <span className="wishlist-count-badge">

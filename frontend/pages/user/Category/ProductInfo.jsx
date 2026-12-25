@@ -14,7 +14,7 @@ import Loading from "../../../components/Home page/Loading";
 import { TransformWrapper, TransformComponent } from "react-zoom-pan-pinch";
 import ProductReviews from "./ProductReviews";
 import { Heart } from "lucide-react";
-
+import WishlistHeart from "../../../components/Home page/common/WishlistHeart";
 import {
   fetchWishlist,
   addToWishlist,
@@ -586,10 +586,9 @@ function ProductInfo() {
                   handleWishlistToggle();
                 }}
               >
-                <Heart
+                <WishlistHeart
+                  isWishlisted={isWishlisted}
                   size={20}
-                  fill={isWishlisted ? "#D4AF37" : "none"}
-                  color="#D4AF37"
                 />
               </button>
             );

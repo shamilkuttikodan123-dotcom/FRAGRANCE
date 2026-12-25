@@ -18,7 +18,7 @@ import { useToast } from "../../../components/Home page/common/ToastContext";
 import { PackageSearch } from "lucide-react";
 import { createPortal } from "react-dom";
 import GlideSelect from "../../../components/Home page/common/GlideSelect";
-
+import WishlistHeart from "../../../components/Home page/common/WishlistHeart";
 function CategoryProducts() {
   const { categoryId } = useParams();
 
@@ -513,11 +513,9 @@ function CategoryProducts() {
                         handleWishlistToggle(product);
                       }}
                     >
-                      <Heart
-                        size={20}
-                        fill={isWishlisted ? "#D4AF37" : "none"}
-                        color="#D4AF37"
-                      />
+                     
+
+                      <WishlistHeart isWishlisted={isWishlisted} />
                     </button>
                   );
                 })()}
