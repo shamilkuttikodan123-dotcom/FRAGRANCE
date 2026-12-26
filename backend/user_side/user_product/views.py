@@ -44,7 +44,7 @@ def add_review_summary(queryset):
     )
 
 
-class ProductPagination(PageNumberPagination):
+class CategoryProductPagination(PageNumberPagination):
     page_size = 8
     page_size_query_param = None
 
@@ -127,7 +127,7 @@ class UserProductListView(APIView):
         products = add_review_summary(products)
 
         # 7. Pagination
-        paginator = ProductPagination()
+        paginator = CategoryProductPagination()
 
         paginated_products = paginator.paginate_queryset(
             products,
