@@ -6,7 +6,7 @@ import cloudinary.uploader
 
 class BannerSerializer(serializers.ModelSerializer):
 
-    image = serializers.ImageField(write_only=True, required=True)
+    image = serializers.FileField(write_only=True, required=True)
 
     class Meta:
         model = Banner
@@ -27,7 +27,10 @@ class BannerSerializer(serializers.ModelSerializer):
     def create(self, validated_data):
         image = validated_data.pop("image")
 
-        result = cloudinary.uploader.upload(image)
+        result = cloudinary.uploader.upload(
+            image,
+            resource_type="auto"
+        )
 
         validated_data["image_url"] = result["secure_url"]
 
