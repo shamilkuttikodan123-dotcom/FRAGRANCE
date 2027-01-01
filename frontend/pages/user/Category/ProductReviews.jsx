@@ -13,7 +13,7 @@ import { createPortal } from "react-dom";
 import { useToast } from "../../../components/Home page/common/ToastContext";
 import { PackageCheck } from "lucide-react";
 import "./ProductReviews.css";
-
+import GlideSelect from "../../../components/Home page/common/GlideSelect";
 function ProductReviews({ productId, isAuthenticated }) {
   const dispatch = useDispatch();
 
@@ -531,19 +531,34 @@ function ProductReviews({ productId, isAuthenticated }) {
       <div className="reviews-list-header">
         <h3>All Reviews ({reviewsCount})</h3>
 
-        <select
+       
+        <GlideSelect
+          options={[
+            { value: "newest", label: "Newest First" },
+            { value: "oldest", label: "Oldest First" },
+            { value: "highest_rating", label: "Highest Rating" },
+            { value: "lowest_rating", label: "Lowest Rating" },
+          ]}
           value={sortBy}
-          onChange={handleSortChange}
-          aria-label="Sort reviews"
-        >
-          <option value="newest">Newest First</option>
+          onChange={(value) => {
+            setSortBy(value);
+            setPage(1);
+          }}
+          ariaLabel="Sort reviews"
+          showTags={false}
+          accentColor="#D4AF37"
+          surfaceColor="#1c1b1c"
+          highlightColor="#35301f"
+          textColor="#e5e2e3"
+          size="md"
+          radius={12}
+          menuWidth={190}
+          placement="bottom"
+          align="left"
+          popDuration={200}
+          glideDuration={250}
+        />
 
-          <option value="oldest">Oldest First</option>
-
-          <option value="highest_rating">Highest Rating</option>
-
-          <option value="lowest_rating">Lowest Rating</option>
-        </select>
       </div>
 
       {/* REVIEW LOADING */}

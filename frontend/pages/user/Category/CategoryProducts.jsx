@@ -1,7 +1,18 @@
+
+
+
+
+
 import React, { useEffect, useMemo, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate, useParams } from "react-router-dom";
-import { Heart, Star, ShoppingCart } from "lucide-react";
+import {
+  Heart,
+  Star,
+  ShoppingCart,
+  SlidersHorizontal,
+  X,
+} from "lucide-react";
 import {
   fetchCategoryProducts,
   clearCategoryProducts,
@@ -17,6 +28,7 @@ import Loading from "../../../components/Home page/Loading";
 import { useToast } from "../../../components/Home page/common/ToastContext";
 import { PackageSearch } from "lucide-react";
 import { createPortal } from "react-dom";
+import { fetchUserCategories } from "../../../features/user/userCategorySlice";
 import GlideSelect from "../../../components/Home page/common/GlideSelect";
 import WishlistHeart from "../../../components/Home page/common/WishlistHeart";
 function CategoryProducts() {
@@ -30,6 +42,11 @@ function CategoryProducts() {
   const { products, count, next, previous, loading, error } = useSelector(
     (state) => state.userProduct,
   );
+
+  const {
+    categories: categoriesList = []
+  } = useSelector((state) => state.userCategory || {});
+console.log("Categories List:", categoriesList);
 
   const {
     cart,
@@ -52,13 +69,34 @@ function CategoryProducts() {
   const [search, setSearch] = useState("");
   const [nameSort, setNameSort] = useState("");
   const [priceSort, setPriceSort] = useState("");
+  const [minPrice, setMinPrice] = useState("");
+  const [maxPrice, setMaxPrice] = useState("");
   const [page, setPage] = useState(1);
+  const [categories, setCategories] = useState([]);
 
-  // FETCH PRODUCTS
+  // FILTER POPUP
+
+  const [showFilterPopup, setShowFilterPopup] = useState(false);
+
+  // DRAFT FILTER VALUES
+
+  const [draftNameSort, setDraftNameSort] = useState("");
+  const [draftPriceSort, setDraftPriceSort] = useState("");
+  const [draftMinPrice, setDraftMinPrice] = useState("");
+  const [draftMaxPrice, setDraftMaxPrice] = useState("");
+  const [draftCategories, setDraftCategories] = useState([]);
+
+  // CATEGORY MAXIMUM PRICE
+
+  const [categoryMaxPrice, setCategoryMaxPrice] = useState(0);
 
   useEffect(() => {
-    if (!categoryId) return;
+  dispatch(fetchUserCategories());
+}, [dispatch]);
 
+  // FETCH PRODUCTS
+  useEffect(() => {
+    if (!categoryId) return;
 
     const timer = setTimeout(async () => {
       try {
@@ -68,19 +106,31 @@ function CategoryProducts() {
             search,
             nameSort,
             priceSort,
+            categories,
+            minPrice,
+            maxPrice,
             page,
           }),
         ).unwrap();
       } catch (error) {
         console.error("Failed to fetch category products:", error);
       } finally {
-       setInitialLoading(false);
+        setInitialLoading(false);
       }
     }, 400);
 
     return () => clearTimeout(timer);
-  }, [dispatch, categoryId, search, nameSort, priceSort, page]);
-
+  }, [
+    dispatch,
+    categoryId,
+    search,
+    nameSort,
+    priceSort,
+     categories,
+    minPrice,
+    maxPrice,
+    page,
+  ]);
 
   // ADD THIS NEW useEffect
 
@@ -108,12 +158,65 @@ function CategoryProducts() {
     };
   }, [dispatch, categoryId]);
 
+  // CLOSE FILTER MODAL ON ESCAPE KEY
+
+  useEffect(() => {
+    if (!showFilterPopup) return;
+
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") {
+        setShowFilterPopup(false);
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [showFilterPopup]);
+
+  // OPEN FILTER POPUP
+
+  const handleOpenFilter = () => {
+    setDraftNameSort(nameSort);
+    setDraftPriceSort(priceSort);
+    setDraftMinPrice(minPrice);
+    setDraftMaxPrice(maxPrice);
+
+    setDraftCategories(
+      categories.length > 0
+        ? categories
+        : [Number(categoryId)]
+    );
+
+    setShowFilterPopup(true);
+  };
+  // APPLY FILTERS
+
+  const handleApplyFilters = () => {
+    setNameSort(draftNameSort);
+    setPriceSort(draftPriceSort);
+    setCategories(draftCategories);
+    setMinPrice(draftMinPrice);
+    setMaxPrice(draftMaxPrice);
+    setPage(1);
+    setShowFilterPopup(false);
+  };
+
   // CLEAR FILTERS
 
   const handleClearFilters = () => {
     setSearch("");
     setNameSort("");
     setPriceSort("");
+    setMinPrice("");
+    setMaxPrice("");
+    setCategories([]);
+    setDraftCategories([]);
+
+    setDraftNameSort("");
+    setDraftPriceSort("");
+    setDraftMinPrice("");
+    setDraftMaxPrice("");
+
     setPage(1);
   };
 
@@ -124,19 +227,72 @@ function CategoryProducts() {
     setPage(1);
   };
 
-  // NAME SORT
+  // DRAFT PRICE INPUTS
+
+  const handleDraftMinPrice = (event) => {
+    const value = event.target.value;
+
+    if (value === "") {
+      setDraftMinPrice("");
+      return;
+    }
+
+    setDraftMinPrice(value);
+  };
+
+  const handleDraftMaxPrice = (event) => {
+    const value = event.target.value;
+
+    if (value === "") {
+      setDraftMaxPrice("");
+      return;
+    }
+
+    setDraftMaxPrice(value);
+  };
+
+  // DUAL RANGE SLIDER
+
+  const handleMinSlider = (event) => {
+    const value = Number(event.target.value);
+    const currentMax = Number(draftMaxPrice || categoryMaxPrice);
+
+    if (value <= currentMax) {
+      setDraftMinPrice(String(value));
+    }
+  };
+
+  const handleMaxSlider = (event) => {
+    const value = Number(event.target.value);
+    const currentMin = Number(draftMinPrice || 0);
+
+    if (value >= currentMin) {
+      setDraftMaxPrice(String(value));
+    }
+  };
+
+  // SORT DRAFT VALUES
 
   const handleNameSort = (value) => {
-    setNameSort(value);
-    setPage(1);
+    setDraftNameSort(value);
   };
 
   const handlePriceSort = (value) => {
-    setPriceSort(value);
-    setPage(1);
+    setDraftPriceSort(value);
   };
 
-  // PREVIOUS PAGE
+
+  const handleCategoryChange = (id) => {
+  const selectedId = Number(id);
+
+  if (selectedId === Number(categoryId)) return;
+
+  setDraftCategories((prev) =>
+    prev.includes(selectedId)
+      ? prev.filter((item) => item !== selectedId)
+      : [...prev, selectedId]
+  );
+};
 
   const handlePreviousPage = () => {
     if (previous && page > 1 && !loading) {
@@ -334,7 +490,17 @@ function CategoryProducts() {
       setProcessingWishlistId(null);
     }
   };
-    // INITIAL PAGE LOADING
+  // STABLE CURRENT CATEGORY NAME (NEVER CHANGES ON EMPTY SEARCH RESULTS)
+
+  const currentCategoryName = useMemo(() => {
+    const matched = categoriesList?.find(
+      (cat) => Number(cat.id) === Number(categoryId),
+    );
+    if (matched?.category_name) return matched.category_name;
+    return products[0]?.category_name || "Category";
+  }, [categoriesList, categoryId, products]);
+
+  // INITIAL PAGE LOADING
 
   if (initialLoading) {
     return <Loading />;
@@ -350,98 +516,62 @@ function CategoryProducts() {
         <span className="breadcrumb-separator">/</span>
 
         <span className="breadcrumb-active">
-          {products[0]?.category_name || "Category"}
+          {currentCategoryName}
         </span>
       </div>
 
-      {/* SEARCH AND FILTER */}
+        {/* SEARCH AND FILTER */}
 
-      <div className="category-filters">
-        {/* SEARCH */}
+            <div className="category-filters">
 
-        <input
-          type="text"
-          placeholder="Search products..."
-          value={search}
-          onChange={handleSearch}
-        />
+              {/* SEARCH */}
 
-        {/* NAME SORT */}
+                <div className="category-search-box">
 
-        {/* <select value={nameSort} onChange={handleNameSort}>
-          <option value="">Name: Default</option>
+                  <span className="category-search-name">
+                    {currentCategoryName}
+                  </span>
 
-          <option value="az">A to Z</option>
+                  <span className="category-search-divider"></span>
 
-          <option value="za">Z to A</option>
-        </select> */}
+                  <input
+                    type="text"
+                    placeholder="Search products..."
+                    value={search}
+                    onChange={handleSearch}
+                  />
 
-        {/* PRICE SORT */}
+                </div>
 
-        {/* <select value={priceSort} onChange={handlePriceSort}>
-          <option value="">Price: Default</option>
+              <div className="category-toolbar-actions">
 
-          <option value="low">Low to High</option>
+                {/* FILTER BUTTON */}
 
-          <option value="high">High to Low</option>
-        </select> */}
+                <button
+                  type="button"
+                  onClick={handleOpenFilter}
+                  className="category-filter-button"
+                >
+                  <SlidersHorizontal size={16} />
+                  FILTER
+                </button>
 
-        {/* NAME SORT */}
+                {/* CLEAR BUTTON */}
 
-<GlideSelect
-  options={[
-    { value: "", label: "Name: Default" },
-    { value: "az", label: "A to Z" },
-    { value: "za", label: "Z to A" },
-  ]}
-  value={nameSort}
-  onChange={handleNameSort}
-  ariaLabel="Sort by name"
-  showTags={false}
-  accentColor="#D4AF37"
-  surfaceColor="#1c1b1c"
-  highlightColor="#35301f"
-  textColor="#e5e2e3"
-  size="md"
-  radius={12}
-  menuWidth={190}
-  placement="bottom"
-  align="left"
-  popDuration={200}
-  glideDuration={250}
-/>
+                <button
+                  type="button"
+                  onClick={handleClearFilters}
+                  className="category-clear-button"
+                >
+                  CLEAR
+                </button>
 
-{/* PRICE SORT */}
+              </div>
 
-<GlideSelect
-  options={[
-    { value: "", label: "Price: Default" },
-    { value: "low", label: "Low to High" },
-    { value: "high", label: "High to Low" },
-  ]}
-  value={priceSort}
-  onChange={handlePriceSort}
-  ariaLabel="Sort by price"
-  showTags={false}
-  accentColor="#D4AF37"
-  surfaceColor="#1c1b1c"
-  highlightColor="#35301f"
-  textColor="#e5e2e3"
-  size="md"
-  radius={12}
-  menuWidth={190}
-  placement="bottom"
-  align="left"
-  popDuration={200}
-  glideDuration={250}
-/>
+            </div>
 
-        {/* CLEAR FILTERS */}
 
-        <button type="button" onClick={handleClearFilters}>
-          CLEAR FILTERS
-        </button>
-      </div>
+
 
       {/* ERROR MESSAGE */}
 
@@ -742,6 +872,196 @@ function CategoryProducts() {
           </div>,
           document.body,
         )}
+
+
+        
+            {/* FILTER POPUP */}
+
+              {showFilterPopup &&
+                createPortal(
+                  <div
+                    className="category-filter-overlay"
+                    onClick={() => setShowFilterPopup(false)}
+                  >
+                    <div
+                      className="category-filter-popup"
+                      role="dialog"
+                      aria-modal="true"
+                      aria-labelledby="filter-modal-title"
+                      onClick={(e) => e.stopPropagation()}
+                    >
+
+                      {/* POPUP HEADER */}
+
+                      <div className="filter-popup-header">
+                        <h3 id="filter-modal-title">Filter Products</h3>
+
+                        <button
+                          type="button"
+                          aria-label="Close filter modal"
+                          onClick={() => setShowFilterPopup(false)}
+                        >
+                          <X size={18} />
+                        </button>
+                      </div>
+
+
+                      {/* CATEGORY FILTER */}
+
+                        <div className="filter-popup-group">
+                          <label>Category</label>
+
+                          <div className="category-checkbox-list">
+                            {categoriesList?.map((category) => {
+                              const isCurrentCategory =
+                                Number(category.id) === Number(categoryId);
+
+                              const isChecked =
+                                draftCategories.includes(Number(category.id));
+
+                              return (
+                                <label
+                                  key={category.id}
+                                  className={`category-checkbox-item ${
+                                    isCurrentCategory ? "locked" : ""
+                                  }`}
+                                >
+                                  <input
+                                    type="checkbox"
+                                    checked={isCurrentCategory}
+                                    disabled={true}
+                                    onChange={() => handleCategoryChange(category.id)}
+                                  />
+
+                                  <span>{category.category_name}</span>
+
+                                  {isCurrentCategory && (
+                                    <span className="category-lock-label">LOCKED</span>
+                                  )}
+                                </label>
+                              );
+                            })}
+                          </div>
+                        </div>
+
+                      {/* NAME & PRICE SORT */}
+
+                      <div className="filter-popup-sort-row">
+                        <div className="filter-popup-group">
+                          <label>Name Sort</label>
+
+                          <GlideSelect
+                            options={[
+                              { value: "", label: "Name: Default" },
+                              { value: "az", label: "A to Z" },
+                              { value: "za", label: "Z to A" },
+                            ]}
+                            value={draftNameSort}
+                            onChange={handleNameSort}
+                            ariaLabel="Sort by name"
+                            showTags={false}
+                            accentColor="#D4AF37"
+                            surfaceColor="#1c1b1c"
+                            highlightColor="#35301f"
+                            textColor="#e5e2e3"
+                            size="md"
+                            radius={12}
+                            menuWidth={190}
+                            placement="bottom"
+                            align="left"
+                            popDuration={200}
+                            glideDuration={250}
+                          />
+                        </div>
+
+                        <div className="filter-popup-group">
+                          <label>Price Sort</label>
+
+                          <GlideSelect
+                            options={[
+                              { value: "", label: "Price: Default" },
+                              { value: "low", label: "Low to High" },
+                              { value: "high", label: "High to Low" },
+                            ]}
+                            value={draftPriceSort}
+                            onChange={handlePriceSort}
+                            ariaLabel="Sort by price"
+                            showTags={false}
+                            accentColor="#D4AF37"
+                            surfaceColor="#1c1b1c"
+                            highlightColor="#35301f"
+                            textColor="#e5e2e3"
+                            size="md"
+                            radius={12}
+                            menuWidth={190}
+                            placement="bottom"
+                            align="left"
+                            popDuration={200}
+                            glideDuration={250}
+                          />
+                        </div>
+                      </div>
+
+                      {/* PRICE RANGE */}
+
+                        <div className="filter-popup-group">
+                          <label>Price Range</label>
+
+                          <div className="price-range-inputs">
+                            <input
+                              type="number"
+                              placeholder="Min Price"
+                              value={draftMinPrice}
+                              onChange={handleDraftMinPrice}
+                              min="0"
+                            />
+
+                            <input
+                              type="number"
+                              placeholder="Max Price"
+                              value={draftMaxPrice}
+                              onChange={handleDraftMaxPrice}
+                              min="0"
+                            />
+                          </div>
+                        </div>
+
+                      
+                      {/* POPUP ACTIONS */}
+
+                      <div className="filter-popup-actions">
+
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setDraftNameSort("");
+                            setDraftPriceSort("");
+                            setDraftMinPrice("");
+                            setDraftMaxPrice("");
+                            setNameSort("");
+                            setPriceSort("");
+                            setMinPrice("");
+                            setMaxPrice("");
+                            setPage(1);
+                            setShowFilterPopup(false);
+                          }}
+                        >
+                          CLEAR
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={handleApplyFilters}
+                        >
+                          APPLY FILTERS
+                        </button>
+
+                      </div>
+
+                    </div>
+                  </div>,
+                  document.body,
+                )}
     </section>
   );
 }

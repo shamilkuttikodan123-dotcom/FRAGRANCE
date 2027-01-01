@@ -1,11 +1,83 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import { apiRequest } from "../../src/utils/apiRequest";
 
+// export const fetchCategoryProducts = createAsyncThunk(
+//   "userProduct/fetchCategoryProducts",
+
+//   async (
+//     { categoryId, search = "", nameSort = "", priceSort = "", page = 1 },
+//     { dispatch, rejectWithValue },
+//   ) => {
+//     try {
+//       if (!categoryId) {
+//         return rejectWithValue("Category ID is required.");
+//       }
+
+//       // QUERY PARAMETERS
+
+//       const params = new URLSearchParams();
+
+//       if (search.trim()) {
+//         params.append("search", search.trim());
+//       }
+
+//       if (nameSort) {
+//         params.append("name_sort", nameSort);
+//       }
+
+//       if (priceSort) {
+//         params.append("price_sort", priceSort);
+//       }
+
+//       if (page > 1) {
+//         params.append("page", page);
+//       }
+
+//       // API URL
+
+//       const queryString = params.toString();
+
+//       const url = `/user/category/${categoryId}/products/${
+//         queryString ? `?${queryString}` : ""
+//       }`;
+
+//       // API REQUEST
+
+//       const response = await apiRequest(
+//         url,
+//         {
+//           method: "GET",
+//         },
+//         dispatch,
+//       );
+
+//       return response;
+//     } catch (error) {
+//       return rejectWithValue(
+//         error.response?.data?.detail ||
+//           error.response?.data?.error ||
+//           error.message ||
+//           "Failed to fetch category products.",
+//       );
+//     }
+//   },
+// );
+
+
 export const fetchCategoryProducts = createAsyncThunk(
   "userProduct/fetchCategoryProducts",
 
   async (
-    { categoryId, search = "", nameSort = "", priceSort = "", page = 1 },
+    {
+      categoryId,
+      search = "",
+      nameSort = "",
+      priceSort = "",
+      categories = [],
+      minPrice = "",
+      maxPrice = "",
+      page = 1,
+    },
     { dispatch, rejectWithValue },
   ) => {
     try {
@@ -13,35 +85,48 @@ export const fetchCategoryProducts = createAsyncThunk(
         return rejectWithValue("Category ID is required.");
       }
 
-      // QUERY PARAMETERS
-
       const params = new URLSearchParams();
 
+      // Search
       if (search.trim()) {
         params.append("search", search.trim());
       }
 
+      // Name Sorting
       if (nameSort) {
         params.append("name_sort", nameSort);
       }
 
+      // Price Sorting
       if (priceSort) {
         params.append("price_sort", priceSort);
       }
 
+      // Multiple Category Filter
+      if (categories.length > 0) {
+        params.append("categories", categories.join(","));
+      }
+
+      // Minimum Price
+      if (minPrice !== "") {
+        params.append("min_price", minPrice);
+      }
+
+      // Maximum Price
+      if (maxPrice !== "") {
+        params.append("max_price", maxPrice);
+      }
+
+      // Pagination
       if (page > 1) {
         params.append("page", page);
       }
-
-      // API URL
 
       const queryString = params.toString();
 
       const url = `/user/category/${categoryId}/products/${
         queryString ? `?${queryString}` : ""
       }`;
-
-      // API REQUEST
 
       const response = await apiRequest(
         url,
@@ -62,6 +147,7 @@ export const fetchCategoryProducts = createAsyncThunk(
     }
   },
 );
+
 
 export const fetchProductDetail = createAsyncThunk(
   "userProduct/fetchProductDetail",
@@ -366,13 +452,19 @@ export const deleteProductReview = createAsyncThunk(
 );
 
 
-
-
 export const fetchGlobalProducts = createAsyncThunk(
   "userProduct/fetchGlobalProducts",
 
   async (
-    { search = "", nameSort = "", priceSort = "", page = 1 },
+    {
+      search = "",
+      nameSort = "",
+      priceSort = "",
+      categories = [],
+      minPrice = "",
+      maxPrice = "",
+      page = 1,
+    },
     { dispatch, rejectWithValue },
   ) => {
     try {
@@ -388,6 +480,18 @@ export const fetchGlobalProducts = createAsyncThunk(
 
       if (priceSort) {
         params.append("price_sort", priceSort);
+      }
+
+      if (categories.length > 0) {
+        params.append("categories", categories.join(","));
+      }
+
+      if (minPrice !== "") {
+        params.append("min_price", minPrice);
+      }
+
+      if (maxPrice !== "") {
+        params.append("max_price", maxPrice);
       }
 
       if (page > 1) {
@@ -409,7 +513,6 @@ export const fetchGlobalProducts = createAsyncThunk(
       );
 
       return response;
-
     } catch (error) {
       return rejectWithValue(
         error.response?.data?.detail ||
@@ -420,7 +523,6 @@ export const fetchGlobalProducts = createAsyncThunk(
     }
   },
 );
-
 
 const initialState = {
   products: [],

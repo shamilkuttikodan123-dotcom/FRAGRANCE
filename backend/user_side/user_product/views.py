@@ -69,10 +69,38 @@ class UserProductListView(APIView):
                 category_id=category_id
             )
 
+        # 3. Multiple category filter
+        categories = request.query_params.get('categories', '')
+
+        if categories:
+            category_ids = [
+                category_id.strip()
+                for category_id in categories.split(',')
+                if category_id.strip().isdigit()
+            ]
+
+            if category_ids:
+                products = products.filter(
+                    category_id__in=category_ids
+                )
+
         # 2. Primary variant price
         products = products.annotate(
             primary_price=F('sizes__price')
         )
+        # 3. Price range filter
+        min_price = request.query_params.get('min_price')
+        max_price = request.query_params.get('max_price')
+
+        if min_price:
+            products = products.filter(
+                primary_price__gte=min_price
+            )
+
+        if max_price:
+            products = products.filter(
+                primary_price__lte=max_price
+            )
 
         # 3. Search - product name and description
         search = request.query_params.get('search', '').strip()
