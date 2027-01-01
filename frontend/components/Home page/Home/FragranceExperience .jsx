@@ -70,15 +70,27 @@ function FragranceExperience() {
 
         <div className="fe-story-image">
 
-          {ourStory?.image_url && (
-            <img
-              src={ourStory.image_url}
-              alt="Our Fragrance Story"
-              loading="lazy"
-            />
-          )}
+  {ourStory?.image_url && (
+    ourStory.image_url.includes("/video/upload/") ||
+    /\.(mp4|webm|mov)(\?.*)?$/i.test(ourStory.image_url)
+  ) ? (
+    <video
+      src={ourStory.image_url}
+      autoPlay
+      muted
+      loop
+      playsInline
+      preload="metadata"
+    />
+  ) : ourStory?.image_url ? (
+    <img
+      src={ourStory.image_url}
+      alt="Our Fragrance Story"
+      loading="lazy"
+    />
+  ) : null}
 
-        </div>
+</div>
 
         <div className="fe-story-content">
 
