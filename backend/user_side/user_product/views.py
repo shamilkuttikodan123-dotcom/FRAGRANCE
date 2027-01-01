@@ -8,9 +8,10 @@ from admin_side.products.models import Product, ProductSize
 from .serializers import UserProductSerializer,UserProductDetailSerializer
 from django.db.models import Q, F, Prefetch, Sum
 from django.db.models import (
-    Q, F, Prefetch, Sum,
-    Avg, Count, OuterRef, Subquery,
-    FloatField, IntegerField, Value
+    F, Q, Value, Case, When, DecimalField,
+    ExpressionWrapper, OuterRef, Subquery,
+    Avg, Count, IntegerField, FloatField,
+    Prefetch
 )
 from django.db.models.functions import Coalesce
 from user_side.reviews.models import ProductReview
@@ -88,18 +89,78 @@ class UserProductListView(APIView):
         products = products.annotate(
             primary_price=F('sizes__price')
         )
-        # 3. Price range filter
+        # Primary variant original price
+        products = products.annotate(
+            primary_price=F('sizes__price')
+        )
+
+        # Effective discount: highest of product offer and active category offer
+        products = products.annotate(
+            effective_discount=Case(
+                When(
+                    category__status='Active',
+                    category__is_category_offer_active=True,
+                    then=Case(
+                        When(
+                            is_product_offer_active=True,
+                            then=Case(
+                                When(
+                                    product_offer_percentage__gte=F(
+                                        'category__category_offer_percentage'
+                                    ),
+                                    then=F('product_offer_percentage')
+                                ),
+                                default=F('category__category_offer_percentage'),
+                                output_field=DecimalField(
+                                    max_digits=5,
+                                    decimal_places=2
+                                )
+                            )
+                        ),
+                        default=F('category__category_offer_percentage'),
+                        output_field=DecimalField(
+                            max_digits=5,
+                            decimal_places=2
+                        )
+                    )
+                ),
+                When(
+                    is_product_offer_active=True,
+                    then=F('product_offer_percentage')
+                ),
+                default=Value(0),
+                output_field=DecimalField(
+                    max_digits=5,
+                    decimal_places=2
+                )
+            )
+        )
+
+        # Final discounted price
+        products = products.annotate(
+            final_price=ExpressionWrapper(
+                F('primary_price') * (
+                    Value(100) - F('effective_discount')
+                ) / Value(100),
+                output_field=DecimalField(
+                    max_digits=12,
+                    decimal_places=2
+                )
+            )
+        )
+
+        # Price range filter based on final discounted price
         min_price = request.query_params.get('min_price')
         max_price = request.query_params.get('max_price')
 
         if min_price:
             products = products.filter(
-                primary_price__gte=min_price
+                final_price__gte=min_price
             )
 
         if max_price:
             products = products.filter(
-                primary_price__lte=max_price
+                final_price__lte=max_price
             )
 
         # 3. Search - product name and description
@@ -127,10 +188,10 @@ class UserProductListView(APIView):
 
         # Primary variant price sorting
         if price_sort == 'low':
-            sort_fields.append('primary_price')
+            sort_fields.append('final_price')
 
         elif price_sort == 'high':
-            sort_fields.append('-primary_price')
+            sort_fields.append('-final_price')
 
         # Apply sorting
         if sort_fields:
